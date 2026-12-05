@@ -1,0 +1,51 @@
+# Tự dựng 2 bộ cài Windows (.exe) mỗi khi đẩy mã lên nhánh main, hoặc bấm "Run workflow".
+# Đẩy thẻ phiên bản (VD: v4.7.1) thì tạo thêm trang Release kèm tệp cài.
+name: Tao bo cai Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Cai NSIS
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis
+
+      - name: Dung tep HTML (build.py)
+        run: python3 build.py
+
+      - name: Cai thu vien Electron
+        working-directory: desktop
+        run: npm ci
+
+      - name: Tao 2 bo cai (ban thuong, ban dung thu 30 ngay)
+        working-directory: desktop
+        run: bash scripts/make-setup.sh
+
+      - name: Luu tep cai dat
+        uses: actions/upload-artifact@v4
+        with:
+          name: BoCai_SoNhanKhauThon_Windows
+          path: desktop/release/CaiDat_*.exe
+          if-no-files-found: error
+
+      - name: Tao Release (khi day the v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: desktop/release/CaiDat_*.exe

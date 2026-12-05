@@ -1,0 +1,46 @@
+{
+  "name": "so-nhan-khau-thon",
+  "productName": "Sổ nhân khẩu thôn",
+  "version": "4.7.1",
+  "description": "Ứng dụng Sổ nhân khẩu thôn – bản cài trên máy tính",
+  "author": "Giàng Văn Tịch",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "scripts": {
+    "start": "node scripts/prepare.js && electron .",
+    "pack": "node scripts/prepare.js && electron-builder --win dir --x64",
+    "pack-trial": "node scripts/prepare.js SoNhanKhau_Thon_DungThu30Ngay.html && electron-builder --win dir --x64",
+    "setup": "bash scripts/make-setup.sh"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "vn.yty.sonhankhauthon",
+    "productName": "Sổ nhân khẩu thôn",
+    "copyright": "© 2026 Giàng Văn Tịch",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "executableName": "SoNhanKhauThon"
+  }
+}

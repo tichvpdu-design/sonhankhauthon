@@ -1,0 +1,10 @@
+# Không bao giờ đưa khóa bí mật cấp mã kích hoạt lên GitHub
+KhoaBiMat*
+*.key
+*.pem
+# Tệp sinh ra khi dựng
+desktop/node_modules/
+desktop/release/
+desktop/app/
+desktop/build/icon.ico
+__pycache__/
