@@ -26,12 +26,13 @@ function vHome(){
     <div class="kpi"><b>${old}</b><span>người từ 60 tuổi</span></div>
     <div class="kpi"><b>${T.dv.length}</b><span>đảng viên</span></div></div>
   <div class="grid" style="margin-top:16px">
-    <div class="card c7"><h3>Việc cần xử lý</h3><div class="alist vl">${viec.length?viec.map(([g,r,a])=>`<button data-act="go" data-r="g:${g}"><span class="x">${SECT[g].nav}</span>${r?`<span class="pill red">${r} vi phạm</span>`:""}${a?`<span class="pill amber">${a} cần kiểm tra</span>`:""}</button>`).join(""):`<div class="muted small">Không có việc nào cần xử lý.</div>`}</div>
+    <div class="card c7 hviec"><h3>Việc cần xử lý</h3><div class="alist vl">${viec.length?viec.map(([g,r,a])=>`<button data-act="go" data-r="g:${g}"><span class="x">${SECT[g].nav}</span>${r?`<span class="pill red">${r} vi phạm</span>`:""}${a?`<span class="pill amber">${a} cần kiểm tra</span>`:""}</button>`).join(""):`<div class="muted small">Không có việc nào cần xử lý.</div>`}</div>
       ${nhac.length?`<div class="nh"><span class="muted small">Nhắc việc trong năm</span>${nhac.map(([g,,,b])=>`<button data-act="go" data-r="g:${g}">${SECT[g].nav} <b>${b}</b></button>`).join("")}</div>`:""}</div>
-    <div class="card c5"><h3>Chỉ số chính</h3><div class="alist">${cd.map(([k,v,r])=>`<button data-act="go" data-r="${r}"><span class="x">${k}</span><b style="font-variant-numeric:tabular-nums">${v}</b></button>`).join("")}</div></div>
+    <div class="card c5 hcs"><h3>Chỉ số chính</h3><div class="alist">${cd.map(([k,v,r])=>`<button data-act="go" data-r="${r}"><span class="x">${k}</span><b style="font-variant-numeric:tabular-nums">${v}</b></button>`).join("")}</div></div>
+    <div class="card c5 rongmh"><h3>Tháp dân số</h3><div class="pyr">${pyr}</div><div class="legend"><span><i style="background:var(--male)"></i>Nam</span><span><i style="background:var(--female)"></i>Nữ</span></div></div>
   </div>
   <details class="tk" id="tkBox" ${TK?"open":""}><summary>Thống kê dân số, học sinh, nghề nghiệp, trình độ</summary><div class="grid">
-    <div class="card c5"><h3>Tháp dân số</h3><div class="pyr">${pyr}</div><div class="legend"><span><i style="background:var(--male)"></i>Nam</span><span><i style="background:var(--female)"></i>Nữ</span></div></div>
+    <div class="card c5 hepmh"><h3>Tháp dân số</h3><div class="pyr">${pyr}</div><div class="legend"><span><i style="background:var(--male)"></i>Nam</span><span><i style="background:var(--female)"></i>Nữ</span></div></div>
     <div class="card c7"><h3><span class="grow">Học sinh năm học ${SY}–${SY+1}</span><span class="muted small" style="font-weight:400">Tiểu học ${tieu} · THCS ${thcs} · THPT ${thpt}</span></h3>
       <div class="lop"><div><b>${L.nt}</b><span>Nhà trẻ</span></div><div><b>${L.mg}</b><span>Mẫu giáo</span></div>${[1,2,3,4,5,6,7,8,9,10,11,12].map(i=>`<div><b>${L[i]}</b><span>Lớp ${i}</span></div>`).join("")}</div></div>
     <div class="card c5"><h3>Biến động cư trú</h3><div class="bars">${barList([["Tạm vắng",act.filter(p=>p.tinhTrang==="Tạm vắng").length],["Tạm trú",act.filter(p=>p.tinhTrang==="Tạm trú").length],["Đã chuyển đi",P.filter(p=>p.tinhTrang==="Đã chuyển đi").length],["Đã mất",P.filter(p=>p.tinhTrang==="Đã mất").length]])}</div>

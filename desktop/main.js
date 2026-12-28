@@ -1,7 +1,7 @@
 // Sổ nhân khẩu thôn – ứng dụng cài trên máy (Electron).
 // Dữ liệu lưu trong tệp DuLieu\data.json tại thư mục dữ liệu của ứng dụng,
 // tự sao lưu mỗi ngày vào DuLieu\SaoLuu (giữ 60 bản gần nhất).
-const { app, BrowserWindow, Menu, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, shell, screen } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -206,13 +206,15 @@ function buildMenu() {
 
 // ---------- Cửa sổ ----------
 function createWindow() {
+  // Màn hình Full HD trở lên (tỉ lệ Windows 100%): phóng 10% cho dễ đọc. Người dùng vẫn đổi được ở menu Xem
+  const zoomFactor = screen.getPrimaryDisplay().workAreaSize.width >= 1900 ? 1.1 : 1;
   win = new BrowserWindow({
     width: 1280, height: 800, minWidth: 360, minHeight: 500, show: false,
     title: APP_NAME,
     icon: path.join(__dirname, 'build', 'icon.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
-      contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false
+      contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, zoomFactor
     }
   });
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
