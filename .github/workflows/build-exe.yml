@@ -1,5 +1,6 @@
 # Tự dựng 2 bộ cài Windows (.exe) mỗi khi đẩy mã lên nhánh main, hoặc bấm "Run workflow".
-# Đẩy thẻ phiên bản (VD: v4.8.1) thì tạo thêm trang Release kèm tệp cài.
+# Nhánh main có số phiên bản mới (desktop/package.json) thì tự gắn thẻ và tạo trang Release kèm tệp cài.
+# Phiên bản đã phát hành thì chỉ dựng lại, không ghi đè.
 name: Tao bo cai Windows
 
 on:
@@ -44,8 +45,32 @@ jobs:
           path: desktop/release/CaiDat_*.exe
           if-no-files-found: error
 
-      - name: Tao Release (khi day the v*)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Kiem tra phien ban da phat hanh chua
+        id: pb
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="v$(node -p "require('./desktop/package.json').version")"
+          echo "the=$V" >> "$GITHUB_OUTPUT"
+          DS=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[].tag_name')
+          if [ "$GITHUB_REF_TYPE" = branch ] && grep -qxF "$V" <<< "$DS"; then
+            echo "Ban $V da phat hanh, bo qua."
+          else
+            echo "moi=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Tao Release
+        if: steps.pb.outputs.moi == '1'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || steps.pb.outputs.the }}
+          target_commitish: ${{ github.sha }}
+          name: Sổ nhân khẩu thôn ${{ steps.pb.outputs.the }}
+          body: |
+            Phần mềm quản lý hộ và nhân khẩu cho trưởng thôn, cài trên Windows 10, 11 (64 bit).
+            Thay đổi của từng bản: xem mục lịch sử phiên bản trong README.
+
+            Máy đang dùng bản cũ: sao lưu ở menu Tệp trước khi cài đè.
+          fail_on_unmatched_files: true
           files: desktop/release/CaiDat_*.exe
