@@ -856,7 +856,9 @@ const daNghe=p=>(p.lopNghe||[]).length>0;
 const NGOAI_LD=["Học sinh, sinh viên","Hưu trí","Nội trợ"];
 const fmtD=d=>`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
 function toDate(s){const o=parseNS(s);return o&&o.full?new Date(o.y,o.m-1,o.d):null}
-const dayDiff=(a,b)=>Math.round((a-b)/86400000);
+// Số ngày giữa hai ngày theo lịch, bỏ qua giờ phút (thẻ hết hạn hôm nay vẫn còn hạn đến hết ngày)
+const dayNo=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
+const dayDiff=(a,b)=>dayNo(a)-dayNo(b);
 function ageOf(p){const o=parseNS(p.ngaySinh);if(!o)return null;let a=CY-o.y;
   if(o.full){const mm=TODAY.getMonth()+1;if(mm<o.m||(mm===o.m&&TODAY.getDate()<o.d))a--}return a}
 const yearAge=p=>{const o=parseNS(p.ngaySinh);return o?CY-o.y:null};

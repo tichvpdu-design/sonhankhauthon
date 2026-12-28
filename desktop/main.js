@@ -19,6 +19,7 @@ let win = null;
 let store = {};          // { khóa localStorage: giá trị }
 let dirty = false;
 let timer = null;
+let gen = 1;             // số lượt dữ liệu: tăng khi khôi phục, để bỏ qua lệnh ghi của trang còn giữ dữ liệu cũ
 let loadFailed = false;  // không đọc được tệp → không ghi đè, tránh mất dữ liệu
 
 // ---------- Lưu trữ ----------
@@ -93,13 +94,13 @@ function dailyBackup() {
   list.slice(0, Math.max(0, list.length - KEEP_BACKUPS)).forEach((n) => fs.unlinkSync(path.join(BACKUP_DIR, n)));
 }
 
-ipcMain.on('snk:loadAll', (e) => { e.returnValue = store; });
+ipcMain.on('snk:loadAll', (e) => { e.returnValue = { gen, data: store }; });
 ipcMain.on('snk:info', (e) => { e.returnValue = { dataDir: DATA_DIR, version: app.getVersion() }; });
-ipcMain.on('snk:set', (e, k, v) => { if (store[k] !== v) { store[k] = v; schedule(); } });
-ipcMain.on('snk:remove', (e, k) => { if (k in store) { delete store[k]; schedule(); } });
-ipcMain.on('snk:clear', () => { if (Object.keys(store).length) { store = {}; schedule(); } });
-ipcMain.on('snk:sync', (e, obj) => {
-  if (!obj || typeof obj !== 'object') return;
+ipcMain.on('snk:set', (e, g, k, v) => { if (g === gen && store[k] !== v) { store[k] = v; schedule(); } });
+ipcMain.on('snk:remove', (e, g, k) => { if (g === gen && k in store) { delete store[k]; schedule(); } });
+ipcMain.on('snk:clear', (e, g) => { if (g === gen && Object.keys(store).length) { store = {}; schedule(); } });
+ipcMain.on('snk:sync', (e, g, obj) => {
+  if (g !== gen || !obj || typeof obj !== 'object') return;
   const a = JSON.stringify(store), b = JSON.stringify(obj);
   if (a !== b) { store = obj; schedule(); }
 });
@@ -137,6 +138,7 @@ async function restore() {
   if (ok !== 0) return;
   flush();
   if (fs.existsSync(DATA_FILE)) fs.copyFileSync(DATA_FILE, path.join(BACKUP_DIR, 'truoc-khoi-phuc_' + stamp(true) + '.json'));
+  gen++;                                         // trang cũ gửi dữ liệu cũ khi tải lại: không nhận nữa
   store = data; loadFailed = false; dirty = true; flush();
   win.webContents.reloadIgnoringCache();
 }
