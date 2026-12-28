@@ -15,7 +15,7 @@ SoNhanKhauThon_src/
 
 ## 2. Tạo tệp cài đặt
 
-**Cách 1 – GitHub tự dựng (khuyên dùng):** đẩy mã lên kho GitHub, quy trình `.github/workflows/build-exe.yml` tự tạo 2 bộ cài; tải ở thẻ **Actions** (mục Artifacts) hoặc **Releases** nếu đẩy thẻ `v4.7.1`.
+**Cách 1 – GitHub tự dựng (khuyên dùng):** đẩy mã lên kho GitHub, quy trình `.github/workflows/build-exe.yml` tự tạo 2 bộ cài; tải ở thẻ **Actions** (mục Artifacts) hoặc **Releases** nếu đẩy thẻ `v4.8.0`.
 
 **Cách 2 – trên máy Linux:** cần Python 3, Node.js 22, NSIS (`apt install nsis`):
 
@@ -27,8 +27,8 @@ cd desktop && npm ci && npm run setup
 **Cách 3 – trên Windows:** cài Python 3, Node.js LTS, NSIS 3, Git for Windows rồi bấm đúp `desktop\TaoBoCai.bat`.
 
 Kết quả trong `desktop/release/`:
-- `CaiDat_SoNhanKhauThon_4.7.1.exe` – bản thường;
-- `CaiDat_SoNhanKhauThon_DungThu30Ngay_4.7.1.exe` – bản dùng thử 30 ngày.
+- `CaiDat_SoNhanKhauThon_4.8.0.exe` – bản thường;
+- `CaiDat_SoNhanKhauThon_DungThu30Ngay_4.8.0.exe` – bản dùng thử 30 ngày.
 
 Mở thử không đóng gói: `npm start`. Đổi số phiên bản: sửa `"version"` trong `desktop/package.json`.
 
@@ -60,6 +60,6 @@ Mở thử không đóng gói: `npm start`. Đổi số phiên bản: sửa `"ve
 
 ## 6. Lưu ý
 
-- Electron 45 chạy trên **Windows 10, 11** (32 và 64 bit). Máy Windows 7, 8 không chạy được, phải dùng bản HTML mở bằng trình duyệt.
+- Electron 45 chạy trên **Windows 10, 11** 64 bit. Máy Windows 7, 8 không chạy được.
 - Tệp `.exe` chưa ký số nên lần đầu Windows SmartScreen có thể cảnh báo: chọn “More info” → “Run anyway”.
 - Dữ liệu của bản HTML cũ (đang nằm trong Chrome, Edge) **không tự chuyển** sang ứng dụng. Chuyển bằng cách xuất Excel ở bản cũ rồi nhập Excel ở ứng dụng.

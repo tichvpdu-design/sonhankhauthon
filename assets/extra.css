@@ -412,3 +412,35 @@ body:not(.nav-open) aside.side{box-shadow:none}
 .anv{border:0;padding:0;background:none;width:100%;height:100%;cursor:zoom-in}.anv img{width:100%;height:100%;display:block;object-fit:contain}.anav .anv img{object-fit:cover}
 .anb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.anb label{position:relative;display:inline-flex;align-items:center;cursor:pointer}.anb input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
 .dlg.anlon{max-width:min(960px,94vw);width:auto}.anlon img{display:block;max-width:100%;max-height:72vh;margin:10px auto 0;border-radius:8px}
+/* ---- 4.8: gom thông tin, bớt màu ---- */
+.kpis{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.kpi,.kpi.lead{flex:1 1 128px;border:0;border-radius:0;box-shadow:none;background:var(--surface);color:var(--ink);padding:12px 16px}
+.kpi::before{display:none}.kpi.lead b{color:var(--brand-ink)}.kpi.lead span{color:var(--muted);opacity:1}
+tr.chuho td{color:inherit;font-weight:400}tr.chuho td.name{color:var(--brand-ink);font-weight:700}tr.chuho td .nick{color:var(--muted)}
+.vl button{padding:9px 6px;border-radius:0;border-bottom:1px solid var(--line)}.vl button:last-child{border-bottom:0}
+.nh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.nh button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:3px 10px;font-size:12.5px;cursor:pointer}.nh button:hover{border-color:var(--brand)}
+.tk{margin-top:18px}.tk>summary{cursor:pointer;font-weight:600;padding:10px 2px;color:var(--brand-ink)}.tk>.grid{margin-top:8px}
+.sg{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;margin-top:16px;align-items:start}.sg.one{grid-template-columns:minmax(0,1fr)}
+.sgl{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;max-height:calc(100vh - 110px);overflow:auto;position:sticky;top:84px;scrollbar-width:thin}
+.sgt{font-size:12px;font-weight:600;color:var(--muted);padding:10px 10px 4px}
+.sgl button{display:flex;align-items:flex-start;gap:8px;width:100%;border:0;background:none;color:var(--ink);text-align:left;padding:7px 10px;border-radius:9px;font-size:13.5px;line-height:1.4;cursor:pointer}
+.sgl button span{flex:1;min-width:0}.sgl button:hover{background:var(--surface2)}.sgl button[aria-current="true"]{background:var(--brand-soft);color:var(--brand-ink);font-weight:600}
+.sgr .sect{margin-top:0}.sgr .sect .tw{max-height:max(340px,calc(100vh - 300px))}
+.hmore{position:relative}.hmore>summary{list-style:none;cursor:pointer}.hmore>summary::-webkit-details-marker{display:none}
+.morep{position:absolute;z-index:20;right:0;top:calc(100% + 6px);width:260px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.16);padding:6px;display:grid;gap:2px}
+.hhacts .morep .btn{border:0;box-shadow:none;width:100%;justify-content:flex-start;background:none;font-weight:500}.hhacts .morep .btn:hover{background:var(--surface2)}
+.reg{overflow:visible}.reg .hoinfo{border-bottom:0;border-top:1px solid var(--line)}
+.reg .alerts summary{cursor:pointer;color:var(--blue);font-weight:600}.reg .alerts details>div{margin-top:4px}
+.cfgg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.drawer:not(.wide){width:min(840px,100%)}
+.nvbar{align-items:center}.nvm{display:flex!important;flex-direction:row;align-items:center;gap:8px}
+@media (min-width:1025px){.sbh{padding:18px 20px 10px}.sbi{min-height:39px}.sbg{padding-top:13px}.sbf{padding:10px 14px;margin-bottom:12px}}
+@media (min-width:1025px) and (max-width:1280px){.grid>.c7{grid-column:span 7}.grid>.c5{grid-column:span 5}.sg{grid-template-columns:220px minmax(0,1fr)}}
+@media (max-width:1024px){.sg{grid-template-columns:minmax(0,1fr)}.sgl{position:static;max-height:230px}}
+@media (max-width:640px){.kpi{flex-basis:44%}.cfgg{grid-template-columns:1fr}.hhacts .more,.hhacts .hmore>summary{width:100%}.nvtabs{flex-wrap:nowrap;overflow-x:auto;max-width:100%}.nvtabs button{white-space:nowrap}}
+.hhacts{align-items:center}.nvm span{white-space:nowrap}
+@media (min-width:1025px){.nvtabs button{padding:7px 9px;font-size:13px}}
+.hhacts .hmore .btn{flex:none;min-height:0}.md>*{min-width:0}
+@media (max-width:640px){.ngbar .btn{white-space:normal;max-width:100%}}
+.hmore>summary{box-sizing:border-box}.io>*{min-width:0;overflow-wrap:anywhere}

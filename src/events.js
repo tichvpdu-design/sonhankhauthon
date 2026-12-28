@@ -210,6 +210,9 @@ async function makeDemo(){
   persist(L.map(p=>p.id));persistHH();toast(`Đã thêm ${DEMO_HO} hộ thử (${L.length} người, dữ liệu giả định). Xem xong vào Nhập, xuất dữ liệu → Xóa hộ thử.`);route="ho";HO.sel=codes[0];render();
 }
 /* ---------- Sự kiện ---------- */
+// Trang chủ nhớ trạng thái mở phần thống kê; bấm ra ngoài hoặc chọn xong thì đóng “Thao tác khác”
+document.addEventListener("toggle",e=>{if(e.target.id==="tkBox")try{localStorage.setItem("snk-tk",e.target.open?"1":"0")}catch(_){}},true);
+document.addEventListener("click",e=>{document.querySelectorAll("details.hmore[open]").forEach(d=>{if(!e.target.closest("details.hmore>summary"))d.open=false})});
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]"); if(!b)return; const a=b.dataset.act;
   if(a==="bg"){if(e.target===b)closeLayer();return}
@@ -241,7 +244,7 @@ document.addEventListener("click",async e=>{
   else if(a==="quicknew"){if(!guardEdit())return;if(!guardNewHo(1))return;if(await ensureThon()){render();openQuick(nextHo(),true)}}
   else if(a==="qadd"){const body=document.getElementById("qbody"),f=document.getElementById("qf");body.insertAdjacentHTML("beforeend",qRow({},f._n));f._n++}
   else if(a==="qsave"){if(!guardEdit())return;const f=document.getElementById("qf"),ho=f._ho;if(!P.some(x=>x.maHo===ho)&&!guardNewHo(1))return;const ids=quickSave();if(ids){persist(ids,false);closeLayer();HO.sel=ho;toast(`Đã lưu ${ids.length} người của hộ ${ho}`);if(route!=="ho")route="ho";render()}}
-  else if(a==="sidegrp"){const k=b.dataset.k;SIDEC[k]=!SIDEC[k];try{localStorage.setItem("snk-side",JSON.stringify(SIDEC))}catch(_){};renderSide()}
+  else if(a==="secsel"){const g=b.dataset.g,s=sectRows(g)[+b.dataset.i];if(s){const m=document.getElementById("main"),y=m.scrollTop,n=document.querySelector(".sgl"),ny=n?n.scrollTop:0;SECSEL[g]=secKey(s);render();m.scrollTop=y;const n2=document.querySelector(".sgl");if(n2)n2.scrollTop=ny}}
   else if(a==="ftoggle"){NK.fopen=!NK.fopen;const bx=document.getElementById("fBox");if(bx)bx.hidden=!NK.fopen;const fb=document.getElementById("fBtn");if(fb)fb.outerHTML=fBtnHtml()}
   else if(a==="fgtab"){NK.fg=b.dataset.g;document.querySelectorAll("[data-act=fgtab]").forEach(x=>x.setAttribute("aria-selected",x.dataset.g===NK.fg));document.querySelectorAll("[data-fg]").forEach(x=>x.hidden=x.dataset.fg!==NK.fg)}
   else if(a==="advtoggle"){NK.adv.open=!NK.adv.open;const bx=document.getElementById("advBox");if(bx)bx.hidden=!NK.adv.open;advBtn()}

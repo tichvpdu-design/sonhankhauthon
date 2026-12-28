@@ -152,14 +152,13 @@ function exportNK(pr){
 NK.F=emptyF();NK0=JSON.parse(JSON.stringify(NK));
 
 /* ---------- Nhắc việc: gom 6 trang theo dõi, lọc theo tháng, quý ---------- */
-const NVG=["nvqs","hoc","hn","cccd","tho","cutru"];let NVSUB="nvqs",NVM="";
+const NVG=["nvqs","hoc","hn","cccd","tho","cutru"];let NVM="";
 const NV_MONTH=["nvqs","cccd","tho","cutru"];
 function nvMonthOf(p,g){if(g==="cutru"){const d=toDate(p.ngayDi)||toDate(p.ngayDen)||toDate(p.ngayMat)||(p.tinhTrang===undefined?null:null);if(d)return d.getMonth()+1;const o=parseNS(p.ngaySinh);return o&&o.full&&o.y===CY?o.m:0}const o=parseNS(p.ngaySinh);return o&&o.full?o.m:0}
 function nvMatch(p,g){if(!NVM||!NV_MONTH.includes(g))return true;const m=nvMonthOf(p,g);if(!m)return false;if(NVM[0]==="m")return m===+NVM.slice(1);const q=+NVM.slice(1);return Math.ceil(m/3)===q}
-function nvBar(g){const cnt=k=>{const L=grpAlerts(k);return{r:L.filter(a=>a.lv==="red").length,am:L.filter(a=>a.lv==="amber").length,b:L.filter(a=>a.lv==="blue").length}};
+function nvMonthSel(g){if(!NV_MONTH.includes(g))return "";
   const opts=[["","Cả năm"],...Array.from({length:12},(_,i)=>["m"+(i+1),"Tháng "+(i+1)]),...[1,2,3,4].map(q=>["q"+q,"Quý "+["I","II","III","IV"][q-1]])];
-  return `<div class="nvbar"><div class="nvtabs" role="tablist">${NVG.map(k=>{const c=cnt(k),n=c.r?c.r+c.am:c.am||c.b;return `<button type="button" data-act="go" data-r="g:${k}" role="tab" aria-selected="${k===g}">${SECT[k].nav}${n?`<span class="cnt ${c.r?"red":c.am?"amber":""}">${n}</span>`:""}</button>`}).join("")}</div>
-   ${NV_MONTH.includes(g)?`<label class="fl nvm"><span>${g==="cutru"?"Tháng biến động":"Tháng sinh"}</span><select id="nvMonth">${opts.map(([v,l])=>`<option value="${v}" ${NVM===v?"selected":""}>${l}</option>`).join("")}</select></label>${NVM?`<span class="muted small">Người chỉ ghi năm sinh (không có ngày, tháng) không hiện khi lọc theo tháng, quý.</span>`:""}`:""}</div>`}
+  return `<label class="fl nvm"><span>${g==="cutru"?"Tháng biến động":"Tháng sinh"}</span><select id="nvMonth">${opts.map(([v,l])=>`<option value="${v}" ${NVM===v?"selected":""}>${l}</option>`).join("")}</select></label>${NVM?`<span class="muted small">Người chỉ ghi năm sinh (không có ngày, tháng) không hiện khi lọc theo tháng, quý.</span>`:""}`}
 
 /* ---------- Biến động dân số trong năm ---------- */
 const inYear=(s,y)=>{const d=toDate(s);return d&&d.getFullYear()===y};

@@ -13,7 +13,7 @@ const fld=(label,inner,cls)=>`<label class="f ${cls||""}"><span>${label}</span>$
 const inp=(name,val,ph)=>`<input type="text" name="${name}" value="${esc(val||"")}" ${ph?`placeholder="${ph}"`:""}>`;
 
 /* ---------- Biểu mẫu nhân khẩu (ngăn kéo, chia thẻ) ---------- */
-const PTABS=[["co","Cơ bản"],["dang","Đảng, hội, chức vụ"],["cs","Chính sách"],["bh","BHYT"],["ld","Lao động, nghề"],["nv","Nghĩa vụ quân sự"],["an","An ninh"]];
+const PTABS=[["co","Cơ bản"],["anh","Ảnh, căn cước"],["dang","Đảng, hội, chức vụ"],["cs","Chính sách"],["bh","BHYT"],["ld","Lao động, nghề"],["nv","Nghĩa vụ quân sự"],["an","An ninh"]];
 function lnRows(L){return L.map((x,i)=>`<div class="rowed" data-ln="${i}">
   ${fld("Tên nghề",inp("ln_ng_"+i,x.nghe,"VD: Chăn nuôi thú y"))}${fld("Năm",inp("ln_nam_"+i,x.nam,"2025"))}${fld("Trình độ",selX("ln_td_"+i,TDNGHE,x.trinhDo,"— Chọn —"))}${fld("Đơn vị tổ chức",inp("ln_dv_"+i,x.donVi))}
   <label class="ck"><input type="checkbox" name="ln_cc_${i}" ${x.chungChi?"checked":""}> Có chứng chỉ</label><label class="ck"><input type="checkbox" name="ln_vl_${i}" ${x.coViecLam?"checked":""}> Có việc làm sau học</label>
@@ -33,7 +33,7 @@ function openPerson(p,presetHo){
     ${fld("Ngày sinh *",inp("ngaySinh",p.ngaySinh,"dd/mm/yyyy hoặc năm sinh"))}
     <div class="f"><span>Giới tính *</span><div class="seg">${["Nam","Nữ"].map(g=>`<label><input type="radio" name="gioiTinh" value="${g}" ${p.gioiTinh===g?"checked":""}><span>${g}</span></label>`).join("")}</div></div>
     ${fld("Dân tộc *",selX("danToc",DANTOC,p.danToc,"— Chọn —"))}${fld("Tôn giáo *",selX("tonGiao",TONGIAO,p.tonGiao,"— Chọn —"))}<div class="f"><span>Số định danh cá nhân</span><div class="ddrow">${inp("soDinhDanh",p.soDinhDanh,"12 chữ số")}<label class="ck"><input type="checkbox" name="dinhDanh2" ${p.dinhDanh2?"checked":""}> Đã kích hoạt định danh mức độ 2</label></div></div><div class="f"><span>Số điện thoại</span><div class="ddrow"><input type="text" name="dienThoai" value="${esc(p.dienThoai||"")}" inputmode="tel" placeholder="VD: 0866047286"><label class="ck"><input type="checkbox" name="sdtChinhChu" ${p.sdtChinhChu?"checked":""}> Chính chủ</label></div></div></div></fieldset>
-   <fieldset data-tab="co"><legend>Ảnh đại diện, ảnh căn cước</legend>${IMG.ok?`<div class="anrow"><div><div class="ant">Ảnh đại diện</div><div data-anhbox="av"></div></div><div class="cc" data-anhbox="t"></div><div class="cc" data-anhbox="s"></div></div>
+   <fieldset data-tab="anh"><legend>Ảnh đại diện, ảnh căn cước</legend>${IMG.ok?`<div class="anrow"><div><div class="ant">Ảnh đại diện</div><div data-anhbox="av"></div></div><div class="cc" data-anhbox="t"></div><div class="cc" data-anhbox="s"></div></div>
     <div class="hint">Căn cước: chụp thẳng, đủ sáng, thấy rõ 4 góc thẻ. Ảnh được ghi khi bấm Lưu. Ảnh căn cước là dữ liệu cá nhân, chỉ chụp khi người đó đồng ý và cần cho công việc; không gửi cho người không có trách nhiệm.</div>`:`<div class="hint" style="clear:both">Trình duyệt này không cho lưu ảnh. Hãy dùng bản cài trên máy hoặc mở bằng Chrome, Edge (không ở chế độ ẩn danh).</div>`}</fieldset>
    <fieldset data-tab="co"><legend>Hộ gia đình, cư trú</legend><div class="fg">
     ${fld("Mã hộ *",`<input type="text" name="maHo" value="${esc(p.maHo)}" list="holist"><datalist id="holist">${hoList.map(h=>`<option value="${esc(h)}">`).join("")}</datalist><div class="hint">Mã hộ mới tiếp theo: ${esc(nextHo())}</div>`)}
