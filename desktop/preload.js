@@ -16,5 +16,8 @@ contextBridge.exposeInMainWorld('snkDesktop', {
     set: (key, v) => ipcRenderer.invoke('snk:imgSet', key, v),
     del: (key) => ipcRenderer.invoke('snk:imgDel', key)
   },
+  snap: () => ipcRenderer.invoke('snk:snap'),                   // giữ một bản trước khi thay toàn bộ sổ
+  restore: () => ipcRenderer.invoke('snk:restore'),            // lấy lại bản máy tự lưu hằng ngày
+  pdf: (html, ngang, ten) => ipcRenderer.invoke('snk:pdf', html, ngang, ten),
   info: () => ipcRenderer.sendSync('snk:info')
 });

@@ -1,7 +1,7 @@
 // Sổ nhân khẩu thôn – ứng dụng cài trên máy (Electron).
 // Dữ liệu lưu trong tệp DuLieu\data.json tại thư mục dữ liệu của ứng dụng,
 // tự sao lưu mỗi ngày vào DuLieu\SaoLuu (giữ 60 bản gần nhất).
-const { app, BrowserWindow, Menu, ipcMain, dialog, shell, screen } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -50,7 +50,7 @@ function loadStore() {
       loadFailed = true;
       dialog.showMessageBoxSync({ type: 'error', title: APP_NAME,
         message: 'Không đọc được tệp dữ liệu. Ứng dụng sẽ KHÔNG ghi đè để tránh mất dữ liệu.',
-        detail: 'Tệp: ' + DATA_FILE + '\nDùng Tệp → Khôi phục từ bản sao lưu, hoặc liên hệ tác giả.' });
+        detail: 'Tệp: ' + DATA_FILE + '\nVào Cài đặt, sao lưu → Lấy lại bản máy tự lưu hằng ngày, hoặc liên hệ tác giả.' });
     }
   }
 }
@@ -96,7 +96,7 @@ function dailyBackup() {
 }
 
 ipcMain.on('snk:loadAll', (e) => { e.returnValue = { gen, data: store }; });
-ipcMain.on('snk:info', (e) => { e.returnValue = { dataDir: DATA_DIR, version: app.getVersion() }; });
+ipcMain.on('snk:info', (e) => { e.returnValue = { dataDir: DATA_DIR, version: app.getVersion(), loadFailed }; });
 ipcMain.on('snk:set', (e, g, k, v) => { if (g === gen && store[k] !== v) { store[k] = v; schedule(); } });
 ipcMain.on('snk:remove', (e, g, k) => { if (g === gen && k in store) { delete store[k]; schedule(); } });
 ipcMain.on('snk:clear', (e, g) => { if (g === gen && Object.keys(store).length) { store = {}; schedule(); } });
@@ -129,20 +129,32 @@ ipcMain.handle('snk:imgSet', (e, key, v) => {
 });
 ipcMain.handle('snk:imgDel', (e, key) => { fs.rmSync(imgFile(key), { force: true }); });
 
-// ---------- Menu ----------
-async function backupNow() {
+// ---------- Giữ một bản trước khi trang lấy lại sổ từ tệp sao lưu ----------
+function giuBanCu() {
   flush();
-  const r = await dialog.showSaveDialog(win, {
-    title: 'Sao lưu dữ liệu',
-    defaultPath: path.join(app.getPath('documents'), 'SoNhanKhau_SaoLuu_' + stamp(true) + '.json'),
-    filters: [{ name: 'Tệp dữ liệu', extensions: ['json'] }]
-  });
-  if (r.canceled || !r.filePath) return;
-  fs.writeFileSync(r.filePath, JSON.stringify(store), 'utf8');
-  dialog.showMessageBox(win, { type: 'info', title: APP_NAME, message: 'Đã sao lưu dữ liệu.',
-    detail: r.filePath + '\n\nTệp này không gồm ảnh. Sao lưu ảnh ở mục Nhập, xuất dữ liệu.' });
+  if (fs.existsSync(DATA_FILE)) fs.copyFileSync(DATA_FILE, path.join(BACKUP_DIR, 'truoc-khoi-phuc_' + stamp(true) + '.json'));
 }
+ipcMain.handle('snk:snap', () => { giuBanCu(); loadFailed = false; });
 
+// ---------- Lưu trang in thành tệp PDF ----------
+ipcMain.handle('snk:pdf', async (e, html, ngang, ten) => {
+  if (typeof html !== 'string') throw new Error('Nội dung in không hợp lệ');
+  const r = await dialog.showSaveDialog(win, {
+    title: 'Lưu thành tệp PDF', defaultPath: path.join(app.getPath('documents'), String(ten || 'SoNhanKhau') + '.pdf'),
+    filters: [{ name: 'Tệp PDF', extensions: ['pdf'] }]
+  });
+  if (r.canceled || !r.filePath) return false;
+  const tam = path.join(DATA_DIR, 'in-tam.html');
+  const w = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, javascript: false } });
+  try {
+    fs.writeFileSync(tam, html, 'utf8');
+    await w.loadFile(tam);
+    fs.writeFileSync(r.filePath, await w.webContents.printToPDF({ pageSize: 'A4', landscape: !!ngang, printBackground: true, preferCSSPageSize: true }));
+  } finally { w.destroy(); fs.rmSync(tam, { force: true }); }
+  return true;
+});
+
+// ---------- Menu ----------
 async function restore() {
   const r = await dialog.showOpenDialog(win, {
     title: 'Khôi phục dữ liệu từ bản sao lưu',
@@ -161,21 +173,18 @@ async function restore() {
     detail: 'Dữ liệu hiện tại được tự lưu một bản tại thư mục SaoLuu trước khi thay.'
   });
   if (ok !== 0) return;
-  flush();
-  if (fs.existsSync(DATA_FILE)) fs.copyFileSync(DATA_FILE, path.join(BACKUP_DIR, 'truoc-khoi-phuc_' + stamp(true) + '.json'));
+  giuBanCu();
   gen++;                                         // trang cũ gửi dữ liệu cũ khi tải lại: không nhận nữa
   store = data; loadFailed = false; dirty = true; flush();
   win.webContents.reloadIgnoringCache();
 }
+ipcMain.handle('snk:restore', () => restore());
 
 function buildMenu() {
   const tpl = [
     { label: 'Tệp', submenu: [
-      { label: 'Sao lưu dữ liệu ra tệp…', accelerator: 'CmdOrCtrl+Shift+S', click: backupNow },
-      { label: 'Khôi phục từ bản sao lưu…', click: restore },
+      { label: 'Lấy lại bản máy tự lưu hằng ngày…', click: restore },
       { label: 'Mở thư mục dữ liệu', click: () => { flush(); shell.openPath(DATA_DIR); } },
-      { type: 'separator' },
-      { label: 'In…', accelerator: 'CmdOrCtrl+P', click: () => win && win.webContents.print() },
       { type: 'separator' },
       { label: 'Thoát', accelerator: 'Alt+F4', role: 'quit' }
     ] },
@@ -206,15 +215,14 @@ function buildMenu() {
 
 // ---------- Cửa sổ ----------
 function createWindow() {
-  // Màn hình Full HD trở lên (tỉ lệ Windows 100%): phóng 10% cho dễ đọc. Người dùng vẫn đổi được ở menu Xem
-  const zoomFactor = screen.getPrimaryDisplay().workAreaSize.width >= 1900 ? 1.1 : 1;
+  // Cỡ chữ tự theo bề rộng màn hình; người dùng đổi thêm được ở Cài đặt. Thanh menu ẩn, bấm Alt để hiện
   win = new BrowserWindow({
-    width: 1280, height: 800, minWidth: 360, minHeight: 500, show: false,
+    width: 1280, height: 800, minWidth: 360, minHeight: 500, show: false, autoHideMenuBar: true,
     title: APP_NAME,
     icon: path.join(__dirname, 'build', 'icon.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
-      contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, zoomFactor
+      contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false
     }
   });
   win.once('ready-to-show', () => { win.maximize(); win.show(); });

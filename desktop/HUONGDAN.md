@@ -15,7 +15,7 @@ SoNhanKhauThon_src/
 
 ## 2. Tạo tệp cài đặt
 
-**Cách 1 – GitHub tự dựng (khuyên dùng):** đẩy mã lên kho GitHub, quy trình `.github/workflows/build-exe.yml` tự tạo 2 bộ cài; tải ở thẻ **Actions** (mục Artifacts) hoặc **Releases** nếu đẩy thẻ `v4.8.1`.
+**Cách 1 – GitHub tự dựng (khuyên dùng):** đẩy mã lên kho GitHub, quy trình `.github/workflows/build-exe.yml` tự tạo 2 bộ cài; tải ở thẻ **Actions** (mục Artifacts). Khi số phiên bản mới được đưa vào nhánh `main`, GitHub tự mở trang tải công khai ở **Releases**.
 
 **Cách 2 – trên máy Linux:** cần Python 3, Node.js 22, NSIS (`apt install nsis`):
 
@@ -27,8 +27,8 @@ cd desktop && npm ci && npm run setup
 **Cách 3 – trên Windows:** cài Python 3, Node.js LTS, NSIS 3, Git for Windows rồi bấm đúp `desktop\TaoBoCai.bat`.
 
 Kết quả trong `desktop/release/`:
-- `CaiDat_SoNhanKhauThon_4.8.1.exe` – bản thường;
-- `CaiDat_SoNhanKhauThon_DungThu30Ngay_4.8.1.exe` – bản dùng thử 30 ngày.
+- `CaiDat_SoNhanKhauThon_5.0.0.exe` – bản thường;
+- `CaiDat_SoNhanKhauThon_DungThu30Ngay_5.0.0.exe` – bản dùng thử 30 ngày.
 
 Mở thử không đóng gói: `npm start`. Đổi số phiên bản: sửa `"version"` trong `desktop/package.json`.
 
@@ -44,8 +44,9 @@ Mở thử không đóng gói: `npm start`. Đổi số phiên bản: sửa `"ve
   `C:\Users\<tên máy>\AppData\Roaming\SoNhanKhauThon\DuLieu\data.json`
 - Mỗi lần thay đổi, ứng dụng tự ghi sau khoảng 0,4 giây. Cách ghi an toàn: ghi ra tệp tạm rồi mới thay tệp chính; giữ bản liền trước `data.prev.json`.
 - Mỗi ngày tự sao lưu một bản vào `DuLieu\SaoLuu\data_YYYY-MM-DD.json`, giữ 60 bản gần nhất.
-- Ảnh đại diện, ảnh căn cước lưu ở `DuLieu\Anh\<mã người>.<av|t|s>.jpg`, **không** nằm trong `data.json` và bản sao lưu hằng ngày; sao lưu bằng nút **Sao lưu ảnh** ở mục Nhập, xuất dữ liệu.
-- Menu **Tệp**: Sao lưu dữ liệu ra tệp…, Khôi phục từ bản sao lưu…, Mở thư mục dữ liệu.
+- Ảnh đại diện, ảnh căn cước lưu ở `DuLieu\Anh\<mã người>.<av|t|s>.jpg`, **không** nằm trong `data.json` và bản sao lưu hằng ngày; nút **Sao lưu tất cả** trong Cài đặt chép cả sổ và ảnh ra một tệp `.snk`.
+- Thanh menu được ẩn, bấm phím **Alt** để hiện: Lấy lại bản máy tự lưu hằng ngày, Mở thư mục dữ liệu.
+- Trước khi lấy lại sổ từ bản sao lưu, ứng dụng tự giữ một bản `SaoLuu\truoc-khoi-phuc_….json`.
 - Gỡ cài đặt hoặc cài bản mới **không xóa** dữ liệu.
 - Chỉ mở được một cửa sổ ứng dụng cùng lúc, để tránh hai nơi cùng ghi dữ liệu.
 - Sao lưu, trao đổi bằng file Excel trong ứng dụng vẫn dùng như cũ.
@@ -56,7 +57,7 @@ Mở thử không đóng gói: `npm start`. Đổi số phiên bản: sửa `"ve
 - `shim.js` chạy trước mã ứng dụng: thay `localStorage` bằng bộ nhớ trong + tệp `DuLieu\data.json` (mỗi lần `setItem/removeItem/clear` đều ghi ra tệp), nên **không còn giới hạn 5–10 MB** của trình duyệt; cứ 30 giây và khi đóng cửa sổ thì đối chiếu lại toàn bộ. **Không phải sửa gì trong `src/`.**
 - Lần chạy đầu, nếu `localStorage` đã có dữ liệu thì chuyển sang tệp.
 - `preload.js` chỉ mở các lệnh lưu dữ liệu cho trang; trang không truy cập được Node.js (`contextIsolation`, `sandbox`).
-- Liên kết Internet mở bằng trình duyệt mặc định; cửa sổ in mở trong ứng dụng; tải file Excel thì hỏi nơi lưu (mặc định thư mục Tài liệu).
+- Liên kết Internet mở bằng trình duyệt mặc định; bản in xem trước ngay trong ứng dụng, in ra giấy hoặc lưu thành PDF; tải file Excel thì hỏi nơi lưu (mặc định thư mục Tài liệu).
 
 ## 6. Lưu ý
 

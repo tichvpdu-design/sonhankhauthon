@@ -14,7 +14,7 @@ const IMGS={
   set:(key,v)=>imgDesk()?imgDesk().set(key,v):imgTx("readwrite",s=>s.put(v,key)),
   del:key=>imgDesk()?imgDesk().del(key):imgTx("readwrite",s=>s.delete(key))};
 async function imgInit(){try{IMG.keys=new Set(await IMGS.keys());for(const key of IMG.keys)if(key.endsWith(".av")){const v=await IMGS.get(key);if(ANH_RE.test(v||""))IMG.av.set(key.slice(0,-3),v)}IMG.ok=true}catch(e){console.error(e);IMG.ok=false}
-  if(IMG.keys.size&&!document.getElementById("layer").innerHTML)render()}
+  if(IMG.keys.size&&!cur().d)draw()}
 async function imgPut(id,k,v){const key=id+"."+k;if(v){await IMGS.set(key,v);IMG.keys.add(key);if(k==="av")IMG.av.set(id,v);try{if(!imgDesk()&&navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(_){}}
   else{await IMGS.del(key);IMG.keys.delete(key);if(k==="av")IMG.av.delete(id)}}
 async function imgDelPeople(ids){const D=new Set(ids);for(const key of [...IMG.keys]){const i=key.lastIndexOf(".");if(D.has(key.slice(0,i)))try{await imgPut(key.slice(0,i),key.slice(i+1),null)}catch(e){console.error(e)}}}
@@ -26,27 +26,6 @@ function imgDraw(src,w,h,max,deg){const r=Math.min(1,max/Math.max(w,h)),W=Math.r
 function imgLoad(url){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("Không đọc được ảnh"));i.src=url})}
 async function imgFromFile(file,k){const u=URL.createObjectURL(file);try{const i=await imgLoad(u);return imgDraw(i,i.naturalWidth,i.naturalHeight,ANHK[k][1],0)}finally{URL.revokeObjectURL(u)}}
 
-/* ----- Ô ảnh trong biểu mẫu: thay đổi chỉ được ghi khi bấm Lưu ----- */
-const imgCur=(f,k)=>k in f._img?f._img[k]:f._imgOld[k];
-function imgBox(f,k){const v=imgCur(f,k),wait=!v&&!(k in f._img)&&imgHas(f._p.id,k),l=ANHK[k][0];
-  return `${k==="av"?"":`<div class="ant">Căn cước – ${l.toLowerCase()}</div>`}<div class="anh ${k==="av"?"anav":"ancc"}">${v?`<button type="button" class="anv" data-act="anhxem" data-k="${k}" title="Xem ảnh lớn"><img src="${v}" alt="${l}"></button>`:`<span class="muted small">${wait?"Đang mở ảnh…":"Chưa có ảnh"}</span>`}</div>
-   <div class="anb"><label class="btn sm">${v?"Đổi ảnh":"Chọn ảnh"}<input type="file" accept="image/*" data-anh="${k}" aria-label="${l}: chọn ảnh"></label>${v?`<button type="button" class="btn sm" data-act="anhxoay" data-k="${k}">Xoay</button><button type="button" class="btn sm danger" data-act="anhxoa" data-k="${k}">Bỏ ảnh</button>`:""}</div>`}
-function imgShow(f,k){const b=f.querySelector(`[data-anhbox="${k}"]`);if(b)b.innerHTML=imgBox(f,k)}
-async function imgForm(f){f._img={};f._imgOld={av:IMG.av.get(f._p.id)};for(const k in ANHK)imgShow(f,k);
-  for(const k of ["t","s"])if(imgHas(f._p.id,k)){let v=null;try{v=await IMGS.get(f._p.id+"."+k)}catch(e){console.error(e)}if(ANH_RE.test(v||""))f._imgOld[k]=v;else toast("Không mở được ảnh căn cước "+ANHK[k][0].toLowerCase());if(!(k in f._img))imgShow(f,k)}}
-async function imgPick(inp){const f=document.getElementById("pf"),k=inp.dataset.anh,file=inp.files[0];inp.value="";if(!f||!file||f._lock)return;
-  try{f._img[k]=await imgFromFile(file,k);imgShow(f,k)}catch(e){toast("Không đọc được ảnh này. Hãy dùng ảnh JPG hoặc PNG.")}}
-async function imgAct(a,k){const f=document.getElementById("pf");if(!f||(f._lock&&a!=="anhxem"))return;const v=imgCur(f,k);if(!v)return;
-  if(a==="anhxem")imgView(ANHK[k][0]+(k==="av"?"":" căn cước")+" – "+(f.hoTen.value.trim()||"(chưa có tên)"),v);
-  else if(a==="anhxoa"){f._img[k]=null;imgShow(f,k);toast("Đã bỏ ảnh – bấm Lưu để ghi nhận")}
-  else{const i=await imgLoad(v);f._img[k]=imgDraw(i,i.naturalWidth,i.naturalHeight,ANHK[k][1],90);imgShow(f,k)}}
-function imgView(t,v){const L=document.createElement("div");L.className="dlgwrap";L.innerHTML=`<div class="dlg anlon" role="dialog" aria-modal="true"><h3>${esc(t)}</h3><img src="${v}" alt="${esc(t)}"><div class="acts"><button class="btn" data-i="0">Đóng</button></div></div>`;
-  L.addEventListener("click",e=>{e.stopPropagation();if(e.target===L||e.target.closest("[data-i]"))L.remove()});document.body.appendChild(L);L.querySelector(".btn").focus()}
-// Ghi các ảnh đã đổi trong biểu mẫu; trả về false nếu có ảnh không ghi được
-async function imgSave(img,p){const done=[];let ok=true;for(const k in img){if(!img[k]&&!imgHas(p.id,k))continue;try{await imgPut(p.id,k,img[k]);done.push(`${img[k]?"ghi":"bỏ"} ${k==="av"?"ảnh đại diện":"ảnh căn cước "+ANHK[k][0].toLowerCase()}`)}catch(e){console.error(e);ok=false}}
-  if(done.length){logAct("Cập nhật ảnh",p.maHo,p.hoTen,done.join(", "));saveLocal()}return ok}
-
-/* ----- Gắn ảnh với người khi nhập lại Excel, chuyển máy ----- */
 // Tìm đúng một người khớp: theo số định danh, không có thì theo họ tên + ngày sinh + mã hộ
 function imgMatch(list,x){const sd=String(x.soDinhDanh||"").replace(/\s/g,"");if(/^\d{12}$/.test(sd)){const m=list.filter(p=>p.soDinhDanh===sd);if(m.length===1)return m[0];if(m.length>1)return null}
   const m=list.filter(p=>norm(p.hoTen)===norm(x.hoTen)&&p.ngaySinh===x.ngaySinh&&p.maHo===x.maHo&&!(sd&&p.soDinhDanh&&p.soDinhDanh!==sd));return m.length===1?m[0]:null}
@@ -54,20 +33,3 @@ function imgMatch(list,x){const sd=String(x.soDinhDanh||"").replace(/\s/g,"");if
 function imgKeepIds(old,list){const map={},used=new Set();for(const o of old){if(!["av","t","s"].some(k=>imgHas(o.id,k)))continue;const n=imgMatch(list,o);if(n&&!used.has(n.id)){used.add(n.id);map[n.id]=o.id}}
   for(const p of list){if(map[p.id])p.id=map[p.id];for(const k of ["boId","meId","nuoi1Id","nuoi2Id"])if(map[p[k]])p[k]=map[p[k]]}}
 const imgOrphan=()=>{const ids=new Set(P.map(p=>p.id));return [...IMG.keys].filter(k=>!ids.has(k.slice(0,k.lastIndexOf("."))))};
-async function imgExport(){const parts=['{"loai":"anh-so-nhan-khau","v":1,"items":['];let n=0;
-  try{for(const p of P)for(const k in ANHK)if(imgHas(p.id,k)){const v=await IMGS.get(p.id+"."+k);if(!ANH_RE.test(v||""))throw new Error("Ảnh lỗi: "+p.hoTen);parts.push((n++?",":"")+JSON.stringify({id:p.id,k,maHo:p.maHo,hoTen:p.hoTen,ngaySinh:p.ngaySinh,soDinhDanh:p.soDinhDanh||"",anh:v}))}}
-  catch(e){toast("Không sao lưu được ảnh. "+(e&&e.message||""));return}
-  if(!n){toast("Sổ chưa có ảnh nào");return}parts.push("]}");const name=`Anh_SoNhanKhau_${hoPrefix()||"Thon"}_${todayStr.replace(/\//g,"-")}.json`,data=new Blob(parts,{type:"application/json"});
-  try{const dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;if(dl)await dl.save({filename:name,data});else{const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}logAct("Sao lưu ảnh","","",`${n} ảnh`);saveLocal();toast(`Đã xuất ${n} ảnh`)}catch(e){toast("Không tải được tệp ảnh.")}}
-async function imgImport(file){let L;try{const o=JSON.parse(await file.text());if(o.loai!=="anh-so-nhan-khau"||!Array.isArray(o.items))throw 0;L=o.items.filter(x=>x&&ANHK[x.k]&&ANH_RE.test(x.anh||""))}catch(e){toast("Tệp này không phải tệp sao lưu ảnh của ứng dụng.");return}
-  const bi=byId(),J=[];let miss=0;for(const x of L){const same=bi[x.id],p=same&&norm(same.hoTen)===norm(x.hoTen)?same:imgMatch(P,x);if(p)J.push([p.id,x.k,x.anh]);else miss++}
-  if(!J.length){await ask("Không có ảnh nào khớp",`<p>Tệp có ${L.length} ảnh nhưng không khớp người nào trong sổ. Hãy nhập sổ từ Excel trước, rồi khôi phục ảnh.</p>`,[{t:"Đóng",v:0}]);return}
-  const dup=J.filter(j=>imgHas(j[0],j[1])).length,m=await ask(`Khôi phục ${J.length} ảnh?`,`<p>${J.length} ảnh khớp với người trong sổ${miss?`; ${miss} ảnh không khớp ai, sẽ bỏ qua`:""}.</p>${dup?`<p>${dup} ảnh đã có sẵn trong sổ.</p>`:""}`,dup?[{t:"Hủy",v:null},{t:"Ghi đè ảnh đã có",v:"all"},{t:"Chỉ thêm ảnh còn thiếu",v:"new",cls:"primary"}]:[{t:"Hủy",v:null},{t:"Khôi phục",v:"all",cls:"primary"}]);if(!m)return;
-  let n=0,err=0;for(const [id,k,v] of J){if(m==="new"&&imgHas(id,k))continue;try{await imgPut(id,k,v);n++}catch(e){console.error(e);err++}}
-  logAct("Khôi phục ảnh","","",`${n} ảnh (tệp ${file.name})`);saveLocal();render();toast(err?`Đã khôi phục ${n} ảnh, ${err} ảnh không ghi được`:`Đã khôi phục ${n} ảnh`)}
-async function imgClean(){const O=imgOrphan();if(!O.length)return;const r=await ask(`Xóa ${O.length} ảnh không còn gắn với ai?`,"<p>Đây là ảnh của người không còn trong sổ (thường do nhập Excel thay toàn bộ). Xóa rồi không khôi phục được.</p>",[{t:"Hủy",v:0},{t:"Xóa ảnh",v:1,cls:"primary"}]);if(!r)return;
-  await imgDelPeople(O.map(k=>k.slice(0,k.lastIndexOf("."))));logAct("Xóa ảnh không còn gắn với ai","","",`${O.length} ảnh`);saveLocal();toast("Đã xóa ảnh");render()}
-function imgCard(){const n=k=>P.filter(p=>imgHas(p.id,k)).length,o=imgOrphan().length;
-  return `<div class="card" id="anhCard"><h3>Ảnh đại diện, ảnh căn cước</h3><p class="small">${n("av")} ảnh đại diện · ${n("t")} ảnh mặt trước · ${n("s")} ảnh mặt sau căn cước</p>
-   <p class="small muted">Ảnh <b>không nằm trong file Excel</b>${imgDesk()?" và tệp sao lưu ở menu Tệp":""}, cần sao lưu riêng tại đây. Chuyển sang máy khác: nhập sổ từ Excel trước, sau đó khôi phục ảnh. Tệp ảnh có hình căn cước, không gửi qua nhóm chung.</p>
-   <div class="bar2"><button class="btn" data-act="anhxuat" ${IMG.keys.size?"":"disabled"}>Sao lưu ảnh</button><label class="btn">Khôi phục ảnh<input type="file" id="anhNhap" accept=".json" style="display:none"></label>${o?`<button class="btn danger" data-act="anhdon">Xóa ${o} ảnh không còn gắn với ai</button>`:""}</div></div>`}

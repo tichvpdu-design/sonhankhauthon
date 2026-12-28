@@ -10,6 +10,8 @@ function licCheck(code,thon,xa){const c=normCode(code);if(c.length<109)return nu
   try{ok=window.nacl.sign.detached.verify(licMsg(thon,xa,exp),sig.slice(0,64),b64u(LIC_PUB))}catch(e){ok=false}if(!ok)return null;
   if(exp==="000000")return{exp:null};const y=2000+ +exp.slice(0,2),m=+exp.slice(2,4),d=+exp.slice(4,6),dt=new Date(y,m-1,d);if(dt.getMonth()!==m-1)return null;return{exp:dt}}
 const fmtCode=c=>{const n=normCode(c);return n.length>=109?"SNK-"+n.slice(0,6)+"-"+n.slice(6,109).match(/.{1,6}/g).join("-"):c};
+// Chỉ hiện đầu và cuối của mã, để chụp màn hình không lộ cả mã
+const licMask=c=>{const n=normCode(c);return "SNK-"+n.slice(0,6)+"-"+n.slice(6,12)+"-…-"+n.slice(-4)};
 // Ngày dùng để xét hạn = ngày lớn nhất từng mở ứng dụng (chống chỉnh lùi đồng hồ máy)
 const isoD=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const todayISO=isoD(TODAY);
@@ -32,20 +34,3 @@ function LIC(){const L=S.lic||{},E=effDate(),backNote=E.back?` (ngày máy tính
   const n=hoCount(),bad=L.code?" (mã đã nhập không khớp tên thôn, xã)":"";
   if(n<=TRIAL_HO)return{state:"trial",edit:true,text:`Dùng thử: tối đa ${TRIAL_HO} hộ, đang có ${n} hộ${bad}`,left:TRIAL_HO-n};
   return{state:"trialFull",edit:false,text:`Bản dùng thử chỉ quản lý tối đa ${TRIAL_HO} hộ (đang có ${n} hộ)${bad} – chỉ xem`}}
-const LIC_CONTACT=`<p>Liên hệ tác giả Giàng Văn Tịch – ĐT, Zalo: 0866047286 để nhận mã kích hoạt (gửi đúng tên thôn, tên xã).</p>`;
-// Kiểm tra khi thêm hộ mới (bản dùng thử)
-function guardNewHo(add){const Lc=LIC();if(Lc.state==="active")return true;if(TRIAL_TIME)return guardEdit();const n=hoCount();if(n+(add||1)<=TRIAL_HO)return true;
-  ask("Bản dùng thử đã đủ số hộ",`<p>Chưa kích hoạt, ứng dụng chỉ quản lý tối đa <b>${TRIAL_HO} hộ</b> (đang có ${n} hộ).</p><p>Để quản lý toàn bộ thôn, vào <b>Cài đặt → Kích hoạt bản quyền</b> nhập mã kích hoạt.</p>${LIC_CONTACT}`,[{t:"Đóng",v:0}]);return false}
-function guardEdit(){const L=LIC();if(L.edit)return true;
-  ask("Ứng dụng đang ở chế độ chỉ xem",`<p>${esc(L.text)}.</p><p>Anh vẫn xem, tra cứu và xuất Excel được. Để thêm, sửa dữ liệu, vào <b>Cài đặt → Kích hoạt bản quyền</b> nhập mã kích hoạt.</p>${LIC_CONTACT}`,[{t:"Đóng",v:0}]);return false}
-let LICEDIT=false;
-const licMask=c=>{const f=fmtCode(c);return f.length>24?f.slice(0,14)+"•••••••"+f.slice(-4):f};
-function licCard(){const L=LIC(),c=S.lic&&S.lic.code,showMask=c&&L.state==="active"&&!LICEDIT;
-  return `<div class="card" id="licCard"><h3>Kích hoạt bản quyền</h3>
-   <p class="small"><span class="lic ${L.state}">${esc(L.text)}</span></p>
-   <p class="small muted">Mã kích hoạt cấp riêng cho từng thôn, gắn với tên thôn <b>${esc(S.thon||"(chưa nhập)")}</b> và tên xã <b>${esc(S.xa||"(chưa nhập)")}</b>; đổi tên thôn, xã thì phải xin mã mới. ${TRIAL_TIME?`Bản dùng thử ${TRIAL_TIME} ngày (không giới hạn số hộ); hết hạn dùng thử hoặc mã hết hạn`:`Chưa có mã được dùng thử tối đa ${TRIAL_HO} hộ; quá ${TRIAL_HO} hộ hoặc mã hết hạn`}, ứng dụng chuyển sang chỉ xem (vẫn xuất được Excel, không mất dữ liệu). Hạn dùng tính theo ngày lớn nhất từng mở ứng dụng, chỉnh lùi ngày giờ máy tính không kéo dài được hạn.</p>
-   ${showMask?`<div class="licmask">Mã đang dùng: <code>${esc(licMask(c))}</code></div>
-   <div class="qrow2" style="margin-top:8px"><button class="btn" data-act="licnew">Nhập mã mới</button><button class="btn" data-act="licdel">Gỡ mã</button></div>`
-   :`${c?`<p class="small muted">Mã hiện có: <code>${esc(licMask(c))}</code>${L.state==="active"?"":" (hết hạn hoặc không khớp tên thôn, xã)"}</p>`:""}<textarea id="licIn" class="licta" rows="3" placeholder="Dán mã kích hoạt nhận qua Zalo (bắt đầu bằng SNK-…)"></textarea>
-   <div class="qrow2" style="margin-top:8px"><button class="btn primary" data-act="licgo">Kích hoạt</button>${c&&L.state==="active"?'<button class="btn" data-act="licnewcancel">Hủy</button>':""}${c?'<button class="btn" data-act="licdel">Gỡ mã</button>':""}</div>`}
-   <p class="small muted" style="margin-top:8px">Nhận mã: liên hệ tác giả Giàng Văn Tịch – ĐT, Zalo: 0866047286.</p></div>`}
