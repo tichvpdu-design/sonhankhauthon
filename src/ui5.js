@@ -84,7 +84,7 @@ function nkTable(){
   const rows=L.slice(NK.page*PAGE,(NK.page+1)*PAGE),X=nkCols(),fx=new Set([...activeF().flatMap(d=>d.cols||[]),...(typeof advActive==="function"?advActive().map(r=>COLX[r.f]?r.f:"adv:"+r.f):[])]);
   const th=(k,l,c)=>`<th class="s ${c||""}${fx.has(k)?" fcol":""}" data-act="sort" data-k="${k}">${l}${NK.sort===k?(NK.dir>0?" ▲":" ▼"):""}</th>`;
   return `<div class="tw tall"><table><thead><tr><th class="num">TT</th>${CORE.map(([k,l,c])=>th(k,l,c)).join("")}${X.map(k=>th(k,colDef(k)[0])).join("")}</tr></thead>
-  <tbody>${rows.length?rows.map((p,i)=>`<tr data-act="edit" data-id="${p.id}" class="${rowCls(p)}"><td class="num">${NK.page*PAGE+i+1}</td><td class="name">${nameHtml(p)}${p.dangVien?' <span class="tag red">ĐV</span>':""}</td><td>${esc(p.ngaySinh)}</td><td class="num">${ageOf(p)??"?"}</td><td>${esc(p.gioiTinh||"?")}</td><td class="c">${esc(p.maHo)}</td><td>${esc(p.quanHe||"")}</td>${X.map(k=>`<td class="w${fx.has(k)?" fcol":""}">${esc(colDef(k)[1](p)??"")}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="${7+X.length}" class="empty">Không có ai khớp bộ lọc.</td></tr>`}</tbody></table></div>
+  <tbody>${rows.length?rows.map((p,i)=>`<tr data-act="edit" data-id="${p.id}" class="${rowCls(p)}"><td class="num">${NK.page*PAGE+i+1}</td><td class="name">${avHtml(p)}${nameHtml(p)}${p.dangVien?' <span class="tag red">ĐV</span>':""}</td><td>${esc(p.ngaySinh)}</td><td class="num">${ageOf(p)??"?"}</td><td>${esc(p.gioiTinh||"?")}</td><td class="c">${esc(p.maHo)}</td><td>${esc(p.quanHe||"")}</td>${X.map(k=>`<td class="w${fx.has(k)?" fcol":""}">${esc(colDef(k)[1](p)??"")}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="${7+X.length}" class="empty">Không có ai khớp bộ lọc.</td></tr>`}</tbody></table></div>
   <div class="pager"><span>${L.length} người · trang ${NK.page+1}/${pages}</span><button class="btn sm" data-act="pg" data-d="-1" ${NK.page?"":"disabled"}>Trang trước</button><button class="btn sm" data-act="pg" data-d="1" ${NK.page<pages-1?"":"disabled"}>Trang sau</button></div>`;
 }
 function msSummary(k){const V=NK.F[k];if(!V.length)return "Tất cả";const t=V.map(v=>shortOpt(k,v));return V.length===1?t[0]:`${V.length} mục: ${t.join("; ")}`}
@@ -152,14 +152,13 @@ function exportNK(pr){
 NK.F=emptyF();NK0=JSON.parse(JSON.stringify(NK));
 
 /* ---------- Nhắc việc: gom 6 trang theo dõi, lọc theo tháng, quý ---------- */
-const NVG=["nvqs","hoc","hn","cccd","tho","cutru"];let NVSUB="nvqs",NVM="";
+const NVG=["nvqs","hoc","hn","cccd","tho","cutru"];let NVM="";
 const NV_MONTH=["nvqs","cccd","tho","cutru"];
 function nvMonthOf(p,g){if(g==="cutru"){const d=toDate(p.ngayDi)||toDate(p.ngayDen)||toDate(p.ngayMat)||(p.tinhTrang===undefined?null:null);if(d)return d.getMonth()+1;const o=parseNS(p.ngaySinh);return o&&o.full&&o.y===CY?o.m:0}const o=parseNS(p.ngaySinh);return o&&o.full?o.m:0}
 function nvMatch(p,g){if(!NVM||!NV_MONTH.includes(g))return true;const m=nvMonthOf(p,g);if(!m)return false;if(NVM[0]==="m")return m===+NVM.slice(1);const q=+NVM.slice(1);return Math.ceil(m/3)===q}
-function nvBar(g){const cnt=k=>{const L=grpAlerts(k);return{r:L.filter(a=>a.lv==="red").length,am:L.filter(a=>a.lv==="amber").length,b:L.filter(a=>a.lv==="blue").length}};
+function nvMonthSel(g){if(!NV_MONTH.includes(g))return "";
   const opts=[["","Cả năm"],...Array.from({length:12},(_,i)=>["m"+(i+1),"Tháng "+(i+1)]),...[1,2,3,4].map(q=>["q"+q,"Quý "+["I","II","III","IV"][q-1]])];
-  return `<div class="nvbar"><div class="nvtabs" role="tablist">${NVG.map(k=>{const c=cnt(k),n=c.r?c.r+c.am:c.am||c.b;return `<button type="button" data-act="go" data-r="g:${k}" role="tab" aria-selected="${k===g}">${SECT[k].nav}${n?`<span class="cnt ${c.r?"red":c.am?"amber":""}">${n}</span>`:""}</button>`}).join("")}</div>
-   ${NV_MONTH.includes(g)?`<label class="fl nvm"><span>${g==="cutru"?"Tháng biến động":"Tháng sinh"}</span><select id="nvMonth">${opts.map(([v,l])=>`<option value="${v}" ${NVM===v?"selected":""}>${l}</option>`).join("")}</select></label>${NVM?`<span class="muted small">Người chỉ ghi năm sinh (không có ngày, tháng) không hiện khi lọc theo tháng, quý.</span>`:""}`:""}</div>`}
+  return `<label class="fl nvm"><span>${g==="cutru"?"Tháng biến động":"Tháng sinh"}</span><select id="nvMonth">${opts.map(([v,l])=>`<option value="${v}" ${NVM===v?"selected":""}>${l}</option>`).join("")}</select></label>${NVM?`<span class="muted small">Người chỉ ghi năm sinh (không có ngày, tháng) không hiện khi lọc theo tháng, quý.</span>`:""}`}
 
 /* ---------- Biến động dân số trong năm ---------- */
 const inYear=(s,y)=>{const d=toDate(s);return d&&d.getFullYear()===y};

@@ -75,17 +75,24 @@ function topKpi(g){
   if(g==="ld"){const lf=T.lf;return kpiRow([[lf.length,"lực lượng lao động"],[lf.filter(p=>p.ngheNghiep!=="Chưa có việc làm").length,"có việc làm"],[lf.filter(p=>p.ngheNghiep==="Chưa có việc làm").length,"chưa có việc làm"],[T.pct(T.trained.length,lf.length),"lao động qua đào tạo"],[act.filter(p=>p.noiLam==="Nước ngoài (xuất khẩu lao động)").length,"xuất khẩu lao động"],[act.filter(p=>p.nhuCau).length,"có nhu cầu học nghề"]])}
   return "";
 }
+const SECSEL={};   // danh sách đang chọn của từng trang
+const secKey=s=>s.lv+"|"+s.t;
+function secGroup(s){if(s.lv==="red"||s.lv==="amber")return "Cần xử lý";if(s.lv==="blue")return "Nhắc việc";if(/^Hộ (cận )?nghèo (do |chưa ghi nguyên)/.test(s.t))return "Theo nguyên nhân";if(/^Hộ (cận )?nghèo thiếu hụt/.test(s.t))return "Theo thiếu hụt";return "Danh sách"}
+function secNav(g,secs,cur){const G=new Map();secs.forEach((s,i)=>{const k=secGroup(s);if(!G.has(k))G.set(k,[]);G.get(k).push(i)});
+  const O=["Cần xử lý","Nhắc việc","Danh sách","Theo nguyên nhân","Theo thiếu hụt"];
+  return `<nav class="sgl" aria-label="Danh sách trong trang">${O.filter(k=>G.has(k)).map(k=>`<div class="sgt">${k}</div>${G.get(k).map(i=>`<button type="button" data-act="secsel" data-g="${g}" data-i="${i}" aria-current="${i===cur}"><span>${esc(secs[i].t)}</span><b class="pill ${secs[i].lv}">${secs[i].items.length}</b></button>`).join("")}`).join("")}</nav>`}
 function vGroup(g){
-  if(NVG.includes(g)&&g!=="cutru")NVSUB=g;if(GNG.includes(g))GNSUB=g;if(RSG.includes(g))RSSUB=g;
-  const secs=sectRows(g), cfgS=SECT[g], top=(NVG.includes(g)?nvBar(g):GNG.includes(g)?subBar(GNG,g):RSG.includes(g)?subBar(RSG,g):"")+topKpi(g);
+  const mk=mgOf(g);if(mk)MSUB[mk]=g;
+  const secs=sectRows(g), cfgS=SECT[g], mon=nvMonthSel(g), top=(mk?subBar(MG[mk],g,mon):mon?`<div class="nvbar">${mon}</div>`:"")+topKpi(g);
   if(!secs.length)return top+`<div class="card empty" style="margin-top:16px">Chưa có dữ liệu hoặc trường hợp nào cần theo dõi.</div>`;
   const lvName={red:"Vi phạm",amber:"Cần kiểm tra",blue:"Nhắc việc",gray:"Danh sách"};
-  return top+secs.map((s,si)=>{
+  const cur=Math.max(0,secs.findIndex(s=>secKey(s)===SECSEL[g]));
+  return top+`<div class="sg${secs.length>1?"":" one"}">${secs.length>1?secNav(g,secs,cur):""}<div class="sgr">`+[secs[cur]].map(s=>{const si=cur;
     const persons=s.items.filter(i=>i.p), hoOnly=s.items.filter(i=>!i.p);
     let tbl;
-    if(persons.length){const col=cfgS.col||SECT.cs.col;tbl=`<table><thead><tr><th class="num">TT</th><th>Họ và tên</th><th>Ngày sinh</th><th class="num">Tuổi</th><th>Giới tính</th><th class="c">Mã hộ</th><th>Quan hệ</th><th>${col[0]}</th>${g==="cutru"?"":"<th>Cư trú</th>"}</tr></thead><tbody>${persons.map((i,k)=>`<tr data-act="edit" data-id="${i.p.id}" class="${rowCls(i.p)}"><td class="num">${k+1}</td><td class="name">${nameHtml(i.p)}</td><td>${esc(i.p.ngaySinh)}</td><td class="num">${ageOf(i.p)??"?"}</td><td>${esc(i.p.gioiTinh||"?")}</td><td class="c">${esc(i.p.maHo)}</td><td>${esc(i.p.quanHe||"")}</td><td class="${col[2]||""}">${esc(col[1](i.a,i.p))}</td>${g==="cutru"?"":`<td>${esc(i.p.tinhTrang||"Thường trú")}</td>`}</tr>`).join("")}</tbody></table>`}
+    if(persons.length){const col=cfgS.col||SECT.cs.col,noCT=g==="cutru"||persons.every(i=>(i.p.tinhTrang||"Thường trú")==="Thường trú");tbl=`<table><thead><tr><th class="num">TT</th><th>Họ và tên</th><th>Ngày sinh</th><th class="num">Tuổi</th><th>Giới tính</th><th class="c">Mã hộ</th><th>Quan hệ</th><th>${col[0]}</th>${noCT?"":"<th>Cư trú</th>"}</tr></thead><tbody>${persons.map((i,k)=>`<tr data-act="edit" data-id="${i.p.id}" class="${rowCls(i.p)}"><td class="num">${k+1}</td><td class="name">${nameHtml(i.p)}</td><td>${esc(i.p.ngaySinh)}</td><td class="num">${ageOf(i.p)??"?"}</td><td>${esc(i.p.gioiTinh||"?")}</td><td class="c">${esc(i.p.maHo)}</td><td>${esc(i.p.quanHe||"")}</td><td class="${col[2]||""}">${esc(col[1](i.a,i.p))}</td>${noCT?"":`<td>${esc(i.p.tinhTrang||"Thường trú")}</td>`}</tr>`).join("")}</tbody></table>`}
     else tbl=`<table><thead><tr><th class="num">TT</th><th class="c">Mã hộ</th><th>Chủ hộ</th><th class="num">Số người</th><th>Phân loại hộ</th><th>Chi tiết</th></tr></thead><tbody>${hoOnly.map((i,k)=>`<tr data-act="gotoho" data-ho="${esc(i.a.ho)}"><td class="num">${k+1}</td><td class="c">${esc(i.a.ho)}</td><td class="name">${esc(headOf(i.a.ho))}</td><td class="num">${P.filter(p=>p.maHo===i.a.ho&&isActive(p)).length}</td><td>${esc(hoInfo(i.a.ho).phanLoai||"")}</td><td class="wrap">${esc(i.a.d)}</td></tr>`).join("")}</tbody></table>`;
-    return `<div class="sect"><div class="sect-h ${s.lv}"><span class="bar-l"></span><h3>${esc(s.t)}</h3><span class="pill ${s.lv==="gray"?"gray":s.lv}">${s.items.length}</span><span class="tag ${s.lv==="gray"?"":s.lv}">${lvName[s.lv]}</span><span class="grow"></span><span class="sacts"><button class="btn sm" data-act="prsect" data-g="${g}" data-i="${si}" title="In danh sách này">In</button><button class="btn sm" data-act="exsect" data-g="${g}" data-i="${si}" title="Xuất danh sách này ra Excel">Excel</button></span></div><div class="tw">${tbl}</div></div>`}).join("")
+    return `<div class="sect"><div class="sect-h ${s.lv}"><span class="bar-l"></span><h3>${esc(s.t)}</h3><span class="pill ${s.lv==="gray"?"gray":s.lv}">${s.items.length}</span><span class="tag ${s.lv==="gray"?"":s.lv}">${lvName[s.lv]}</span><span class="grow"></span><span class="sacts"><button class="btn sm" data-act="prsect" data-g="${g}" data-i="${si}" title="In danh sách này">In</button><button class="btn sm" data-act="exsect" data-g="${g}" data-i="${si}" title="Xuất danh sách này ra Excel">Excel</button></span></div><div class="tw">${tbl}</div></div>`}).join("")+"</div></div>"
   +(g==="an"?`<p class="note"><b>Thông tin nhạy cảm:</b> chỉ ghi theo thông báo, văn bản của cơ quan có thẩm quyền (Công an, Tòa án, cơ quan thi hành án); không công khai, không gửi cho người không có trách nhiệm; thời hạn xóa án tích, hết thời hạn tiền sự do cơ quan chức năng xác định.</p>`:"")
   +`<p class="note">Cảnh báo dựa trên dữ liệu đã nhập và ngày ${todayStr}; dùng để trưởng thôn rà soát, không thay cho kết luận của cơ quan chức năng. Các mốc tuổi, thời hạn chỉnh ở mục Cài đặt.</p>`;
 }
@@ -93,26 +100,27 @@ function vGroup(g){
 /* ---------- Nhập, xuất & Cài đặt ---------- */
 function vData(){
   return `<div class="io">
-  <div class="card"><h3>Thông tin thôn, xã, tỉnh</h3><div class="fg3"><label class="f" style="margin-top:0"><span>Tên thôn</span><input type="text" id="thon" value="${esc(S.thon)}" placeholder="VD: Choản Thèn"></label><label class="f" style="margin-top:0"><span>Tên xã</span><input type="text" id="xa" value="${esc(S.xa||"")}" placeholder="VD: Y Tý"></label><label class="f" style="margin-top:0"><span>Tên tỉnh</span><input type="text" id="tinh" value="${esc(S.tinh||"")}" placeholder="VD: Lào Cai"></label></div>
-   <p class="small muted" style="margin:8px 0 0">${S.thon?`Mã thôn: <b>${esc(hoPrefix())}</b> · mã hộ có dạng <b>${esc(fmtHo(1))}</b>. Mã hộ mới tiếp theo: <b>${esc(nextHo())}</b> (tự lấp số còn thiếu).`:"Mã thôn được tạo tự động từ tên thôn (bỏ dấu, viết liền), dùng làm phần đầu của mã hộ để không trùng khi xã tổng hợp 10 thôn."}</p>
-   <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="savethon">Lưu thông tin</button>${badCodes().length?`<button class="btn primary" data-act="normcode">Chuẩn hóa mã hộ (${badCodes().length} hộ chưa đúng mẫu)</button>`:""}</div></div>
   <div class="card"><h3>Xuất Excel, in sổ</h3><p class="small muted">Tải toàn bộ sổ (nhân khẩu, hồ sơ hộ, hộ SXKD giỏi, lớp học nghề) để lưu dự phòng hoặc gửi xã tổng hợp; in toàn bộ sổ thành phiếu từng hộ (mỗi hộ một trang). File mẫu trống dùng để nhập liệu trực tiếp trên Excel.</p>
    <div class="bar2"><button class="btn primary" data-act="export" ${P.length?"":"disabled"}>Tải toàn bộ sổ (Excel)</button><button class="btn" data-act="prall" ${P.length?"":"disabled"}>In toàn bộ sổ</button><button class="btn" data-act="template">Tải file mẫu trống</button></div></div>
   <div class="card"><h3>Nhập từ Excel</h3><p class="small muted">Dùng file theo mẫu (sheet nhân khẩu có cột “Họ và tên”, “Ngày sinh”; các sheet Hồ sơ hộ, Hộ SXKD giỏi, Lớp học nghề nếu có). Ngày ghi dd/mm/yyyy.</p>
    <label class="btn" style="display:inline-flex;align-items:center">Chọn file Excel<input type="file" id="imp" accept=".xlsx,.xls" style="display:none"></label></div>
-  ${licCard()}
-  ${logCard()}
+  ${IMG.ok?imgCard():""}
   ${xlCard()}
-  <div class="card"><h3>Lưu trữ</h3><p class="small muted">${store.mode==="db"?"Dữ liệu lưu riêng trên tài khoản Claude của người đang dùng. Người khác mở đường link này sẽ có sổ riêng, không thấy dữ liệu của anh.":"Dữ liệu chỉ lưu trong trình duyệt của máy này. Nên tải toàn bộ sổ ra Excel định kỳ để dự phòng."}</p>
+  <div class="card"><h3>Nơi lưu dữ liệu, hộ thử</h3><p class="small muted">${store.mode==="db"?"Dữ liệu lưu riêng trên tài khoản Claude của người đang dùng. Người khác mở đường link này sẽ có sổ riêng, không thấy dữ liệu của anh.":window.snkDesktop?"Dữ liệu lưu trên máy này, tự sao lưu mỗi ngày. Vào menu Tệp để sao lưu ra USB, khôi phục hoặc mở thư mục dữ liệu.":"Dữ liệu chỉ lưu trong trình duyệt của máy này. Nên tải toàn bộ sổ ra Excel định kỳ để dự phòng."}</p>
    <button class="btn" data-act="demo">Tạo ${DEMO_HO} hộ thử</button> ${demoHos().length?`<button class="btn danger" data-act="demodel">Xóa ${demoHos().length} hộ thử</button>`:""}</div></div>`;
 }
 const CFGF=[["tuoiTroCap","Tuổi được hưởng trợ cấp xã hội người cao tuổi","Dùng cho cảnh báo “chưa ghi nhận hưởng trợ cấp”. Kiểm tra theo quy định hiện hành."],
  ["duBiThang","Thời gian dự bị (tháng)","Tính từ ngày vào Đảng."],["huyHieu","Các mốc năm tuổi Đảng xét tặng Huy hiệu","Cách nhau bằng dấu phẩy."],
  ["tuoiMienSH","Tuổi đảng viên đưa vào danh sách xem xét miễn sinh hoạt",""],["bhytNgay","Báo trước khi thẻ BHYT hết hạn (ngày)",""],
  ["mdDanToc","Dân tộc mặc định khi thêm người mới","VD: Mông. Để trống nếu thôn có nhiều dân tộc."],["mdTonGiao","Tôn giáo mặc định khi thêm người mới","VD: Không."],["mdChiBo","Tên chi bộ mặc định cho đảng viên","Để trống thì dùng “Chi bộ thôn <tên thôn>”."]];
-function vSet(){const C=cfg();return `<div class="card" style="max-width:760px"><h3>Mốc tuổi, thời hạn, giá trị mặc định</h3>
-  ${CFGF.map(([k,l,h])=>`<label class="f"><span>${l}</span><input type="text" data-cfg="${k}" value="${esc(C[k])}">${h?`<div class="hint">${h}</div>`:""}</label>`).join("")}
-  <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" data-act="savecfg">Lưu cài đặt</button><button class="btn" data-act="resetcfg">Khôi phục mặc định</button></div></div>`}
+function vSet(){const C=cfg();return setBar()+`<div class="io io2">
+  <div class="card"><h3>Thông tin thôn, xã, tỉnh</h3><div class="fg3"><label class="f" style="margin-top:0"><span>Tên thôn</span><input type="text" id="thon" value="${esc(S.thon)}" placeholder="VD: Choản Thèn"></label><label class="f" style="margin-top:0"><span>Tên xã</span><input type="text" id="xa" value="${esc(S.xa||"")}" placeholder="VD: Y Tý"></label><label class="f" style="margin-top:0"><span>Tên tỉnh</span><input type="text" id="tinh" value="${esc(S.tinh||"")}" placeholder="VD: Lào Cai"></label></div>
+   <p class="small muted" style="margin:8px 0 0">${S.thon?`Mã thôn: <b>${esc(hoPrefix())}</b> · mã hộ có dạng <b>${esc(fmtHo(1))}</b>. Mã hộ mới tiếp theo: <b>${esc(nextHo())}</b> (tự lấp số còn thiếu).`:"Mã thôn được tạo tự động từ tên thôn (bỏ dấu, viết liền), dùng làm phần đầu của mã hộ để không trùng khi xã tổng hợp 10 thôn."}</p>
+   <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="savethon">Lưu thông tin</button>${badCodes().length?`<button class="btn primary" data-act="normcode">Chuẩn hóa mã hộ (${badCodes().length} hộ chưa đúng mẫu)</button>`:""}</div></div>
+  ${licCard()}
+  <div class="card" style="grid-column:1/-1"><h3>Mốc tuổi, thời hạn, giá trị mặc định</h3><div class="cfgg">
+  ${CFGF.map(([k,l,h])=>`<label class="f"><span>${l}</span><input type="text" data-cfg="${k}" value="${esc(C[k])}">${h?`<div class="hint">${h}</div>`:""}</label>`).join("")}</div>
+  <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" data-act="savecfg">Lưu cài đặt</button><button class="btn" data-act="resetcfg">Khôi phục mặc định</button></div></div></div>`}
 /* ---------- In: dùng chung cho mọi danh sách có xuất Excel ---------- */
 // Mở hộp in của trình duyệt với một trang A4 (khổ ngang khi nhiều cột); in xong tự dọn
 function printHtml(docTitle,body,landscape){

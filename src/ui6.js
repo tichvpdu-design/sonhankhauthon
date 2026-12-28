@@ -15,6 +15,7 @@ const ADV=[
  ["hoTen","Họ và tên","t",p=>p.hoTen],["tenKhac","Tên gọi khác (biệt danh)","t",p=>p.tenKhac],["gioiTinh","Giới tính","e",p=>p.gioiTinh,()=>["Nam","Nữ"]],["ngaySinh","Ngày sinh","d",p=>p.ngaySinh],
  ["danToc","Dân tộc","e",p=>p.danToc,()=>DANTOC],["tonGiao","Tôn giáo","e",p=>p.tonGiao,()=>TONGIAO],["soDinhDanh","Số định danh","t",p=>p.soDinhDanh],["dinhDanh2","Đã kích hoạt định danh mức 2","b",p=>!!p.dinhDanh2],
  ["dienThoai","Số điện thoại","t",p=>p.dienThoai],["sdtChinhChu","Số điện thoại chính chủ","b",p=>!!p.sdtChinhChu],["ghiChu","Ghi chú","t",p=>p.ghiChu],
+ ["coAnhDD","Có ảnh đại diện","b",p=>imgHas(p.id,"av")],["coAnhCC","Có đủ ảnh 2 mặt căn cước","b",p=>imgHas(p.id,"t")&&imgHas(p.id,"s")],
  {g:"Hộ gia đình, cư trú"},
  ["maHo","Mã hộ","t",p=>p.maHo],["chuHo","Họ tên chủ hộ","t",p=>headOf(p.maHo)],["quanHe","Quan hệ với chủ hộ","e",p=>p.quanHe,()=>QUANHE],["tinhTrang","Tình trạng cư trú","e",p=>p.tinhTrang||"Thường trú",()=>CUTRU],
  ["ngayDen","Ngày chuyển đến","d",p=>p.ngayDen],["noiDen","Chuyển đến từ","t",p=>p.noiDen],["ngayDi","Ngày đi","d",p=>p.ngayDi],["noiDi","Nơi đến","t",p=>p.noiDi],["ngayMat","Ngày mất","d",p=>p.ngayMat],

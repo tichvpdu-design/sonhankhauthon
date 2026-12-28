@@ -59,39 +59,37 @@ let ALERTS=[];
 function go(r){route=r;document.body.classList.remove("nav-open");NK.page=0;render();document.getElementById("main").scrollTo(0,0)}
 // Thanh menu: mỗi nhóm một màu, biểu tượng trong ô màu, nhóm thu gọn được
 // 4.7: thanh menu mẫu B – tối giản, một màu nhấn; 5 nhóm; gộp Hộ nghèo/cận nghèo/mới thoát nghèo và Rà soát dữ liệu/Kiểm tra hộ (chọn bằng thẻ trên trang)
-let SIDEC={};try{SIDEC=JSON.parse(localStorage.getItem("snk-side")||"{}")}catch(e){}
-const GNG=["ngheo","canngheo","thoatngheo"],RSG=["data","ho"];let GNSUB="ngheo",RSSUB="data";
+// 4.8: menu còn 11 mục; các trang cùng loại gộp thành một mục, chọn trang con bằng thẻ ở đầu trang
+const MG={viec:["data","ho","nvqs","hoc","hn","cccd","tho"],cs:["ngheo","canngheo","thoatngheo","cs","bhyt"],ld:["ld","sxkd","net"]};const MSUB={};
+const mgOf=g=>Object.keys(MG).find(k=>MG[k].includes(g));
 function renderSide(){
   const cnt={};for(const a of ALERTS){const c=cnt[a.grp]||(cnt[a.grp]={red:0,amber:0,blue:0});c[a.lv]++}
   for(const g of ["ngheo","canngheo"]){const L=grpAlerts(g);if(L.length){const c=cnt[g]={red:0,amber:0,blue:0};for(const x of L)c[x.lv]++}}
   const sum=ks=>{const t={red:0,amber:0,blue:0};for(const k of ks){const c=cnt[k];if(c){t.red+=c.red;t.amber+=c.amber;t.blue+=c.blue}}return t};
-  const nvK=NVG.filter(g=>g!=="cutru"),nv=sum(nvK);cnt.__nv=nv;
   const badgeOf=(c,cls)=>{cls=cls||"cnt";if(!c)return"";if(c.red)return`<span class="${cls} red" title="${c.red} vi phạm, ${c.amber} cần kiểm tra">${c.red+c.amber}</span>`;if(c.amber)return`<span class="${cls} amber" title="${c.amber} cần kiểm tra">${c.amber}</span>`;return c.blue?`<span class="${cls}" title="${c.blue} nhắc việc">${c.blue}</span>`:""};
   const g=route.startsWith("g:")?route.slice(2):"";
-  const pick=(G,s)=>"g:"+(G.includes(s)?s:G[0]);
+  const mg=mgOf(g),M=(k,t,ic)=>["g:"+(MSUB[k]||MG[k][0]),t,ic,sum(MG[k]),mg===k];
   const SB=[["Quản lý",[["home","Tổng quan","home",null,route==="home"],["ho","Hộ gia đình","ho",null,route==="ho"],["nk","Nhân khẩu","nk",null,route==="nk"],["g:cutru","Biến động cư trú","cutru",cnt.cutru,g==="cutru"]]],
-    ["Giảm nghèo, chính sách",[[pick(GNG,GNSUB),"Giảm nghèo","ngheo",sum(GNG),GNG.includes(g)],["g:cs",SECT.cs.nav,"cs",cnt.cs,g==="cs"],["g:bhyt",SECT.bhyt.nav,"bhyt",cnt.bhyt,g==="bhyt"]]],
-    ["Chuyên đề",["dang","sxkd","ld","an","net"].map(k=>["g:"+k,SECT[k].nav,SECT[k].icon,cnt[k],g===k])],
-    ["Rà soát, nhắc việc",[[pick(RSG,RSSUB),"Rà soát dữ liệu, hộ","data",sum(RSG),RSG.includes(g)],[pick(nvK,NVSUB),"Nhắc việc","nhac",nv,nvK.includes(g)]]],
-    ["Hệ thống",[["io","Nhập, xuất dữ liệu","io",null,route==="io"],["log","Nhật ký chỉnh sửa","clock",null,route==="log"],["set","Cài đặt","set",null,route==="set"]]]];
+    ["Theo dõi",[M("viec","Việc cần làm","nhac"),M("cs","Nghèo, chính sách","ngheo"),M("ld","Lao động, đời sống","ld"),["g:dang",SECT.dang.nav,"dang",cnt.dang,g==="dang"],["g:an",SECT.an.nav,"an",cnt.an,g==="an"]]],
+    ["Hệ thống",[["io","Nhập, xuất dữ liệu","io",null,route==="io"],["set","Cài đặt","set",null,route==="set"||route==="log"]]]];
   const L=LIC();
   document.getElementById("side").innerHTML=`<div class="sbh"><div class="lg">${ICON.ho}</div><div style="min-width:0"><div class="t">Sổ nhân khẩu</div><div class="s">${S.thon?"Thôn "+esc(S.thon):"Chưa đặt tên thôn"} · ${esc(XA())}</div></div></div>
   <nav class="sbn" aria-label="Menu chính">${SB.map(([l,its])=>`<div class="sbg">${l}</div>${its.map(([r,t,ic,c,on])=>`<button class="sbi" data-act="go" data-r="${r}" ${on?'aria-current="page"':""}>${ICON[ic]}<span class="x">${t}</span>${badgeOf(c,"sbc")}</button>`).join("")}`).join("")}</nav>
-  <div class="sbf"><button class="sbl ${L.state}" data-act="go" data-r="io" title="${esc(L.text)}"><span class="dot"></span><span>${esc(L.text)}</span></button>
-   <div>${store.mode==="db"?"Đã lưu trên tài khoản":"Lưu trên máy này"} · số liệu đến ${todayStr}</div>
+  <div class="sbf"><button class="sbl ${L.state}" data-act="go" data-r="set" title="${esc(L.text)}"><span class="dot"></span><span>${esc(L.text)}</span></button>
    ${XL.state==="on"?`<div class="ok">Excel tự cập nhật${XL.last?" "+XL.last.split(" ")[0]:""}</div>`:XL.state==="perm"?`<button class="xlbtn" data-act="xlresume">Bật lại tự cập nhật Excel</button>`:""}
    <div class="au">Thiết kế: Giàng Văn Tịch · ĐT, Zalo: 0866 047 286</div></div>`;
   // Thanh điều hướng dưới đáy (chỉ hiện trên điện thoại)
-  const cur=r=>r===route||(r===pick(nvK,NVSUB)&&nvK.includes(g));
+  const vr="g:"+(MSUB.viec||MG.viec[0]),cur=r=>r===route||(r===vr&&mg==="viec");
   let bn=document.getElementById("bnav");if(!bn){bn=document.createElement("nav");bn.id="bnav";bn.className="bnav";bn.setAttribute("aria-label","Điều hướng nhanh");document.body.appendChild(bn)}
   const bi=(r,l,ic,c)=>`<button data-act="go" data-r="${r}" ${cur(r)?'aria-current="page"':""}>${ICON[ic]}<span>${l}</span>${badgeOf(c)}</button>`;
-  bn.innerHTML=bi("home","Tổng quan","home")+bi("ho","Hộ","ho")+bi("nk","Nhân khẩu","nk")+bi(pick(nvK,NVSUB),"Nhắc việc","nhac",nv)+`<button data-act="menu" aria-label="Mở menu">${ICB.menu}<span>Menu</span></button>`;
+  bn.innerHTML=bi("home","Tổng quan","home")+bi("ho","Hộ","ho")+bi("nk","Nhân khẩu","nk")+bi(vr,"Việc cần làm","nhac",sum(MG.viec))+`<button data-act="menu" aria-label="Mở menu">${ICB.menu}<span>Menu</span></button>`;
 }
-// Thẻ chọn trang con của mục gộp (Giảm nghèo; Rà soát dữ liệu, hộ)
-function subBar(G,g){return `<div class="nvbar"><div class="nvtabs" role="tablist">${G.map(k=>{const L=grpAlerts(k),r=L.filter(a=>a.lv==="red").length,am=L.filter(a=>a.lv==="amber").length,b=L.filter(a=>a.lv==="blue").length,n=r?r+am:am||b;return `<button type="button" data-act="go" data-r="g:${k}" role="tab" aria-selected="${k===g}">${esc(SECT[k].nav)}${n?`<span class="cnt ${r?"red":am?"amber":""}">${n}</span>`:""}</button>`}).join("")}</div></div>`}
+// Thẻ chọn trang con của mục gộp
+function subBar(G,g,extra){return `<div class="nvbar"><div class="nvtabs" role="tablist">${G.map(k=>{const L=grpAlerts(k),r=L.filter(a=>a.lv==="red").length,am=L.filter(a=>a.lv==="amber").length,b=L.filter(a=>a.lv==="blue").length,n=r?r+am:am||b;return `<button type="button" data-act="go" data-r="g:${k}" role="tab" aria-selected="${k===g}">${esc(SECT[k].nav)}${n?`<span class="cnt ${r?"red":am?"amber":""}">${n}</span>`:""}</button>`}).join("")}</div>${extra||""}</div>`}
+const setBar=()=>`<div class="nvbar"><div class="nvtabs" role="tablist">${[["set","Cài đặt chung"],["log","Nhật ký chỉnh sửa"]].map(([k,l])=>`<button type="button" data-act="go" data-r="${k}" role="tab" aria-selected="${route===k}">${l}</button>`).join("")}</div></div>`;
 // Trang nhật ký chỉnh sửa (toàn bộ, mới nhất trước)
 function vLog(){const L=LOG.slice().reverse(),N=1000;
-  return `<div class="card"><h3>Nhật ký chỉnh sửa <span class="muted small" style="font-weight:400">(${LOG.length} lượt)</span></h3><p class="small muted">Mọi lần thêm, sửa, chuyển đi, tách hộ, nhập Excel, in… đều được ghi lại. Toàn bộ nhật ký nằm ở sheet “Nhật ký” khi tải toàn bộ sổ ra Excel.</p>
+  return setBar()+`<div class="card"><h3>Nhật ký chỉnh sửa <span class="muted small" style="font-weight:400">(${LOG.length} lượt)</span></h3><p class="small muted">Mọi lần thêm, sửa, chuyển đi, tách hộ, nhập Excel, in… đều được ghi lại. Toàn bộ nhật ký nằm ở sheet “Nhật ký” khi tải toàn bộ sổ ra Excel.</p>
    ${L.length?`<div class="tw" style="max-height:calc(100vh - 250px)"><table class="logt"><thead><tr><th>Thời gian</th><th>Thao tác</th><th>Hộ</th><th>Người</th><th>Nội dung</th></tr></thead><tbody>${L.slice(0,N).map(x=>`<tr><td class="nw">${esc(x.t)}</td><td>${esc(x.a)}</td><td>${esc(x.ho)}</td><td>${esc(x.ten)}</td><td class="small">${esc(x.ct)}</td></tr>`).join("")}</tbody></table></div>${L.length>N?`<p class="note">Đang hiện ${N} lượt gần nhất.</p>`:""}`:`<p class="small">Chưa có thay đổi nào.</p>`}</div>`}
 
 /* ---------- Biểu tượng cho nút: gắn tự động theo chức năng (data-act), một chỗ duy nhất ---------- */
@@ -110,11 +108,11 @@ const ICB={add:IC('<path d="M12 5v14M5 12h14"/>'),quick:IC('<path d="M9 6h11M9 1
  listc:IC('<path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>'),card:IC('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>'),
  cols:IC('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/>'),menu:IC('<path d="M4 6h16M4 12h16M4 18h16"/>'),arrowR:IC('<path d="M5 12h14M13 6l6 6-6 6"/>')};
 const ACT_IC={newho:"add",quicknew:"quick",addmem:"add",quickho:"quick",edho:"edit",exnk:"xl",exsect:"xl",prnk:"print",prsect:"print",prall:"print",hoprint:"print",hoxl:"xl",export:"xl",template:"file",
- demo:"spark",demodel:"trash",wipe:"trash",save:"check",saveho:"check",ngysave:"check",mvsave:"check",qsave:"check",savecfg:"check",savethon:"check",bhytghsave:"check",close:"x",del:"trash",
+ demo:"spark",demodel:"trash",wipe:"trash",pback:"left",pedit:"edit",pcancel:"x",save:"check",saveho:"check",ngysave:"check",mvsave:"check",qsave:"check",savecfg:"check",savethon:"check",bhytghsave:"check",close:"x",del:"trash",
  tachho:"tach",hotach:"tach",chuyenkhau:"chuyen",hochuyen:"chuyen",setdi:"out",hodi:"out",archive:"box",ngyear:"listc",bhytgh:"card",ngcopy:"copy",licgo:"key",licnew:"key",licnewcancel:"x",licdel:"unlink",
  xlpick:"folder",xlnow:"save",xlstop:"pause",xlresume:"play",normcode:"wand",resetcfg:"reset",colreset:"reset",sxquick:"add",nkclear:"x",qfsave:"bookmark",ftoggle:"filter",advtoggle:"sliders",
- lnadd:"add",ngadd:"add",sxadd:"add",htadd:"add",qadd:"add",advadd:"add",lndel:"trash",ngdel:"trash",sxdel:"trash",htdel:"trash",advdel:"trash",msclr:"x",msclose:"check",go:"arrowR"};
-const TXT_IC={"Hủy":"x","Lưu":"check","Đóng":"x","Tiếp tục":"arrowR","Xong":"check","Thêm":"add","Lưu cả hộ":"check","Kích hoạt":"key","In":"print","Chọn file Excel":"upload","Nhập từ Excel":"upload"};
+ lnadd:"add",ngadd:"add",sxadd:"add",htadd:"add",qadd:"add",advadd:"add",lndel:"trash",ngdel:"trash",sxdel:"trash",htdel:"trash",advdel:"trash",msclr:"x",msclose:"check",go:"arrowR",anhxoay:"reset",anhxoa:"trash",anhxuat:"xl",anhdon:"trash"};
+const TXT_IC={"Hủy":"x","Lưu":"check","Đóng":"x","Tiếp tục":"arrowR","Xong":"check","Thêm":"add","Lưu cả hộ":"check","Kích hoạt":"key","In":"print","Chọn file Excel":"upload","Nhập từ Excel":"upload","Chọn ảnh":"upload","Đổi ảnh":"upload","Khôi phục ảnh":"upload"};
 function decoBtn(b){if(b.dataset.ic||b.querySelector("svg"))return;b.dataset.ic="1";const a=b.dataset.act,t=b.textContent.trim();
   let k=a==="pg"?(+b.dataset.d<0?"left":"right"):a==="msopen"?(b.dataset.k==="_qf"?"bookmark":"cols"):ACT_IC[a];if(a==="go"&&!/Excel/.test(t))k=b.closest(".robanner")?"":"arrowR";if(/Excel/.test(t)&&a==="go")k="upload";if(TXT_IC[t]&&(!k||b.dataset.i!=null||b.tagName==="LABEL"))k=TXT_IC[t];
   if(!k||!ICB[k])return;const only=[...b.childNodes].every(n=>n.nodeType===3||(n.nodeType===1&&n.tagName==="INPUT"));
@@ -131,7 +129,7 @@ function themeBtn(){const b=document.getElementById("themeBtn");if(!b)return;con
 function toggleTheme(){const n=curTheme()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem(THEME_K,n)}catch(_){}themeBtn()}
 function render(){
   themeBtn(); noteSeen(); refreshPL(); ALERTS=computeAlerts(); renderSide();
-  let title="Tổng quan",html="",acts=`<button class="btn primary" data-act="newho">Thêm hộ mới</button>`;
+  let title="Tổng quan",html="",acts=route==="home"||route==="ho"||route==="nk"?`<button class="btn primary" data-act="newho">Thêm hộ mới</button>`:"";
   const sub=`${S.thon?"Thôn "+S.thon+", x":"X"}ã ${XA()}, tỉnh ${TINH()} · số liệu đến ngày ${todayStr}`;
   if(route==="home")html=vHome();
   else if(route==="ho"){title="Hộ gia đình";html=vHo();acts=`<button class="btn" data-act="quicknew">Nhập nhanh hộ mới</button> `+acts}
@@ -142,7 +140,8 @@ function render(){
   else if(route.startsWith("g:")){const g=route.slice(2);title=SECT[g].title;html=vGroup(g)}
   document.getElementById("ptitle").textContent=title;document.getElementById("psub").textContent=sub;
   document.getElementById("tactions").innerHTML=acts;
-  const Lc=LIC();document.getElementById("view").innerHTML=(Lc.edit?"":`<div class="robanner">${esc(Lc.text)}. Vẫn xem, tra cứu, xuất Excel được; muốn thêm, sửa dữ liệu vào <a href="#" data-act="go" data-r="io">Nhập, xuất dữ liệu → Kích hoạt bản quyền</a>.</div>`)+html;
+  const Lc=LIC();document.getElementById("view").innerHTML=(Lc.edit?"":`<div class="robanner">${esc(Lc.text)}. Vẫn xem, tra cứu, xuất Excel được; muốn thêm, sửa dữ liệu vào <a href="#" data-act="go" data-r="set">Cài đặt → Kích hoạt bản quyền</a>.</div>`)+html;
+  if(route==="ho")fitActs();
   bindInputs();
 }
 function bindInputs(){
