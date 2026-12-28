@@ -210,6 +210,8 @@ async function makeDemo(){
   persist(L.map(p=>p.id));persistHH();toast(`Đã thêm ${DEMO_HO} hộ thử (${L.length} người, dữ liệu giả định). Xem xong vào Nhập, xuất dữ liệu → Xóa hộ thử.`);route="ho";HO.sel=codes[0];render();
 }
 /* ---------- Sự kiện ---------- */
+window.addEventListener("resize",()=>{if(route==="ho")fitActs()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitActs);
 // Trang chủ nhớ trạng thái mở phần thống kê; bấm ra ngoài hoặc chọn xong thì đóng “Thao tác khác”
 document.addEventListener("toggle",e=>{if(e.target.id==="tkBox")try{localStorage.setItem("snk-tk",e.target.open?"1":"0")}catch(_){}},true);
 document.addEventListener("click",e=>{document.querySelectorAll("details.hmore[open]").forEach(d=>{if(!e.target.closest("details.hmore>summary"))d.open=false})});

@@ -90,12 +90,19 @@ const HOI={
  chuyen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',
  out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>'};
 const hcCls=t=>/^Hộ nghèo/.test(t)?"red":/cận nghèo|Nhà tạm/.test(t)?"amber":/thoát nghèo/.test(t)?"green":/SXKD/.test(t)?"violet":"";
+// Các nút ở trang hộ: ưu tiên hiện đủ trên một hàng; hết chỗ thì nút cuối chuyển vào “Thao tác khác”
+function fitActs(){const R=document.querySelector(".hhacts"),D=R&&R.querySelector(".hmore");if(!D)return;const M=D.querySelector(".morep");
+  while(M.firstChild)R.insertBefore(M.firstChild,D);D.hidden=true;D.open=false;R.classList.remove("gon");R.classList.add("do");
+  const full=()=>R.scrollWidth>R.clientWidth+1;
+  if(full())R.classList.add("gon");   // nút gọn: biểu tượng trên, chữ dưới
+  if(full()){D.hidden=false;while(full()&&D.previousElementSibling&&R.children.length>2)M.prepend(D.previousElementSibling)}
+  R.classList.remove("do")}
 function hoHead(ho,h,am,tg,mem){const e=esc(ho),B=(act,ic,t,cls)=>`<button class="btn${cls?" "+cls:""}" data-act="${act}" data-ho="${e}">${HOI[ic]}<span>${t}</span></button>`;
   const di=hoDi(mem||[]),hh=di?anyHead(mem):h,dn=di?hoDiNgay(mem):"",noi=di?((mem.find(p=>isDi(p)&&p.noiDi)||{}).noiDi||""):"";
   return `<div class="hohead${di?" isdi":""}"><div class="hhtop"><div class="hhic">${ICON.ho}</div><div class="hhx"><h2>Hộ ${esc(hh?hh.hoTen:"(chưa có chủ hộ)")}</h2>
    <div class="hhchips"><span class="hc brand">Mã hộ ${e}</span>${di?`<span class="hc red">Đã chuyển đi khỏi thôn${dn?" ngày "+esc(dn):""}${noi?" – đến "+esc(noi):""}</span>`:`<span class="hc">${am.length} người</span>${tg.map(t=>`<span class="hc ${hcCls(t)}">${esc(t)}</span>`).join("")}`}</div></div></div>
    <div class="hhacts">${di?`${B("edho","edit","Sửa hồ sơ hộ")}<span class="dinote small muted">Hộ không còn trong danh sách thôn. Muốn ghi lại là đang cư trú: bấm từng người bên dưới, đổi “Tình trạng cư trú”.</span>`
-    :`${B("addmem","add","Thêm người")}${B("edho","edit","Sửa hồ sơ hộ")}${B("hoprint","print","In phiếu hộ")}<details class="hmore"><summary class="btn">Thao tác khác ▾</summary><div class="morep">${B("quickho","quick","Nhập nhanh cả hộ")}${B("hoxl","xl","Xuất phiếu hộ ra Excel")}${B("hotach","tach","Tách hộ")}${B("hochuyen","chuyen","Chuyển khẩu sang hộ khác")}${B("hodi","out","Chuyển đi khỏi thôn","danger")}</div></details>`}</div></div>`}
+    :`${B("addmem","add","Thêm người")}${B("edho","edit","Sửa hồ sơ hộ")}${B("hoprint","print","In phiếu hộ")}${B("quickho","quick","Nhập nhanh")}${B("hoxl","xl","Phiếu Excel")}${B("hotach","tach","Tách hộ")}${B("hochuyen","chuyen","Chuyển khẩu")}${B("hodi","out","Chuyển đi","danger")}<details class="hmore" hidden><summary class="btn">Thao tác khác ▾</summary><div class="morep"></div></details>`}</div></div>`}
 // Ghi chuyển đi khỏi thôn cho cả hộ hoặc một số người (bắt buộc ngày chuyển đi)
 function hoDiDlg(ho){return new Promise(res=>{
   const L0=P.filter(p=>p.maHo===ho&&isActive(p)).sort((a,b)=>(REL_ORDER[a.quanHe]??99)-(REL_ORDER[b.quanHe]??99)||(yearAge(b)||0)-(yearAge(a)||0));

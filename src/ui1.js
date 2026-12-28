@@ -141,6 +141,7 @@ function render(){
   document.getElementById("ptitle").textContent=title;document.getElementById("psub").textContent=sub;
   document.getElementById("tactions").innerHTML=acts;
   const Lc=LIC();document.getElementById("view").innerHTML=(Lc.edit?"":`<div class="robanner">${esc(Lc.text)}. Vẫn xem, tra cứu, xuất Excel được; muốn thêm, sửa dữ liệu vào <a href="#" data-act="go" data-r="set">Cài đặt → Kích hoạt bản quyền</a>.</div>`)+html;
+  if(route==="ho")fitActs();
   bindInputs();
 }
 function bindInputs(){
