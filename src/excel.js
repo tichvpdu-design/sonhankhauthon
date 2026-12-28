@@ -57,8 +57,8 @@ function buildWB(empty){
     const n=Math.max(...lists.map(l=>l[1].length));const ws=XLSX.utils.aoa_to_sheet([["DANH MỤC (mục “Khác” được ghi cụ thể bằng chữ; nhiều giá trị ngăn cách bằng dấu chấm phẩy)"],[],lists.map(l=>l[0]),...Array.from({length:n},(_,i)=>lists.map(l=>l[1][i]||""))]);ws["!cols"]=lists.map(()=>({wch:26}));XLSX.utils.book_append_sheet(wb,ws,"Danh mục")}
   return wb;
 }
-async function doExport(){await saveFile(`SoNhanKhau_${hoPrefix()||"Thon"}_${todayStr.replace(/\//g,"-")}.xlsx`,buildWB(false))}
-async function doTemplate(){await saveFile("Mau_NhanKhau_Thon.xlsx",buildWB(true))}
+async function doExport(){await saveFile(`SoTayTruongThon_${hoPrefix()||"Thon"}_${todayStr.replace(/\//g,"-")}.xlsx`,buildWB(false))}
+async function doTemplate(){await saveFile("Mau_SoTayTruongThon.xlsx",buildWB(true))}
 function findTable(wb,need){for(const sn of wb.SheetNames){const rr=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:"",raw:true});const i=rr.findIndex(r=>need.every(n=>r.some(c=>norm(c)===norm(n))));if(i>=0)return{rows:rr.slice(i+1),hdr:rr[i].map(norm)}}return null}
 const dateCell=v=>{if(typeof v==="number"&&v>3000){const d=XLSX.SSF.parse_date_code(v);return`${pad(d.d)}/${pad(d.m)}/${d.y}`}return String(v??"").trim()};
 async function doImport(file){
@@ -104,15 +104,16 @@ async function doImport(file){
     const p=out.find(x=>x.maHo===ho&&norm(x.hoTen)===nm&&(!ns||x.ngaySinh===fmtNS(ns)));if(!p)continue;
     p.lopNghe.push({nghe:String(r[g("Tên nghề")]??"").trim(),nam:String(r[g("Năm học")]??"").trim(),trinhDo:String(r[g("Trình độ")]??"").trim(),donVi:String(r[g("Đơn vị tổ chức")]??"").trim(),chungChi:cellIn(r[g("Có chứng chỉ")],"b"),coViecLam:cellIn(r[g("Có việc làm sau học")],"b")});nln++}}
   const nh=Object.keys(hh).length, re=hoRe(), lech=[...new Set(out.map(p=>p.maHo).filter(c=>c&&!re.test(c)))];
-  const mode=await ask(`Đọc được ${out.length} người`,`<p>${nh?`${nh} hồ sơ hộ, `:""}${nsx?`${nsx} danh hiệu hộ SXKD giỏi, `:""}${nht?`${nht} lượt được hỗ trợ, `:""}${nln?`${nln} lượt học nghề.`:""}</p>${bad?`<p>${bad} dòng có ngày sinh chưa đúng, sẽ hiện ở “Việc cần làm” để sửa.</p>`:""}${lech.length?`<p>${lech.length} hộ có mã chưa đúng mẫu ${esc(hoPrefix())}_số (VD: ${esc(lech[0])}). Sau khi nhập, vào “Cài đặt” bấm “Sửa mã hộ cho đúng mẫu”.</p>`:""}${P.length?`<p>Sổ hiện có ${P.length} người. Bạn muốn làm thế nào?</p>`:""}`,
-    P.length?[{t:"Hủy",v:null},{t:"Thêm vào sổ đang có",v:"add"},{t:"Bỏ sổ đang có, lấy tệp này",v:"replace",cls:"nguy"}]:[{t:"Hủy",v:null},{t:"Nhập",v:"replace",cls:"primary"}]);
+  const trung=out.map(p=>P.length?nguoiTrung(P,p):null),nTr=trung.filter(Boolean).length,nMoi=out.length-nTr;
+  const mode=await ask(`Đọc được ${out.length} người`,`<p>${nh?`${nh} hồ sơ hộ, `:""}${nsx?`${nsx} danh hiệu hộ SXKD giỏi, `:""}${nht?`${nht} lượt được hỗ trợ, `:""}${nln?`${nln} lượt học nghề.`:""}</p>${bad?`<p>${bad} dòng có ngày sinh chưa đúng, sẽ hiện ở “Việc cần làm” để sửa.</p>`:""}${lech.length?`<p>${lech.length} hộ có mã chưa đúng mẫu ${esc(hoPrefix())}_số (VD: ${esc(lech[0])}). Sau khi nhập, vào “Cài đặt” bấm “Sửa mã hộ cho đúng mẫu”.</p>`:""}${P.length?`<p>Sổ hiện có ${P.length} người. Trong tệp có <b>${nTr} người đã có trong sổ</b>, ${nMoi} người chưa có.</p>${canhMat({P:out.map(p=>({...p,capNhat:"31/12/9999"}))})}`:""}`,
+    P.length?[{t:"Hủy",v:null},...(nMoi?[{t:`Chỉ thêm ${nMoi} người chưa có`,v:"add"}]:[]),{t:"Lấy tệp này thay sổ đang có",v:"replace",cls:"nguy"}]:[{t:"Hủy",v:null},{t:"Nhập",v:"replace",cls:"primary"}]);
   if(!mode)return;
-  if(hoLimited()){const nNew=new Set((mode==="replace"?out:P.concat(out)).map(p=>String(p.maHo||"").trim()).filter(Boolean)).size;
+  if(hoLimited()){const nNew=new Set((mode==="replace"?out:P.concat(out.filter((p,i)=>!trung[i]))).map(p=>String(p.maHo||"").trim()).filter(Boolean)).size;
     if(nNew>TRIAL_HO){await ask("Bản dùng thử không nhập được file này",`<p>File có ${new Set(out.map(p=>p.maHo)).size} hộ; sau khi nhập sổ sẽ có <b>${nNew} hộ</b>, vượt mức ${TRIAL_HO} hộ của bản dùng thử.</p><p>Vào <b>Cài đặt</b>, nhập mã kích hoạt rồi lấy lại tệp.</p>${LIC_CONTACT}`,[{t:"Đóng",v:0}]);return}}
   const snap=chup();
-  logAct("Nhập Excel","","",`${mode==="replace"?"Thay toàn bộ":"Thêm vào"}: ${out.length} người, ${Object.keys(hh).length} hồ sơ hộ (tệp ${file&&file.name||""})`);
-  if(mode==="replace"){imgKeepIds(P,out);P=out;HH=hh}else{P=P.concat(out);for(const k in hh)HH[k]={...(HH[k]||{}),...hh[k],ngheoLS:hh[k].ngheoLS||(HH[k]||{}).ngheoLS,sxkd:[...((HH[k]||{}).sxkd||[]),...(hh[k].sxkd||[])],hoTro:[...((HH[k]||{}).hoTro||[]),...(hh[k].hoTro||[])]}}
+  logAct("Nhập Excel","","",`${mode==="replace"?"Thay toàn bộ: "+out.length:"Thêm vào: "+nMoi} người (tệp ${file&&file.name||""})`);
+  if(mode==="replace"){imgKeepIds(P,out);giuRieng(HH,hh);P=out;HH=hh}else{const id={};out.forEach((p,i)=>{if(trung[i])id[p.id]=trung[i].id});for(const p of out)for(const k of ["boId","meId","nuoi1Id","nuoi2Id"])if(id[p[k]])p[k]=id[p[k]];P=P.concat(out.filter((p,i)=>!trung[i]));for(const k in hh)if(!HH[k])HH[k]=hh[k]}
   for(const k in HH)if(HH[k]&&HH[k].ngheoLS===undefined)delete HH[k].ngheoLS;refreshPL();
-  UNDO={snap,act:"lấy sổ từ Excel",img:null};luuSo();xongViec(`Đã lấy ${out.length} người vào sổ`,[["Xem các hộ","go","ho"]]);
+  UNDO={snap,act:"lấy sổ từ Excel",img:null};luuSo();xongViec(`Đã lấy ${mode==="replace"?out.length:nMoi} người vào sổ`,[["Xem các hộ","go","ho"]]);
 }
 

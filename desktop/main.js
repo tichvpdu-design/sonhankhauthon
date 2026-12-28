@@ -1,13 +1,13 @@
-// Sổ nhân khẩu thôn – ứng dụng cài trên máy (Electron).
+// Sổ tay trưởng thôn số – ứng dụng cài trên máy (Electron).
 // Dữ liệu lưu trong tệp DuLieu\data.json tại thư mục dữ liệu của ứng dụng,
 // tự sao lưu mỗi ngày vào DuLieu\SaoLuu (giữ 60 bản gần nhất).
 const { app, BrowserWindow, Menu, ipcMain, dialog, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
-const APP_NAME = 'Sổ nhân khẩu thôn';
+const APP_NAME = 'Sổ tay trưởng thôn số';
 app.setName(APP_NAME);
-app.setPath('userData', path.join(app.getPath('appData'), 'SoNhanKhauThon'));
+app.setPath('userData', path.join(app.getPath('appData'), 'SoTayTruongThonSo'));
 
 const DATA_DIR = path.join(app.getPath('userData'), 'DuLieu');
 const DATA_FILE = path.join(DATA_DIR, 'data.json');
@@ -140,7 +140,7 @@ ipcMain.handle('snk:snap', () => { giuBanCu(); loadFailed = false; });
 ipcMain.handle('snk:pdf', async (e, html, ngang, ten) => {
   if (typeof html !== 'string') throw new Error('Nội dung in không hợp lệ');
   const r = await dialog.showSaveDialog(win, {
-    title: 'Lưu thành tệp PDF', defaultPath: path.join(app.getPath('documents'), String(ten || 'SoNhanKhau') + '.pdf'),
+    title: 'Lưu thành tệp PDF', defaultPath: path.join(app.getPath('documents'), String(ten || 'SoTay') + '.pdf'),
     filters: [{ name: 'Tệp PDF', extensions: ['pdf'] }]
   });
   if (r.canceled || !r.filePath) return false;
@@ -175,6 +175,7 @@ async function restore() {
   if (ok !== 0) return;
   giuBanCu();
   gen++;                                         // trang cũ gửi dữ liệu cũ khi tải lại: không nhận nữa
+  if (!('so-thon-v5' in data) && store['so-thon-v5']) data['so-thon-v5'] = store['so-thon-v5'];   // tệp của Sổ nhân khẩu thôn không có sổ việc thôn
   store = data; loadFailed = false; dirty = true; flush();
   win.webContents.reloadIgnoringCache();
 }

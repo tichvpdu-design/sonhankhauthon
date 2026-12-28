@@ -1,12 +1,12 @@
-# Tự dựng 2 bộ cài Windows (.exe) mỗi khi đẩy mã lên nhánh main, hoặc bấm "Run workflow".
-# Nhánh main có số phiên bản mới (desktop/package.json) thì tự gắn thẻ và tạo trang Release kèm tệp cài.
+# Sổ tay trưởng thôn số: phần mềm riêng, KHÔNG gộp với Sổ nhân khẩu thôn (nhánh main).
+# Tự dựng 2 bộ cài Windows (.exe) mỗi khi đẩy mã lên nhánh so-tay-truong-thon-so, hoặc bấm "Run workflow".
+# Có số phiên bản mới (desktop/package.json) thì tự gắn thẻ so-tay-v… và tạo trang Release kèm tệp cài.
 # Phiên bản đã phát hành thì chỉ dựng lại, không ghi đè.
-name: Tao bo cai Windows
+name: Tao bo cai So tay truong thon so
 
 on:
   push:
-    branches: [main]
-    tags: ['v*']
+    branches: [so-tay-truong-thon-so]
   workflow_dispatch:
 
 permissions:
@@ -41,20 +41,21 @@ jobs:
       - name: Luu tep cai dat
         uses: actions/upload-artifact@v4
         with:
-          name: BoCai_SoNhanKhauThon_Windows
+          name: BoCai_SoTayTruongThonSo_Windows
           path: desktop/release/CaiDat_*.exe
           if-no-files-found: error
 
       - name: Kiem tra phien ban da phat hanh chua
         id: pb
-        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+        if: github.ref == 'refs/heads/so-tay-truong-thon-so'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          V="v$(node -p "require('./desktop/package.json').version")"
+          V="so-tay-v$(node -p "require('./desktop/package.json').version")"
           echo "the=$V" >> "$GITHUB_OUTPUT"
+          SO="${V#so-tay-v}"; echo "so=${SO%.0}" >> "$GITHUB_OUTPUT"
           DS=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[].tag_name')
-          if [ "$GITHUB_REF_TYPE" = branch ] && grep -qxF "$V" <<< "$DS"; then
+          if grep -qxF "$V" <<< "$DS"; then
             echo "Ban $V da phat hanh, bo qua."
           else
             echo "moi=1" >> "$GITHUB_OUTPUT"
@@ -64,13 +65,14 @@ jobs:
         if: steps.pb.outputs.moi == '1'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || steps.pb.outputs.the }}
+          tag_name: ${{ steps.pb.outputs.the }}
+          make_latest: false
           target_commitish: ${{ github.sha }}
-          name: Sổ nhân khẩu thôn ${{ steps.pb.outputs.the }}
+          name: Sổ tay trưởng thôn số ${{ steps.pb.outputs.so }}
           body: |
-            Phần mềm quản lý hộ và nhân khẩu cho trưởng thôn, cài trên Windows 10, 11 (64 bit).
-            Thay đổi của từng bản: xem mục lịch sử phiên bản trong README.
+            Sổ tay của trưởng thôn: quản lý hộ, nhân khẩu và việc của thôn. Cài trên Windows 10, 11 (64 bit), không cần Internet.
 
-            Máy đang dùng bản cũ: sao lưu ở menu Tệp trước khi cài đè.
+            Đây là phần mềm riêng, cài song song được với Sổ nhân khẩu thôn, dữ liệu để riêng.
+            Muốn đưa dữ liệu từ Sổ nhân khẩu thôn sang: ở đó vào menu Tệp, bấm "Sao lưu dữ liệu ra tệp"; ở Sổ tay, trang đầu bấm "Lấy lại từ bản sao lưu" rồi chọn tệp đó.
           fail_on_unmatched_files: true
           files: desktop/release/CaiDat_*.exe

@@ -1,4 +1,4 @@
-# Ứng dụng cài trên máy – Sổ nhân khẩu thôn
+# Ứng dụng cài trên máy – Sổ tay trưởng thôn số
 
 Thư mục `desktop/` đóng gói tệp HTML do `build.py` tạo ra thành **phần mềm cài trên Windows** (Electron). Có biểu tượng ngoài màn hình nền, mở như phần mềm thường, không cần Chrome hay Edge.
 
@@ -7,7 +7,7 @@ Thư mục `desktop/` đóng gói tệp HTML do `build.py` tạo ra thành **ph�
 Chép cả thư mục `desktop` vào trong thư mục mã nguồn:
 
 ```
-SoNhanKhauThon_src/
+ma-nguon/
 ├── build.py
 ├── src/  assets/  dist/ …
 └── desktop/          ← thư mục này
@@ -15,7 +15,7 @@ SoNhanKhauThon_src/
 
 ## 2. Tạo tệp cài đặt
 
-**Cách 1 – GitHub tự dựng (khuyên dùng):** đẩy mã lên kho GitHub, quy trình `.github/workflows/build-exe.yml` tự tạo 2 bộ cài; tải ở thẻ **Actions** (mục Artifacts). Khi số phiên bản mới được đưa vào nhánh `main`, GitHub tự mở trang tải công khai ở **Releases**.
+**Cách 1 – GitHub tự dựng (khuyên dùng):** đẩy mã lên kho GitHub, quy trình `.github/workflows/build-exe.yml` tự tạo 2 bộ cài; tải ở thẻ **Actions** (mục Artifacts). Khi số phiên bản mới được đưa vào nhánh `so-tay-truong-thon-so`, GitHub tự mở trang tải công khai ở **Releases**.
 
 **Cách 2 – trên máy Linux:** cần Python 3, Node.js 22, NSIS (`apt install nsis`):
 
@@ -27,21 +27,21 @@ cd desktop && npm ci && npm run setup
 **Cách 3 – trên Windows:** cài Python 3, Node.js LTS, NSIS 3, Git for Windows rồi bấm đúp `desktop\TaoBoCai.bat`.
 
 Kết quả trong `desktop/release/`:
-- `CaiDat_SoNhanKhauThon_5.0.0.exe` – bản thường;
-- `CaiDat_SoNhanKhauThon_DungThu30Ngay_5.0.0.exe` – bản dùng thử 30 ngày.
+- `CaiDat_SoTayTruongThonSo_1.0.0.exe` – bản thường;
+- `CaiDat_SoTayTruongThonSo_DungThu30Ngay_1.0.0.exe` – bản dùng thử 30 ngày.
 
 Mở thử không đóng gói: `npm start`. Đổi số phiên bản: sửa `"version"` trong `desktop/package.json`.
 
 ## 3. Bộ cài (`installer/setup.nsi`)
 
-- Cài cho người dùng hiện tại, không cần quyền quản trị, vào `%LOCALAPPDATA%\Programs\SoNhanKhauThon` – **trùng thư mục và khóa gỡ cài đặt của bộ cài HTML cũ**, nên cài đè sẽ thay bản cũ trong Cài đặt → Ứng dụng; lối tắt màn hình nền, menu Start cùng tên được thay.
-- Tệp chạy: `SoNhanKhauThon.exe`; gỡ cài đặt: `GoCaiDat.exe` (không xóa dữ liệu).
+- Cài cho người dùng hiện tại, không cần quyền quản trị, vào `%LOCALAPPDATA%\Programs\SoTayTruongThonSo`. Thư mục cài, thư mục dữ liệu, khóa gỡ cài đặt, lối tắt đều **khác Sổ nhân khẩu thôn**, nên hai phần mềm cài song song được trên một máy.
+- Tệp chạy: `SoTayTruongThonSo.exe`; gỡ cài đặt: `GoCaiDat.exe` (không xóa dữ liệu).
 - electron-builder chỉ dùng để dựng thư mục chương trình (`--win dir`); bộ cài tạo bằng NSIS nên dựng được trên Linux, không cần Wine.
 
 ## 4. Dữ liệu lưu ở đâu
 
 - Dữ liệu ghi thẳng ra tệp trên ổ đĩa của máy, **không phụ thuộc trình duyệt**:
-  `C:\Users\<tên máy>\AppData\Roaming\SoNhanKhauThon\DuLieu\data.json`
+  `C:\Users\<tên máy>\AppData\Roaming\SoTayTruongThonSo\DuLieu\data.json`
 - Mỗi lần thay đổi, ứng dụng tự ghi sau khoảng 0,4 giây. Cách ghi an toàn: ghi ra tệp tạm rồi mới thay tệp chính; giữ bản liền trước `data.prev.json`.
 - Mỗi ngày tự sao lưu một bản vào `DuLieu\SaoLuu\data_YYYY-MM-DD.json`, giữ 60 bản gần nhất.
 - Ảnh đại diện, ảnh căn cước lưu ở `DuLieu\Anh\<mã người>.<av|t|s>.jpg`, **không** nằm trong `data.json` và bản sao lưu hằng ngày; nút **Sao lưu tất cả** trong Cài đặt chép cả sổ và ảnh ra một tệp `.snk`.
@@ -49,11 +49,11 @@ Mở thử không đóng gói: `npm start`. Đổi số phiên bản: sửa `"ve
 - Trước khi lấy lại sổ từ bản sao lưu, ứng dụng tự giữ một bản `SaoLuu\truoc-khoi-phuc_….json`.
 - Gỡ cài đặt hoặc cài bản mới **không xóa** dữ liệu.
 - Chỉ mở được một cửa sổ ứng dụng cùng lúc, để tránh hai nơi cùng ghi dữ liệu.
-- Sao lưu, trao đổi bằng file Excel trong ứng dụng vẫn dùng như cũ.
+- Dữ liệu tách hẳn với Sổ nhân khẩu thôn (`AppData\Roaming\SoNhanKhauThon`). Chuyển qua lại bằng tệp, xem mục 6 của `README.md`.
 
 ## 5. Cách hoạt động (cho người sửa mã)
 
-- `scripts/prepare.js` chép `../dist/SoNhanKhau_Thon.html` vào `app/index.html` và chèn `scripts/shim.js` lên đầu trang. Biểu tượng lấy từ `../assets/SoNhanKhau.ico`.
+- `scripts/prepare.js` chép `../dist/SoTayTruongThonSo.html` vào `app/index.html` và chèn `scripts/shim.js` lên đầu trang. Biểu tượng lấy từ `../assets/SoTayTruongThon.ico`.
 - `shim.js` chạy trước mã ứng dụng: thay `localStorage` bằng bộ nhớ trong + tệp `DuLieu\data.json` (mỗi lần `setItem/removeItem/clear` đều ghi ra tệp), nên **không còn giới hạn 5–10 MB** của trình duyệt; cứ 30 giây và khi đóng cửa sổ thì đối chiếu lại toàn bộ. **Không phải sửa gì trong `src/`.**
 - Lần chạy đầu, nếu `localStorage` đã có dữ liệu thì chuyển sang tệp.
 - `preload.js` chỉ mở các lệnh lưu dữ liệu cho trang; trang không truy cập được Node.js (`contextIsolation`, `sandbox`).
@@ -63,4 +63,3 @@ Mở thử không đóng gói: `npm start`. Đổi số phiên bản: sửa `"ve
 
 - Electron 45 chạy trên **Windows 10, 11** 64 bit. Máy Windows 7, 8 không chạy được.
 - Tệp `.exe` chưa ký số nên lần đầu Windows SmartScreen có thể cảnh báo: chọn “More info” → “Run anyway”.
-- Dữ liệu của bản HTML cũ (đang nằm trong Chrome, Edge) **không tự chuyển** sang ứng dụng. Chuyển bằng cách xuất Excel ở bản cũ rồi nhập Excel ở ứng dụng.

@@ -1,15 +1,15 @@
 {
-  "name": "so-nhan-khau-thon",
-  "productName": "Sổ nhân khẩu thôn",
-  "version": "5.0.0",
-  "description": "Ứng dụng Sổ nhân khẩu thôn – bản cài trên máy tính",
+  "name": "so-tay-truong-thon-so",
+  "productName": "Sổ tay trưởng thôn số",
+  "version": "1.0.0",
+  "description": "Ứng dụng Sổ tay trưởng thôn số – bản cài trên máy tính",
   "author": "Giàng Văn Tịch",
   "license": "UNLICENSED",
   "main": "main.js",
   "scripts": {
     "start": "node scripts/prepare.js && electron .",
     "pack": "node scripts/prepare.js && electron-builder --win dir --x64",
-    "pack-trial": "node scripts/prepare.js SoNhanKhau_Thon_DungThu30Ngay.html && electron-builder --win dir --x64",
+    "pack-trial": "node scripts/prepare.js SoTayTruongThonSo_DungThu30Ngay.html && electron-builder --win dir --x64",
     "setup": "bash scripts/make-setup.sh"
   },
   "devDependencies": {
@@ -17,8 +17,8 @@
     "electron-builder": "^26.18.0"
   },
   "build": {
-    "appId": "vn.yty.sonhankhauthon",
-    "productName": "Sổ nhân khẩu thôn",
+    "appId": "vn.yty.sotaytruongthonso",
+    "productName": "Sổ tay trưởng thôn số",
     "copyright": "© 2026 Giàng Văn Tịch",
     "directories": {
       "output": "release",
@@ -41,6 +41,6 @@
       ],
       "icon": "build/icon.ico"
     },
-    "executableName": "SoNhanKhauThon"
+    "executableName": "SoTayTruongThonSo"
   }
 }

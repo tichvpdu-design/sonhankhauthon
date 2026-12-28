@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 VER=$(node -p "require('./package.json').version")
 OUT="$PWD/release"; mkdir -p "$OUT"
 for KIND in thuong dungthu; do
-  if [ "$KIND" = thuong ]; then node scripts/prepare.js; EXTRA=""; else node scripts/prepare.js SoNhanKhau_Thon_DungThu30Ngay.html; EXTRA="-DTRIAL"; fi
+  if [ "$KIND" = thuong ]; then node scripts/prepare.js; EXTRA=""; else node scripts/prepare.js SoTayTruongThonSo_DungThu30Ngay.html; EXTRA="-DTRIAL"; fi
   rm -rf release/win-unpacked
   npx electron-builder --win dir --x64
   makensis -V2 -DVER="$VER" -DSRC="$PWD/release/win-unpacked" -DICON="$PWD/build/icon.ico" -DOUTDIR="$OUT" $EXTRA installer/setup.nsi
