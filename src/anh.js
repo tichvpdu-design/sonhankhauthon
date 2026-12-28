@@ -34,9 +34,9 @@ function imgBox(f,k){const v=imgCur(f,k),wait=!v&&!(k in f._img)&&imgHas(f._p.id
 function imgShow(f,k){const b=f.querySelector(`[data-anhbox="${k}"]`);if(b)b.innerHTML=imgBox(f,k)}
 async function imgForm(f){f._img={};f._imgOld={av:IMG.av.get(f._p.id)};for(const k in ANHK)imgShow(f,k);
   for(const k of ["t","s"])if(imgHas(f._p.id,k)){let v=null;try{v=await IMGS.get(f._p.id+"."+k)}catch(e){console.error(e)}if(ANH_RE.test(v||""))f._imgOld[k]=v;else toast("Không mở được ảnh căn cước "+ANHK[k][0].toLowerCase());if(!(k in f._img))imgShow(f,k)}}
-async function imgPick(inp){const f=document.getElementById("pf"),k=inp.dataset.anh,file=inp.files[0];inp.value="";if(!f||!file)return;
+async function imgPick(inp){const f=document.getElementById("pf"),k=inp.dataset.anh,file=inp.files[0];inp.value="";if(!f||!file||f._lock)return;
   try{f._img[k]=await imgFromFile(file,k);imgShow(f,k)}catch(e){toast("Không đọc được ảnh này. Hãy dùng ảnh JPG hoặc PNG.")}}
-async function imgAct(a,k){const f=document.getElementById("pf");if(!f)return;const v=imgCur(f,k);if(!v)return;
+async function imgAct(a,k){const f=document.getElementById("pf");if(!f||(f._lock&&a!=="anhxem"))return;const v=imgCur(f,k);if(!v)return;
   if(a==="anhxem")imgView(ANHK[k][0]+(k==="av"?"":" căn cước")+" – "+(f.hoTen.value.trim()||"(chưa có tên)"),v);
   else if(a==="anhxoa"){f._img[k]=null;imgShow(f,k);toast("Đã bỏ ảnh – bấm Lưu để ghi nhận")}
   else{const i=await imgLoad(v);f._img[k]=imgDraw(i,i.naturalWidth,i.naturalHeight,ANHK[k][1],90);imgShow(f,k)}}

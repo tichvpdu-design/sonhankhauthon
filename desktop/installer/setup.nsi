@@ -1,12 +1,12 @@
 ; Bộ cài Sổ nhân khẩu thôn – bản ứng dụng (Electron), dữ liệu lưu ra tệp trên máy.
-; Dựng: makensis -DVER=4.8.0 -DSRC=<win-unpacked> -DICON=<icon.ico> -DOUTDIR=<thư mục ra> [-DTRIAL] setup.nsi
+; Dựng: makensis -DVER=4.8.1 -DSRC=<win-unpacked> -DICON=<icon.ico> -DOUTDIR=<thư mục ra> [-DTRIAL] setup.nsi
 Unicode true
 SetCompressor /SOLID lzma
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
 
 !ifndef VER
-  !define VER "4.8.0"
+  !define VER "4.8.1"
 !endif
 !define APPNAME "Sổ nhân khẩu thôn"
 !define EXE "SoNhanKhauThon.exe"

@@ -1,5 +1,5 @@
 # Tự dựng 2 bộ cài Windows (.exe) mỗi khi đẩy mã lên nhánh main, hoặc bấm "Run workflow".
-# Đẩy thẻ phiên bản (VD: v4.8.0) thì tạo thêm trang Release kèm tệp cài.
+# Đẩy thẻ phiên bản (VD: v4.8.1) thì tạo thêm trang Release kèm tệp cài.
 name: Tao bo cai Windows
 
 on:

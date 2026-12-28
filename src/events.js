@@ -215,7 +215,7 @@ document.addEventListener("toggle",e=>{if(e.target.id==="tkBox")try{localStorage
 document.addEventListener("click",e=>{document.querySelectorAll("details.hmore[open]").forEach(d=>{if(!e.target.closest("details.hmore>summary"))d.open=false})});
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]"); if(!b)return; const a=b.dataset.act;
-  if(a==="bg"){if(e.target===b)closeLayer();return}
+  if(a==="bg"){if(e.target===b)pfBack();return}
   if(a==="menu"){document.body.classList.toggle("nav-open");return}
   if(a==="go")go(b.dataset.r);
   else if(a==="selho"){HO.sel=b.dataset.ho;render()}
@@ -285,13 +285,16 @@ document.addEventListener("click",async e=>{
   else if(a==="ngadd"||a==="ngdel"){const f=document.getElementById("hf");const L=readNg(f);if(a==="ngadd"){const ys=L.map(x=>+x.nam),y=ys.length?Math.max(...ys)+1:CY;L.push({nam:String(y),dien:L.length?L[L.length-1].dien:"Hộ nghèo"})}else L.splice(+b.dataset.i,1);document.getElementById("ngBox").innerHTML=ngRows(L);document.getElementById("plNow").innerHTML=ngNowText(L)}
   else if(a==="sxadd"||a==="sxdel"){const f=document.getElementById("hf");const L=readSx(f);if(a==="sxadd")L.push({giaiDoan:CUR_GD});else L.splice(+b.dataset.i,1);document.getElementById("sxBox").innerHTML=sxRows(L)}
   else if(a==="close")closeLayer();
-  else if(a==="save"){if(!guardEdit())return;{const f0=document.getElementById("pf");if(f0&&f0._imgP)await f0._imgP}const np=readForm();if(!np)return;const f=document.getElementById("pf");if(!P.some(x=>x.maHo===np.maHo&&x.id!==np.id)&&!guardNewHo(1))return;
+  else if(a==="pback")await pfBack();
+  else if(a==="pedit"){if(!guardEdit())return;pfLock(document.getElementById("pf"),false)}
+  else if(a==="pcancel"){const f=document.getElementById("pf");if(await pfLeave(f)&&f.isConnected){const p=P.find(x=>x.id===f._p.id);p?openPerson(p,null,pfTab(f)):closeLayer()}}
+  else if(a==="save"){if(!guardEdit())return;{const f0=document.getElementById("pf");if(f0&&f0._imgP)await f0._imgP}const np=readForm();if(!np){document.getElementById("perr").scrollIntoView({block:"center"});return}const f=document.getElementById("pf");if(!P.some(x=>x.maHo===np.maHo&&x.id!==np.id)&&!guardNewHo(1))return;
     if(np.quanHe==="Chủ hộ"&&isActive(np)){const other=P.find(x=>x.id!==np.id&&x.maHo===np.maHo&&x.quanHe==="Chủ hộ"&&isActive(x));
       if(other){const r=await ask("Hộ đã có chủ hộ",`Hộ ${esc(np.maHo)} đang có chủ hộ là ${esc(other.hoTen)}. Vẫn lưu?`,[{t:"Quay lại",v:0},{t:"Vẫn lưu",v:1,cls:"primary"}]);if(!r)return}}
     {const old=P.find(x=>x.id===np.id);if(f._new||!old)logAct("Thêm người",np.maHo,np.hoTen,`Quan hệ: ${np.quanHe}; ngày sinh ${np.ngaySinh}`);else{const d=diffPerson(old,np);if(d)logAct("Sửa thông tin",np.maHo,np.hoTen,d)}}
     if(f._new)P.push(np);else P[P.findIndex(x=>x.id===np.id)]=np;
     if(f._new&&np.quanHe==="Chủ hộ"&&route!=="nk")HO.sel=np.maHo;
-    persist([np.id]);const okA=await imgSave(f._img,np);closeLayer();toast(f._new?"Đã thêm "+np.hoTen:"Đã lưu thay đổi");render();
+    persist([np.id]);const okA=await imgSave(f._img,np),tab=pfTab(f);closeLayer();if(!f._new)openPerson(P.find(x=>x.id===np.id),null,tab);toast(f._new?"Đã thêm "+np.hoTen:"Đã lưu thay đổi");render();
     if(!okA)ask("Ảnh chưa lưu được","<p>Thông tin đã lưu nhưng có ảnh <b>chưa ghi được</b>, thường do ổ đĩa hoặc bộ nhớ trình duyệt đã đầy. Giải phóng bớt dung lượng rồi chọn lại ảnh.</p>",[{t:"Đóng",v:0}])}
   else if(a==="anhxem"||a==="anhxoay"||a==="anhxoa")await imgAct(a,b.dataset.k);
   else if(a==="anhxuat")await imgExport();
@@ -344,7 +347,7 @@ document.addEventListener("change",e=>{
 document.addEventListener("input",e=>{if(e.target.id==="ngQ"){const q=norm(e.target.value);document.querySelectorAll("#ngf tr[data-ngh]").forEach(r=>r.hidden=q&&!norm(r.textContent).includes(q))}if(e.target.name&&/^ng_(nam|dien)_/.test(e.target.name)){const f=document.getElementById("hf");if(f)document.getElementById("plNow").innerHTML=ngNowText(readNg(f))}if(e.target.id==="netQ")netFilter();if(e.target.id==="mvQ")mvFilter();const t=e.target;if(t.dataset&&(t.dataset.adv==="v"||t.dataset.adv==="v2")&&t.tagName==="INPUT"){clearTimeout(window.__advT);window.__advT=setTimeout(()=>advChange(t),250)}});
 document.addEventListener("toggle",e=>{const d=e.target;if(d.classList&&d.classList.contains("fgr")){d.open?NKG.add(d.dataset.g):NKG.delete(d.dataset.g)}},true);
 document.addEventListener("mousedown",e=>{if(!e.target.closest(".ms"))document.querySelectorAll(".msp:not([hidden])").forEach(x=>x.hidden=true)});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.querySelector(".dlgwrap"))return;if(document.getElementById("layer").innerHTML)closeLayer();document.body.classList.remove("nav-open")}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.querySelector(".dlgwrap"))return;if(document.getElementById("layer").innerHTML)pfBack();document.body.classList.remove("nav-open")}});
 document.addEventListener("click",e=>{if(document.body.classList.contains("nav-open")&&!e.target.closest("aside.side")&&!e.target.closest(".menu-btn")&&!e.target.closest("[data-act=menu]"))document.body.classList.remove("nav-open")});
 
 loadLocal(); if(!S.firstUse){S.firstUse=todayStr;saveLocal()} render(); decoWatch(); initStore(); xlInit(); imgInit();

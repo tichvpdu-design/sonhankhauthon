@@ -444,3 +444,19 @@ tr.chuho td{color:inherit;font-weight:400}tr.chuho td.name{color:var(--brand-ink
 .hhacts .hmore .btn{flex:none;min-height:0}.md>*{min-width:0}
 @media (max-width:640px){.ngbar .btn{white-space:normal;max-width:100%}}
 .hmore>summary{box-sizing:border-box}.io>*{min-width:0;overflow-wrap:anywhere}
+/* ---- 4.8.1: trang thông tin cá nhân toàn màn hình, khóa khi chỉ xem ---- */
+.drawer.pfull{width:100%;box-shadow:none}
+.pfull .drawer-h{padding:12px 28px;gap:14px}.pfull .drawer-h .avs{width:42px;height:42px;margin:0}.pacts{display:flex;gap:8px}
+.pfull .dtabs{padding:0 20px}.pfull .drawer-b{width:100%;max-width:1240px;margin:0 auto;box-sizing:border-box;padding-top:20px}
+@media (min-width:1100px){.pfull .fg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.locked .mvbox,.locked .hint,.locked .anb,.locked fieldset .btn{display:none}
+.locked input[type=text],.locked textarea,.locked select{background:transparent;border-color:transparent;border-bottom-color:var(--line);border-radius:0;box-shadow:none;padding-left:0;color:var(--ink);-webkit-text-fill-color:currentColor;opacity:1;font-weight:600;cursor:default;resize:none;appearance:none;background-image:none}
+.locked input::placeholder,.locked textarea::placeholder{color:transparent;-webkit-text-fill-color:transparent}
+.locked select:has(option[value=""]:checked){color:var(--muted);font-weight:400}
+.locked .seg label:has(input:not(:checked)),.locked .mx label:has(input:not(:checked)){display:none}
+.locked .seg input:checked+span{background:transparent;color:var(--ink);text-align:left;padding-left:0;border:0;border-bottom:1px solid var(--line);border-radius:0}
+.locked .mx:not(:has(input:checked))::after{content:"Chưa ghi";color:var(--muted);font-size:14px}
+.locked .mx label{font-weight:600}
+@media (max-width:640px){.pfull .drawer-h{padding:10px 12px;gap:8px}.pfull .drawer-h h3{flex:1 1 0;order:0}.pacts{flex:1 1 100%}.pacts .btn{flex:1}}
+.locked #chuHoView{background:transparent!important;color:var(--ink)!important}
+.locked .mx input[type=checkbox]{display:none}.locked .mx label{background:var(--brand-soft);color:var(--brand-ink);border-radius:999px;padding:3px 12px;font-size:13.5px}

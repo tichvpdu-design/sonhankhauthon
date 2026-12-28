@@ -108,7 +108,7 @@ const ICB={add:IC('<path d="M12 5v14M5 12h14"/>'),quick:IC('<path d="M9 6h11M9 1
  listc:IC('<path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>'),card:IC('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>'),
  cols:IC('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/>'),menu:IC('<path d="M4 6h16M4 12h16M4 18h16"/>'),arrowR:IC('<path d="M5 12h14M13 6l6 6-6 6"/>')};
 const ACT_IC={newho:"add",quicknew:"quick",addmem:"add",quickho:"quick",edho:"edit",exnk:"xl",exsect:"xl",prnk:"print",prsect:"print",prall:"print",hoprint:"print",hoxl:"xl",export:"xl",template:"file",
- demo:"spark",demodel:"trash",wipe:"trash",save:"check",saveho:"check",ngysave:"check",mvsave:"check",qsave:"check",savecfg:"check",savethon:"check",bhytghsave:"check",close:"x",del:"trash",
+ demo:"spark",demodel:"trash",wipe:"trash",pback:"left",pedit:"edit",pcancel:"x",save:"check",saveho:"check",ngysave:"check",mvsave:"check",qsave:"check",savecfg:"check",savethon:"check",bhytghsave:"check",close:"x",del:"trash",
  tachho:"tach",hotach:"tach",chuyenkhau:"chuyen",hochuyen:"chuyen",setdi:"out",hodi:"out",archive:"box",ngyear:"listc",bhytgh:"card",ngcopy:"copy",licgo:"key",licnew:"key",licnewcancel:"x",licdel:"unlink",
  xlpick:"folder",xlnow:"save",xlstop:"pause",xlresume:"play",normcode:"wand",resetcfg:"reset",colreset:"reset",sxquick:"add",nkclear:"x",qfsave:"bookmark",ftoggle:"filter",advtoggle:"sliders",
  lnadd:"add",ngadd:"add",sxadd:"add",htadd:"add",qadd:"add",advadd:"add",lndel:"trash",ngdel:"trash",sxdel:"trash",htdel:"trash",advdel:"trash",msclr:"x",msclose:"check",go:"arrowR",anhxoay:"reset",anhxoa:"trash",anhxuat:"xl",anhdon:"trash"};

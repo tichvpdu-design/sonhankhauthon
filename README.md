@@ -1,4 +1,4 @@
-# Mã nguồn ứng dụng Sổ nhân khẩu thôn – phiên bản 4.8.0
+# Mã nguồn ứng dụng Sổ nhân khẩu thôn – phiên bản 4.8.1
 
 Bộ mã nguồn dạng thư mục: sửa các tệp trong `src/`, `assets/` rồi chạy `python3 build.py` để dựng lại ứng dụng (thư mục `dist/`); tạo tệp cài đặt `.exe` theo `installer/HUONGDAN.md`.
 
@@ -97,6 +97,7 @@ Khóa bí mật cấp mã kích hoạt **không** có trong bộ mã nguồn; t�
 
 | Phiên bản | Ngày | Nội dung |
 | --- | --- | --- |
+| 4.8.1 | 12/2026 | Trang thông tin cá nhân hiện toàn màn hình, có nút **Quay lại**; mặc định khóa (chỉ xem), bấm **Sửa thông tin** mới sửa được; hỏi lại khi rời đi mà chưa lưu. |
 | 4.8.0 | 12/2026 | **Chỉ phát hành ứng dụng cài trên Windows**, ngừng bản HTML. Gom giao diện: menu còn 11 mục; mỗi trang chuyên đề hiện một danh sách, chọn ở cột bên trái; trang Tổng quan đưa việc cần xử lý lên đầu, thống kê thu gọn; trang hộ gom thao tác ít dùng vào “Thao tác khác”; thông tin thôn, bản quyền, nhật ký chuyển vào Cài đặt; màu đỏ chỉ dùng cho cảnh báo. Thêm ảnh đại diện và ảnh 2 mặt căn cước ở thẻ “Ảnh, căn cước” của biểu mẫu nhân khẩu; sao lưu, khôi phục ảnh; lọc nâng cao theo người có ảnh. Sửa lỗi khôi phục từ bản sao lưu không có tác dụng (bản cài trên máy); sửa lỗi thẻ BHYT báo hết hạn ngay trong ngày cuối cùng của hạn thẻ. |
 | 4.7.1 | 11/10/2026 | Sửa lỗi bản 4.7: trên máy tính bảng, điện thoại nội dung bị ép vào cột hẹp 272px (chữ xuống dòng từng từ, bị cắt). Giảm cỡ chữ chung một bậc (nội dung 14px, tiêu đề trang 20px, số liệu 23px; điện thoại 13,5px); ô thông tin hộ không cắt chữ; dòng bản quyền cuối menu xuống dòng thay vì ẩn bớt. |
 | 4.7 | 11/10/2026 | Thanh menu mới (mẫu B): tối giản, một màu nhấn, biểu tượng nét mảnh, 5 nhóm Quản lý – Giảm nghèo, chính sách – Chuyên đề – Rà soát, nhắc việc – Hệ thống; gộp Hộ nghèo, cận nghèo, mới thoát nghèo thành mục Giảm nghèo và Rà soát dữ liệu, Kiểm tra hộ thành một mục (chọn bằng thẻ trên trang); trang Nhật ký chỉnh sửa riêng. Nút **Chuyển đi** ở trang hộ: ghi chuyển đi khỏi thôn cho cả hộ hoặc một số người, bắt buộc ngày chuyển đi, chọn chủ hộ mới khi chủ hộ đi; hộ đã chuyển đi tách xuống mục riêng cuối danh sách hộ; tên người đã chuyển đi gạch ngang. Bắt buộc nhập **dân tộc** (biểu mẫu, nhập nhanh) và **ngày chuyển đi** khi tình trạng “Đã chuyển đi”; dữ liệu cũ thiếu thì cảnh báo ở Rà soát dữ liệu. Không đổi khóa dữ liệu, cột Excel, phần mã kích hoạt. |
