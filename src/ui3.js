@@ -100,6 +100,7 @@ function vData(){
    <div class="bar2"><button class="btn primary" data-act="export" ${P.length?"":"disabled"}>Tải toàn bộ sổ (Excel)</button><button class="btn" data-act="prall" ${P.length?"":"disabled"}>In toàn bộ sổ</button><button class="btn" data-act="template">Tải file mẫu trống</button></div></div>
   <div class="card"><h3>Nhập từ Excel</h3><p class="small muted">Dùng file theo mẫu (sheet nhân khẩu có cột “Họ và tên”, “Ngày sinh”; các sheet Hồ sơ hộ, Hộ SXKD giỏi, Lớp học nghề nếu có). Ngày ghi dd/mm/yyyy.</p>
    <label class="btn" style="display:inline-flex;align-items:center">Chọn file Excel<input type="file" id="imp" accept=".xlsx,.xls" style="display:none"></label></div>
+  ${IMG.ok?imgCard():""}
   ${licCard()}
   ${logCard()}
   ${xlCard()}

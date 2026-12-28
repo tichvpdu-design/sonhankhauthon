@@ -113,7 +113,7 @@ async function doImport(file){
   if(hoLimited()){const nNew=new Set((mode==="replace"?out:P.concat(out)).map(p=>String(p.maHo||"").trim()).filter(Boolean)).size;
     if(nNew>TRIAL_HO){await ask("Bản dùng thử không nhập được file này",`<p>File có ${new Set(out.map(p=>p.maHo)).size} hộ; sau khi nhập sổ sẽ có <b>${nNew} hộ</b>, vượt mức ${TRIAL_HO} hộ của bản dùng thử.</p><p>Vào <b>Nhập, xuất dữ liệu → Kích hoạt bản quyền</b> nhập mã kích hoạt rồi nhập lại file.</p>${LIC_CONTACT}`,[{t:"Đóng",v:0}]);return}}
   logAct("Nhập Excel","","",`${mode==="replace"?"Thay toàn bộ":"Thêm vào"}: ${out.length} người, ${Object.keys(hh).length} hồ sơ hộ (tệp ${file&&file.name||""})`);
-  if(mode==="replace"){P=out;HH=hh}else{P=P.concat(out);for(const k in hh)HH[k]={...(HH[k]||{}),...hh[k],ngheoLS:hh[k].ngheoLS||(HH[k]||{}).ngheoLS,sxkd:[...((HH[k]||{}).sxkd||[]),...(hh[k].sxkd||[])],hoTro:[...((HH[k]||{}).hoTro||[]),...(hh[k].hoTro||[])]}}
+  if(mode==="replace"){imgKeepIds(P,out);P=out;HH=hh}else{P=P.concat(out);for(const k in hh)HH[k]={...(HH[k]||{}),...hh[k],ngheoLS:hh[k].ngheoLS||(HH[k]||{}).ngheoLS,sxkd:[...((HH[k]||{}).sxkd||[]),...(hh[k].sxkd||[])],hoTro:[...((HH[k]||{}).hoTro||[]),...(hh[k].hoTro||[])]}}
   for(const k in HH)if(HH[k]&&HH[k].ngheoLS===undefined)delete HH[k].ngheoLS;refreshPL();
   persist([],true);toast(`Đã nhập ${out.length} người.`);route="ho";render();
 }

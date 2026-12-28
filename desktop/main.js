@@ -13,6 +13,7 @@ const DATA_DIR = path.join(app.getPath('userData'), 'DuLieu');
 const DATA_FILE = path.join(DATA_DIR, 'data.json');
 const PREV_FILE = path.join(DATA_DIR, 'data.prev.json');
 const BACKUP_DIR = path.join(DATA_DIR, 'SaoLuu');
+const IMG_DIR = path.join(DATA_DIR, 'Anh');      // ảnh đại diện, ảnh căn cước
 const KEEP_BACKUPS = 60;
 
 let win = null;
@@ -105,6 +106,29 @@ ipcMain.on('snk:sync', (e, g, obj) => {
   if (a !== b) { store = obj; schedule(); }
 });
 
+// ---------- Ảnh ----------
+// Khóa <mã người>.<av|t|s> → tệp DuLieu\Anh\<khóa>.jpg
+const IMG_KEY = /^[A-Za-z0-9_-]{1,80}\.(av|t|s)$/;
+const IMG_HEAD = 'data:image/jpeg;base64,';
+function imgFile(key) {
+  if (typeof key !== 'string' || !IMG_KEY.test(key)) throw new Error('Khóa ảnh không hợp lệ');
+  return path.join(IMG_DIR, key + '.jpg');
+}
+ipcMain.handle('snk:imgKeys', () => !fs.existsSync(IMG_DIR) ? [] :
+  fs.readdirSync(IMG_DIR).filter((n) => n.endsWith('.jpg')).map((n) => n.slice(0, -4)).filter((k) => IMG_KEY.test(k)));
+ipcMain.handle('snk:imgGet', (e, key) => {
+  const f = imgFile(key);
+  return fs.existsSync(f) ? IMG_HEAD + fs.readFileSync(f).toString('base64') : null;
+});
+ipcMain.handle('snk:imgSet', (e, key, v) => {
+  const f = imgFile(key);
+  if (typeof v !== 'string' || !v.startsWith(IMG_HEAD)) throw new Error('Ảnh không hợp lệ');
+  fs.mkdirSync(IMG_DIR, { recursive: true });
+  fs.writeFileSync(f + '.tmp', Buffer.from(v.slice(IMG_HEAD.length), 'base64'));
+  fs.renameSync(f + '.tmp', f);
+});
+ipcMain.handle('snk:imgDel', (e, key) => { fs.rmSync(imgFile(key), { force: true }); });
+
 // ---------- Menu ----------
 async function backupNow() {
   flush();
@@ -115,7 +139,8 @@ async function backupNow() {
   });
   if (r.canceled || !r.filePath) return;
   fs.writeFileSync(r.filePath, JSON.stringify(store), 'utf8');
-  dialog.showMessageBox(win, { type: 'info', title: APP_NAME, message: 'Đã sao lưu dữ liệu.', detail: r.filePath });
+  dialog.showMessageBox(win, { type: 'info', title: APP_NAME, message: 'Đã sao lưu dữ liệu.',
+    detail: r.filePath + '\n\nTệp này không gồm ảnh. Sao lưu ảnh ở mục Nhập, xuất dữ liệu.' });
 }
 
 async function restore() {

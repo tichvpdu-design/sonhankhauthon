@@ -9,7 +9,7 @@ Bộ mã nguồn dạng thư mục: sửa các tệp trong `src/`, `assets/` r�
 ## 1. Tổng quan kỹ thuật
 
 - Ứng dụng là **một tệp HTML duy nhất**, chạy trong Chrome hoặc Edge, không cần máy chủ, không cần Internet. Dữ liệu lưu trong `localStorage` của trình duyệt (khóa `nhankhau-thon-v1`), sao lưu, trao đổi bằng file Excel.
-- Mã JavaScript chia thành 11 mô-đun, ghép tuần tự vào một hàm tự chạy `(function(){ "use strict"; … })()` – các mô-đun dùng chung phạm vi, nên **thứ tự ghép quan trọng**.
+- Mã JavaScript chia thành 12 mô-đun, ghép tuần tự vào một hàm tự chạy `(function(){ "use strict"; … })()` – các mô-đun dùng chung phạm vi, nên **thứ tự ghép quan trọng**.
 - Giao diện: HTML sinh bằng chuỗi mẫu (template string); mọi nút có thuộc tính `data-act`, xử lý tập trung ở `events.js`.
 - Dữ liệu chính: `P` (mảng nhân khẩu), `HH` (đối tượng hồ sơ hộ theo mã hộ), `S` (cài đặt: tên thôn, xã, tỉnh, mốc tuổi, mã kích hoạt, bộ lọc đã lưu), `LOG` (nhật ký).
 
@@ -27,6 +27,7 @@ Bộ mã nguồn dạng thư mục: sửa các tệp trong `src/`, `assets/` r�
 | `ui4.js` | Biểu mẫu nhân khẩu 07 thẻ (openPerson, readForm), hồ sơ hộ (openHousehold), hộp thoại (ask, askText) |
 | `ui5.js` | Trang Nhân khẩu: bộ lọc 04 nhóm (FDEF), lọc nhanh, lưu bộ lọc, chọn cột, xuất danh sách lọc; nhắc việc theo tháng; biến động; nhập nhanh cả hộ; tách hộ, chuyển khẩu |
 | `ui6.js` | Lọc nâng cao (80 trường, VÀ/HOẶC); cập nhật danh sách hộ nghèo, cận nghèo theo năm cho cả thôn (ngWarn, ngYearSave); gia hạn thẻ BHYT hàng loạt (openBhytBulk) |
+| `anh.js` | Ảnh đại diện, ảnh 2 mặt căn cước: thu nhỏ, xoay, xem; lưu ở IndexedDB (bản HTML) hoặc `DuLieu\Anh` (bản cài trên máy); sao lưu, khôi phục ảnh; giữ ảnh khi nhập lại Excel (imgKeepIds) |
 | `excel.js` | Xuất, nhập Excel (6 sheet + Nhật ký), định dạng ô, tự cập nhật file Excel khi lưu (File System Access API) |
 | `log.js` | Nhật ký chỉnh sửa (logAct, diffPerson, diffHo) |
 | `events.js` | Tạo 90 hộ thử (DEMO_HO, demoBuild, makeDemo – dữ liệu giả định); toàn bộ xử lý sự kiện (bấm nút data-act, thay đổi ô), khởi động ứng dụng |
@@ -51,7 +52,7 @@ Bộ mã nguồn dạng thư mục: sửa các tệp trong `src/`, `assets/` r�
 SoNhanKhauThon_src/
 ├── README.md              tệp này
 ├── build.py               dựng ứng dụng → dist/
-├── src/                   11 mô-đun JavaScript (ghép theo thứ tự trong build.py)
+├── src/                   12 mô-đun JavaScript (ghép theo thứ tự trong build.py)
 ├── assets/
 │   ├── head.html          phần đầu trang + CSS gốc (có chỗ chèn /*EXTRA-CSS*/)
 │   ├── extra.css          CSS bổ sung (giao diện 3.7 – 4.7)
@@ -96,6 +97,7 @@ Khóa bí mật cấp mã kích hoạt **không** có trong bộ mã nguồn; t�
 
 | Phiên bản | Ngày | Nội dung |
 | --- | --- | --- |
+| Chưa phát hành | 12/2026 | Thêm ảnh đại diện và ảnh 2 mặt căn cước ở biểu mẫu nhân khẩu; sao lưu, khôi phục ảnh; lọc nâng cao theo người có ảnh. Sửa lỗi khôi phục từ bản sao lưu không có tác dụng (bản cài trên máy); sửa lỗi thẻ BHYT báo hết hạn ngay trong ngày cuối cùng của hạn thẻ. |
 | 4.7.1 | 11/10/2026 | Sửa lỗi bản 4.7: trên máy tính bảng, điện thoại nội dung bị ép vào cột hẹp 272px (chữ xuống dòng từng từ, bị cắt). Giảm cỡ chữ chung một bậc (nội dung 14px, tiêu đề trang 20px, số liệu 23px; điện thoại 13,5px); ô thông tin hộ không cắt chữ; dòng bản quyền cuối menu xuống dòng thay vì ẩn bớt. |
 | 4.7 | 11/10/2026 | Thanh menu mới (mẫu B): tối giản, một màu nhấn, biểu tượng nét mảnh, 5 nhóm Quản lý – Giảm nghèo, chính sách – Chuyên đề – Rà soát, nhắc việc – Hệ thống; gộp Hộ nghèo, cận nghèo, mới thoát nghèo thành mục Giảm nghèo và Rà soát dữ liệu, Kiểm tra hộ thành một mục (chọn bằng thẻ trên trang); trang Nhật ký chỉnh sửa riêng. Nút **Chuyển đi** ở trang hộ: ghi chuyển đi khỏi thôn cho cả hộ hoặc một số người, bắt buộc ngày chuyển đi, chọn chủ hộ mới khi chủ hộ đi; hộ đã chuyển đi tách xuống mục riêng cuối danh sách hộ; tên người đã chuyển đi gạch ngang. Bắt buộc nhập **dân tộc** (biểu mẫu, nhập nhanh) và **ngày chuyển đi** khi tình trạng “Đã chuyển đi”; dữ liệu cũ thiếu thì cảnh báo ở Rà soát dữ liệu. Không đổi khóa dữ liệu, cột Excel, phần mã kích hoạt. |
 | 4.6 | 11/10/2026 | Giao diện thích ứng máy tính, máy tính bảng (menu trượt), điện thoại (thanh điều hướng dưới đáy; nút trên cùng chỉ còn biểu tượng; biểu mẫu một cột; hộp thoại trượt từ dưới). Mọi nút có biểu tượng theo chức năng. Nút In ở mọi chỗ có xuất Excel: từng danh sách chuyên đề, danh sách nhân khẩu đang lọc, phiếu hộ, in toàn bộ sổ (mỗi hộ một trang); bản in có Quốc hiệu, ngày tháng, chữ ký Người lập biểu – Trưởng thôn; nhật ký ghi lần in. |

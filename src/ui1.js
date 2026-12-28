@@ -113,8 +113,8 @@ const ACT_IC={newho:"add",quicknew:"quick",addmem:"add",quickho:"quick",edho:"ed
  demo:"spark",demodel:"trash",wipe:"trash",save:"check",saveho:"check",ngysave:"check",mvsave:"check",qsave:"check",savecfg:"check",savethon:"check",bhytghsave:"check",close:"x",del:"trash",
  tachho:"tach",hotach:"tach",chuyenkhau:"chuyen",hochuyen:"chuyen",setdi:"out",hodi:"out",archive:"box",ngyear:"listc",bhytgh:"card",ngcopy:"copy",licgo:"key",licnew:"key",licnewcancel:"x",licdel:"unlink",
  xlpick:"folder",xlnow:"save",xlstop:"pause",xlresume:"play",normcode:"wand",resetcfg:"reset",colreset:"reset",sxquick:"add",nkclear:"x",qfsave:"bookmark",ftoggle:"filter",advtoggle:"sliders",
- lnadd:"add",ngadd:"add",sxadd:"add",htadd:"add",qadd:"add",advadd:"add",lndel:"trash",ngdel:"trash",sxdel:"trash",htdel:"trash",advdel:"trash",msclr:"x",msclose:"check",go:"arrowR"};
-const TXT_IC={"Hủy":"x","Lưu":"check","Đóng":"x","Tiếp tục":"arrowR","Xong":"check","Thêm":"add","Lưu cả hộ":"check","Kích hoạt":"key","In":"print","Chọn file Excel":"upload","Nhập từ Excel":"upload"};
+ lnadd:"add",ngadd:"add",sxadd:"add",htadd:"add",qadd:"add",advadd:"add",lndel:"trash",ngdel:"trash",sxdel:"trash",htdel:"trash",advdel:"trash",msclr:"x",msclose:"check",go:"arrowR",anhxoay:"reset",anhxoa:"trash",anhxuat:"xl",anhdon:"trash"};
+const TXT_IC={"Hủy":"x","Lưu":"check","Đóng":"x","Tiếp tục":"arrowR","Xong":"check","Thêm":"add","Lưu cả hộ":"check","Kích hoạt":"key","In":"print","Chọn file Excel":"upload","Nhập từ Excel":"upload","Chọn ảnh":"upload","Đổi ảnh":"upload","Khôi phục ảnh":"upload"};
 function decoBtn(b){if(b.dataset.ic||b.querySelector("svg"))return;b.dataset.ic="1";const a=b.dataset.act,t=b.textContent.trim();
   let k=a==="pg"?(+b.dataset.d<0?"left":"right"):a==="msopen"?(b.dataset.k==="_qf"?"bookmark":"cols"):ACT_IC[a];if(a==="go"&&!/Excel/.test(t))k=b.closest(".robanner")?"":"arrowR";if(/Excel/.test(t)&&a==="go")k="upload";if(TXT_IC[t]&&(!k||b.dataset.i!=null||b.tagName==="LABEL"))k=TXT_IC[t];
   if(!k||!ICB[k])return;const only=[...b.childNodes].every(n=>n.nodeType===3||(n.nodeType===1&&n.tagName==="INPUT"));

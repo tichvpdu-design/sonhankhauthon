@@ -10,5 +10,11 @@ contextBridge.exposeInMainWorld('snkDesktop', {
   remove: (k) => ipcRenderer.send('snk:remove', gen, k),
   clear: () => ipcRenderer.send('snk:clear', gen),
   sync: (obj) => ipcRenderer.send('snk:sync', gen, obj),          // đối chiếu toàn bộ localStorage
+  img: {                                                       // ảnh đại diện, ảnh căn cước (tệp DuLieu\\Anh)
+    keys: () => ipcRenderer.invoke('snk:imgKeys'),
+    get: (key) => ipcRenderer.invoke('snk:imgGet', key),
+    set: (key, v) => ipcRenderer.invoke('snk:imgSet', key, v),
+    del: (key) => ipcRenderer.invoke('snk:imgDel', key)
+  },
   info: () => ipcRenderer.sendSync('snk:info')
 });

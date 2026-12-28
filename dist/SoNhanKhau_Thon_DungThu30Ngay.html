@@ -749,6 +749,16 @@ body{font-size:14px}
 .sbf .sbl .dot{margin-top:5px}
 body:not(.nav-open) aside.side{box-shadow:none}
 
+/* ---- Ảnh đại diện, ảnh căn cước ---- */
+.avs{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:center 25%;vertical-align:middle;margin-right:7px;border:1px solid var(--line)}
+.anrow{display:flex;gap:16px;flex-wrap:wrap;clear:both}.anrow>div{min-width:0}.anrow .cc{flex:1 1 230px;max-width:340px}.anrow>div:first-child{flex:1 0 100%}
+.ant{font-size:12.5px;font-weight:600;margin-bottom:4px}
+.anh{display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);border-radius:10px;background:var(--surface2);overflow:hidden}
+.anav{width:120px;height:160px}.ancc{width:100%;aspect-ratio:1.586}
+.anv{border:0;padding:0;background:none;width:100%;height:100%;cursor:zoom-in}.anv img{width:100%;height:100%;display:block;object-fit:contain}.anav .anv img{object-fit:cover}
+.anb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.anb label{position:relative;display:inline-flex;align-items:center;cursor:pointer}.anb input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.dlg.anlon{max-width:min(960px,94vw);width:auto}.anlon img{display:block;max-width:100%;max-height:72vh;margin:10px auto 0;border-radius:8px}
+
 /*END-EXTRA*/
 </style>
 <script>/* tweetnacl 1.0.3 – public domain */
@@ -1265,8 +1275,8 @@ const ACT_IC={newho:"add",quicknew:"quick",addmem:"add",quickho:"quick",edho:"ed
  demo:"spark",demodel:"trash",wipe:"trash",save:"check",saveho:"check",ngysave:"check",mvsave:"check",qsave:"check",savecfg:"check",savethon:"check",bhytghsave:"check",close:"x",del:"trash",
  tachho:"tach",hotach:"tach",chuyenkhau:"chuyen",hochuyen:"chuyen",setdi:"out",hodi:"out",archive:"box",ngyear:"listc",bhytgh:"card",ngcopy:"copy",licgo:"key",licnew:"key",licnewcancel:"x",licdel:"unlink",
  xlpick:"folder",xlnow:"save",xlstop:"pause",xlresume:"play",normcode:"wand",resetcfg:"reset",colreset:"reset",sxquick:"add",nkclear:"x",qfsave:"bookmark",ftoggle:"filter",advtoggle:"sliders",
- lnadd:"add",ngadd:"add",sxadd:"add",htadd:"add",qadd:"add",advadd:"add",lndel:"trash",ngdel:"trash",sxdel:"trash",htdel:"trash",advdel:"trash",msclr:"x",msclose:"check",go:"arrowR"};
-const TXT_IC={"Hủy":"x","Lưu":"check","Đóng":"x","Tiếp tục":"arrowR","Xong":"check","Thêm":"add","Lưu cả hộ":"check","Kích hoạt":"key","In":"print","Chọn file Excel":"upload","Nhập từ Excel":"upload"};
+ lnadd:"add",ngadd:"add",sxadd:"add",htadd:"add",qadd:"add",advadd:"add",lndel:"trash",ngdel:"trash",sxdel:"trash",htdel:"trash",advdel:"trash",msclr:"x",msclose:"check",go:"arrowR",anhxoay:"reset",anhxoa:"trash",anhxuat:"xl",anhdon:"trash"};
+const TXT_IC={"Hủy":"x","Lưu":"check","Đóng":"x","Tiếp tục":"arrowR","Xong":"check","Thêm":"add","Lưu cả hộ":"check","Kích hoạt":"key","In":"print","Chọn file Excel":"upload","Nhập từ Excel":"upload","Chọn ảnh":"upload","Đổi ảnh":"upload","Khôi phục ảnh":"upload"};
 function decoBtn(b){if(b.dataset.ic||b.querySelector("svg"))return;b.dataset.ic="1";const a=b.dataset.act,t=b.textContent.trim();
   let k=a==="pg"?(+b.dataset.d<0?"left":"right"):a==="msopen"?(b.dataset.k==="_qf"?"bookmark":"cols"):ACT_IC[a];if(a==="go"&&!/Excel/.test(t))k=b.closest(".robanner")?"":"arrowR";if(/Excel/.test(t)&&a==="go")k="upload";if(TXT_IC[t]&&(!k||b.dataset.i!=null||b.tagName==="LABEL"))k=TXT_IC[t];
   if(!k||!ICB[k])return;const only=[...b.childNodes].every(n=>n.nodeType===3||(n.nodeType===1&&n.tagName==="INPUT"));
@@ -1387,7 +1397,7 @@ function vHo(){
     <span><b>Nước hợp vệ sinh:</b> ${esc(hi.nuocSach||"—")} · <b>Nhà tiêu HVS:</b> ${esc(hi.nhaTieu||"—")} · <b>Điện:</b> ${esc(hi.coDien||"—")}</span>${sx.length?`<span><b>SXKD giỏi:</b> ${sx.map(x=>esc(x.cap+" ("+(x.giaiDoan||"?")+")")).join("; ")}</span>`:""}<span><b>Internet:</b> ${esc(arr(hi.internet).join(", ")||"Chưa nhập")}${hi.songNet?" (sóng "+esc(hi.songNet.toLowerCase())+")":""} · <b>Di động:</b> ${esc(arr(hi.diDong).join(", ")||"Chưa nhập")}${hi.songDD?" (sóng "+esc(hi.songDD.toLowerCase())+")":""}</span>${(hi.hoTro||[]).length?`<span><b>Được hỗ trợ:</b> ${hi.hoTro.map(x=>esc([x.nam,x.chuongTrinh,x.noiDung,x.giaTri?fmtMoney(x.giaTri):""].filter(Boolean).join(" – "))).join("; ")}</span>`:""}</div>
    ${al.length?`<div class="alerts">${al.map(a=>`<div><span class="tag ${a.lv}">${a.lv==="red"?"Vi phạm":a.lv==="amber"?"Kiểm tra":"Nhắc việc"}</span> ${esc(a.t)} – <span class="muted">${esc(a.d)}</span></div>`).join("")}</div>`:""}
    <div style="overflow-x:auto"><table><thead><tr><th>Quan hệ</th><th>Họ và tên</th><th>Ngày sinh</th><th class="num">Tuổi</th><th>Giới tính</th><th>Nghề nghiệp</th><th>Lớp, đi học</th><th>BHYT</th><th>Diện chính sách</th><th>Cư trú</th></tr></thead>
-   <tbody>${mem.map(p=>`<tr data-act="edit" data-id="${p.id}" class="${rowCls(p)}"><td>${esc(p.quanHe)}${needPar(p)?(()=>{const q=parentsOf(p);const n=[q.bo&&q.bo.ten,q.me&&q.me.ten].filter(Boolean);const miss=!hasPar(p,"bo")||!hasPar(p,"me");return (p.quanHe==="Cháu"&&n.length?`<div class="small muted">con của ${esc(n.join(", "))}</div>`:"")+(miss?`<div class="small" style="color:var(--amber)">chưa ghi đủ bố, mẹ</div>`:"")})():p.quanHe==="Con nuôi"?(()=>{const n=nuoiOf(p);return n.length?`<div class="small muted">nhận nuôi: ${esc(n.join(", "))}</div>`:`<div class="small" style="color:var(--amber)">chưa ghi người nhận nuôi</div>`})():""}</td><td class="name">${nameHtml(p)}${p.dangVien?' <span class="tag red">ĐV</span>':""}</td><td>${esc(p.ngaySinh)}</td><td class="num">${ageOf(p)??"?"}</td><td>${esc(p.gioiTinh||"?")}</td><td class="w">${esc(p.ngheNghiep||"")}</td><td>${esc(schoolText(p))}</td><td>${esc(p.bhytCo==="Có"?(p.bhytHan||"Có"):p.bhytCo||"")}</td><td class="w">${esc([p.ncc,arr(p.btxh).join(", ")].filter(Boolean).join("; "))}</td><td>${esc(p.tinhTrang||"Thường trú")}</td></tr>`).join("")}</tbody></table></div>
+   <tbody>${mem.map(p=>`<tr data-act="edit" data-id="${p.id}" class="${rowCls(p)}"><td>${esc(p.quanHe)}${needPar(p)?(()=>{const q=parentsOf(p);const n=[q.bo&&q.bo.ten,q.me&&q.me.ten].filter(Boolean);const miss=!hasPar(p,"bo")||!hasPar(p,"me");return (p.quanHe==="Cháu"&&n.length?`<div class="small muted">con của ${esc(n.join(", "))}</div>`:"")+(miss?`<div class="small" style="color:var(--amber)">chưa ghi đủ bố, mẹ</div>`:"")})():p.quanHe==="Con nuôi"?(()=>{const n=nuoiOf(p);return n.length?`<div class="small muted">nhận nuôi: ${esc(n.join(", "))}</div>`:`<div class="small" style="color:var(--amber)">chưa ghi người nhận nuôi</div>`})():""}</td><td class="name">${avHtml(p)}${nameHtml(p)}${p.dangVien?' <span class="tag red">ĐV</span>':""}</td><td>${esc(p.ngaySinh)}</td><td class="num">${ageOf(p)??"?"}</td><td>${esc(p.gioiTinh||"?")}</td><td class="w">${esc(p.ngheNghiep||"")}</td><td>${esc(schoolText(p))}</td><td>${esc(p.bhytCo==="Có"?(p.bhytHan||"Có"):p.bhytCo||"")}</td><td class="w">${esc([p.ncc,arr(p.btxh).join(", ")].filter(Boolean).join("; "))}</td><td>${esc(p.tinhTrang||"Thường trú")}</td></tr>`).join("")}</tbody></table></div>
    </div></div>`;
 }
 /* ---------- Đầu trang hộ: tiêu đề, nhãn, thanh chức năng (không có xóa hộ) ---------- */
@@ -1562,6 +1572,7 @@ function vData(){
    <div class="bar2"><button class="btn primary" data-act="export" ${P.length?"":"disabled"}>Tải toàn bộ sổ (Excel)</button><button class="btn" data-act="prall" ${P.length?"":"disabled"}>In toàn bộ sổ</button><button class="btn" data-act="template">Tải file mẫu trống</button></div></div>
   <div class="card"><h3>Nhập từ Excel</h3><p class="small muted">Dùng file theo mẫu (sheet nhân khẩu có cột “Họ và tên”, “Ngày sinh”; các sheet Hồ sơ hộ, Hộ SXKD giỏi, Lớp học nghề nếu có). Ngày ghi dd/mm/yyyy.</p>
    <label class="btn" style="display:inline-flex;align-items:center">Chọn file Excel<input type="file" id="imp" accept=".xlsx,.xls" style="display:none"></label></div>
+  ${IMG.ok?imgCard():""}
   ${licCard()}
   ${logCard()}
   ${xlCard()}
@@ -1677,6 +1688,8 @@ function openPerson(p,presetHo){
     ${fld("Ngày sinh *",inp("ngaySinh",p.ngaySinh,"dd/mm/yyyy hoặc năm sinh"))}
     <div class="f"><span>Giới tính *</span><div class="seg">${["Nam","Nữ"].map(g=>`<label><input type="radio" name="gioiTinh" value="${g}" ${p.gioiTinh===g?"checked":""}><span>${g}</span></label>`).join("")}</div></div>
     ${fld("Dân tộc *",selX("danToc",DANTOC,p.danToc,"— Chọn —"))}${fld("Tôn giáo *",selX("tonGiao",TONGIAO,p.tonGiao,"— Chọn —"))}<div class="f"><span>Số định danh cá nhân</span><div class="ddrow">${inp("soDinhDanh",p.soDinhDanh,"12 chữ số")}<label class="ck"><input type="checkbox" name="dinhDanh2" ${p.dinhDanh2?"checked":""}> Đã kích hoạt định danh mức độ 2</label></div></div><div class="f"><span>Số điện thoại</span><div class="ddrow"><input type="text" name="dienThoai" value="${esc(p.dienThoai||"")}" inputmode="tel" placeholder="VD: 0866047286"><label class="ck"><input type="checkbox" name="sdtChinhChu" ${p.sdtChinhChu?"checked":""}> Chính chủ</label></div></div></div></fieldset>
+   <fieldset data-tab="co"><legend>Ảnh đại diện, ảnh căn cước</legend>${IMG.ok?`<div class="anrow"><div><div class="ant">Ảnh đại diện</div><div data-anhbox="av"></div></div><div class="cc" data-anhbox="t"></div><div class="cc" data-anhbox="s"></div></div>
+    <div class="hint">Căn cước: chụp thẳng, đủ sáng, thấy rõ 4 góc thẻ. Ảnh được ghi khi bấm Lưu. Ảnh căn cước là dữ liệu cá nhân, chỉ chụp khi người đó đồng ý và cần cho công việc; không gửi cho người không có trách nhiệm.</div>`:`<div class="hint" style="clear:both">Trình duyệt này không cho lưu ảnh. Hãy dùng bản cài trên máy hoặc mở bằng Chrome, Edge (không ở chế độ ẩn danh).</div>`}</fieldset>
    <fieldset data-tab="co"><legend>Hộ gia đình, cư trú</legend><div class="fg">
     ${fld("Mã hộ *",`<input type="text" name="maHo" value="${esc(p.maHo)}" list="holist"><datalist id="holist">${hoList.map(h=>`<option value="${esc(h)}">`).join("")}</datalist><div class="hint">Mã hộ mới tiếp theo: ${esc(nextHo())}</div>`)}
     ${fld("Chủ hộ",`<input type="text" id="chuHoView" readonly tabindex="-1" class="ro">`)}
@@ -1736,7 +1749,7 @@ function openPerson(p,presetHo){
    ${isNew||!isActive(p)?"":`<div class="mvbox"><b>Tách hộ, chuyển khẩu</b><p class="hint">Tách hộ: người này làm chủ hộ của hộ mới, chọn thêm thành viên đi cùng. Chuyển khẩu: chuyển sang một hộ khác đã có trong thôn. Các thay đổi chưa lưu ở biểu mẫu không được tính.</p><button type="button" class="btn" data-act="tachho">Tách hộ</button> <button type="button" class="btn" data-act="chuyenkhau">Chuyển sang hộ khác</button></div>`}
    ${isNew?"":`<div data-tab="co" class="mvbox"><b>Chuyển đi, lưu trữ hồ sơ</b><p class="hint">Sổ không xóa nhân khẩu để giữ lịch sử. Người chuyển đi, đã mất: đổi “Tình trạng cư trú” (bấm “Ghi chuyển đi” rồi nhập ngày đi, nơi đến). Hồ sơ nhập nhầm, trùng: bấm “Lưu trữ hồ sơ” – hồ sơ được giữ lại, không tính vào số liệu; muốn khôi phục, đổi lại tình trạng cư trú.</p>${isArch(p)?`<p class="small"><b>Hồ sơ đang lưu trữ.</b> Đổi “Tình trạng cư trú” rồi bấm Lưu để khôi phục.</p>`:`<button type="button" class="btn" data-act="setdi">Ghi chuyển đi</button> <button type="button" class="btn" data-act="archive">Lưu trữ hồ sơ (nhập nhầm, trùng)</button>`}</div>`}
   </form></div></div>`;
-  const f=document.getElementById("pf"); f._p=p; f._new=isNew;
+  const f=document.getElementById("pf"); f._p=p; f._new=isNew; f._img={}; if(IMG.ok)imgForm(f);
   document.getElementById("lnBox").innerHTML=lnRows(p.lopNghe||[]);
   const curLop=gi&&gi.manual&&gi.g>=1&&gi.g<=12?String(gi.g):"";
   f._update=()=>{
@@ -1952,7 +1965,7 @@ function nkTable(){
   const rows=L.slice(NK.page*PAGE,(NK.page+1)*PAGE),X=nkCols(),fx=new Set([...activeF().flatMap(d=>d.cols||[]),...(typeof advActive==="function"?advActive().map(r=>COLX[r.f]?r.f:"adv:"+r.f):[])]);
   const th=(k,l,c)=>`<th class="s ${c||""}${fx.has(k)?" fcol":""}" data-act="sort" data-k="${k}">${l}${NK.sort===k?(NK.dir>0?" ▲":" ▼"):""}</th>`;
   return `<div class="tw tall"><table><thead><tr><th class="num">TT</th>${CORE.map(([k,l,c])=>th(k,l,c)).join("")}${X.map(k=>th(k,colDef(k)[0])).join("")}</tr></thead>
-  <tbody>${rows.length?rows.map((p,i)=>`<tr data-act="edit" data-id="${p.id}" class="${rowCls(p)}"><td class="num">${NK.page*PAGE+i+1}</td><td class="name">${nameHtml(p)}${p.dangVien?' <span class="tag red">ĐV</span>':""}</td><td>${esc(p.ngaySinh)}</td><td class="num">${ageOf(p)??"?"}</td><td>${esc(p.gioiTinh||"?")}</td><td class="c">${esc(p.maHo)}</td><td>${esc(p.quanHe||"")}</td>${X.map(k=>`<td class="w${fx.has(k)?" fcol":""}">${esc(colDef(k)[1](p)??"")}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="${7+X.length}" class="empty">Không có ai khớp bộ lọc.</td></tr>`}</tbody></table></div>
+  <tbody>${rows.length?rows.map((p,i)=>`<tr data-act="edit" data-id="${p.id}" class="${rowCls(p)}"><td class="num">${NK.page*PAGE+i+1}</td><td class="name">${avHtml(p)}${nameHtml(p)}${p.dangVien?' <span class="tag red">ĐV</span>':""}</td><td>${esc(p.ngaySinh)}</td><td class="num">${ageOf(p)??"?"}</td><td>${esc(p.gioiTinh||"?")}</td><td class="c">${esc(p.maHo)}</td><td>${esc(p.quanHe||"")}</td>${X.map(k=>`<td class="w${fx.has(k)?" fcol":""}">${esc(colDef(k)[1](p)??"")}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="${7+X.length}" class="empty">Không có ai khớp bộ lọc.</td></tr>`}</tbody></table></div>
   <div class="pager"><span>${L.length} người · trang ${NK.page+1}/${pages}</span><button class="btn sm" data-act="pg" data-d="-1" ${NK.page?"":"disabled"}>Trang trước</button><button class="btn sm" data-act="pg" data-d="1" ${NK.page<pages-1?"":"disabled"}>Trang sau</button></div>`;
 }
 function msSummary(k){const V=NK.F[k];if(!V.length)return "Tất cả";const t=V.map(v=>shortOpt(k,v));return V.length===1?t[0]:`${V.length} mục: ${t.join("; ")}`}
@@ -2132,6 +2145,7 @@ const ADV=[
  ["hoTen","Họ và tên","t",p=>p.hoTen],["tenKhac","Tên gọi khác (biệt danh)","t",p=>p.tenKhac],["gioiTinh","Giới tính","e",p=>p.gioiTinh,()=>["Nam","Nữ"]],["ngaySinh","Ngày sinh","d",p=>p.ngaySinh],
  ["danToc","Dân tộc","e",p=>p.danToc,()=>DANTOC],["tonGiao","Tôn giáo","e",p=>p.tonGiao,()=>TONGIAO],["soDinhDanh","Số định danh","t",p=>p.soDinhDanh],["dinhDanh2","Đã kích hoạt định danh mức 2","b",p=>!!p.dinhDanh2],
  ["dienThoai","Số điện thoại","t",p=>p.dienThoai],["sdtChinhChu","Số điện thoại chính chủ","b",p=>!!p.sdtChinhChu],["ghiChu","Ghi chú","t",p=>p.ghiChu],
+ ["coAnhDD","Có ảnh đại diện","b",p=>imgHas(p.id,"av")],["coAnhCC","Có đủ ảnh 2 mặt căn cước","b",p=>imgHas(p.id,"t")&&imgHas(p.id,"s")],
  {g:"Hộ gia đình, cư trú"},
  ["maHo","Mã hộ","t",p=>p.maHo],["chuHo","Họ tên chủ hộ","t",p=>headOf(p.maHo)],["quanHe","Quan hệ với chủ hộ","e",p=>p.quanHe,()=>QUANHE],["tinhTrang","Tình trạng cư trú","e",p=>p.tinhTrang||"Thường trú",()=>CUTRU],
  ["ngayDen","Ngày chuyển đến","d",p=>p.ngayDen],["noiDen","Chuyển đến từ","t",p=>p.noiDen],["ngayDi","Ngày đi","d",p=>p.ngayDi],["noiDi","Nơi đến","t",p=>p.noiDi],["ngayMat","Ngày mất","d",p=>p.ngayMat],
@@ -2266,6 +2280,79 @@ function bhytBulkSave(){const f=document.getElementById("bhf"),G=f._G||[],job=[]
   if(bad.length){toast(`Hạn mới phải ghi dd/mm/yyyy và sau hạn cũ (nhóm hạn ${bad.join(", ")})`);return null}
   const ids=[],log=[];for(const [h,nd,sel] of job){for(const p of sel){const i=P.findIndex(x=>x.id===p.id);if(i<0)continue;P[i]={...P[i],bhytHan:nd,capNhat:todayStr};ids.push(p.id)}log.push(`${sel.length} người: ${h} → ${nd}`)}
   if(ids.length)logAct("Gia hạn thẻ BHYT hàng loạt","","",log.join("; "));return ids}
+/* ---------- Ảnh đại diện, ảnh hai mặt căn cước ---------- */
+// Ảnh KHÔNG nằm trong localStorage (chỉ chứa khoảng 5 MB): bản HTML lưu ở IndexedDB, bản cài trên máy lưu thành tệp DuLieu\Anh.
+// Khóa ảnh: <mã người>.<loại>; loại: av = đại diện, t = căn cước mặt trước, s = căn cước mặt sau. Ảnh lưu dạng data URL JPEG đã thu nhỏ.
+const ANHK={av:["Ảnh đại diện",400],t:["Mặt trước",1400],s:["Mặt sau",1400]};
+const ANH_RE=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
+const IMG={ok:false,keys:new Set(),av:new Map()};
+const imgHas=(id,k)=>IMG.keys.has(id+"."+k);
+function imgDb(){return new Promise((res,rej)=>{const r=indexedDB.open("nhankhau-anh",1);r.onupgradeneeded=()=>r.result.createObjectStore("a");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function imgTx(mode,fn){const d=await imgDb();try{return await new Promise((res,rej)=>{const t=d.transaction("a",mode),r=fn(t.objectStore("a"));t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error||new Error("Không ghi được ảnh"))})}finally{d.close()}}
+const imgDesk=()=>window.snkDesktop&&window.snkDesktop.img;
+const IMGS={
+  keys:()=>imgDesk()?imgDesk().keys():imgTx("readonly",s=>s.getAllKeys()),
+  get:key=>imgDesk()?imgDesk().get(key):imgTx("readonly",s=>s.get(key)),
+  set:(key,v)=>imgDesk()?imgDesk().set(key,v):imgTx("readwrite",s=>s.put(v,key)),
+  del:key=>imgDesk()?imgDesk().del(key):imgTx("readwrite",s=>s.delete(key))};
+async function imgInit(){try{IMG.keys=new Set(await IMGS.keys());for(const key of IMG.keys)if(key.endsWith(".av")){const v=await IMGS.get(key);if(ANH_RE.test(v||""))IMG.av.set(key.slice(0,-3),v)}IMG.ok=true}catch(e){console.error(e);IMG.ok=false}
+  if(IMG.keys.size&&!document.getElementById("layer").innerHTML)render()}
+async function imgPut(id,k,v){const key=id+"."+k;if(v){await IMGS.set(key,v);IMG.keys.add(key);if(k==="av")IMG.av.set(id,v);try{if(!imgDesk()&&navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(_){}}
+  else{await IMGS.del(key);IMG.keys.delete(key);if(k==="av")IMG.av.delete(id)}}
+async function imgDelPeople(ids){const D=new Set(ids);for(const key of [...IMG.keys]){const i=key.lastIndexOf(".");if(D.has(key.slice(0,i)))try{await imgPut(key.slice(0,i),key.slice(i+1),null)}catch(e){console.error(e)}}}
+// Ảnh nhỏ cạnh họ tên trong danh sách
+const avHtml=p=>IMG.av.has(p.id)?`<img class="avs" src="${IMG.av.get(p.id)}" alt="">`:"";
+// Thu nhỏ, chuyển JPEG; deg = góc xoay
+function imgDraw(src,w,h,max,deg){const r=Math.min(1,max/Math.max(w,h)),W=Math.round(w*r),H=Math.round(h*r),q=deg%180!==0,c=document.createElement("canvas");c.width=q?H:W;c.height=q?W:H;
+  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.translate(c.width/2,c.height/2);x.rotate(deg*Math.PI/180);x.drawImage(src,-W/2,-H/2,W,H);return c.toDataURL("image/jpeg",.85)}
+function imgLoad(url){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("Không đọc được ảnh"));i.src=url})}
+async function imgFromFile(file,k){const u=URL.createObjectURL(file);try{const i=await imgLoad(u);return imgDraw(i,i.naturalWidth,i.naturalHeight,ANHK[k][1],0)}finally{URL.revokeObjectURL(u)}}
+
+/* ----- Ô ảnh trong biểu mẫu: thay đổi chỉ được ghi khi bấm Lưu ----- */
+const imgCur=(f,k)=>k in f._img?f._img[k]:f._imgOld[k];
+function imgBox(f,k){const v=imgCur(f,k),wait=!v&&!(k in f._img)&&imgHas(f._p.id,k),l=ANHK[k][0];
+  return `${k==="av"?"":`<div class="ant">Căn cước – ${l.toLowerCase()}</div>`}<div class="anh ${k==="av"?"anav":"ancc"}">${v?`<button type="button" class="anv" data-act="anhxem" data-k="${k}" title="Xem ảnh lớn"><img src="${v}" alt="${l}"></button>`:`<span class="muted small">${wait?"Đang mở ảnh…":"Chưa có ảnh"}</span>`}</div>
+   <div class="anb"><label class="btn sm">${v?"Đổi ảnh":"Chọn ảnh"}<input type="file" accept="image/*" data-anh="${k}" aria-label="${l}: chọn ảnh"></label>${v?`<button type="button" class="btn sm" data-act="anhxoay" data-k="${k}">Xoay</button><button type="button" class="btn sm danger" data-act="anhxoa" data-k="${k}">Bỏ ảnh</button>`:""}</div>`}
+function imgShow(f,k){const b=f.querySelector(`[data-anhbox="${k}"]`);if(b)b.innerHTML=imgBox(f,k)}
+async function imgForm(f){f._img={};f._imgOld={av:IMG.av.get(f._p.id)};for(const k in ANHK)imgShow(f,k);
+  for(const k of ["t","s"])if(imgHas(f._p.id,k)){let v=null;try{v=await IMGS.get(f._p.id+"."+k)}catch(e){console.error(e)}if(ANH_RE.test(v||""))f._imgOld[k]=v;else toast("Không mở được ảnh căn cước "+ANHK[k][0].toLowerCase());if(!(k in f._img))imgShow(f,k)}}
+async function imgPick(inp){const f=document.getElementById("pf"),k=inp.dataset.anh,file=inp.files[0];inp.value="";if(!f||!file)return;
+  try{f._img[k]=await imgFromFile(file,k);imgShow(f,k)}catch(e){toast("Không đọc được ảnh này. Hãy dùng ảnh JPG hoặc PNG.")}}
+async function imgAct(a,k){const f=document.getElementById("pf");if(!f)return;const v=imgCur(f,k);if(!v)return;
+  if(a==="anhxem")imgView(ANHK[k][0]+(k==="av"?"":" căn cước")+" – "+(f.hoTen.value.trim()||"(chưa có tên)"),v);
+  else if(a==="anhxoa"){f._img[k]=null;imgShow(f,k);toast("Đã bỏ ảnh – bấm Lưu để ghi nhận")}
+  else{const i=await imgLoad(v);f._img[k]=imgDraw(i,i.naturalWidth,i.naturalHeight,ANHK[k][1],90);imgShow(f,k)}}
+function imgView(t,v){const L=document.createElement("div");L.className="dlgwrap";L.innerHTML=`<div class="dlg anlon" role="dialog" aria-modal="true"><h3>${esc(t)}</h3><img src="${v}" alt="${esc(t)}"><div class="acts"><button class="btn" data-i="0">Đóng</button></div></div>`;
+  L.addEventListener("click",e=>{e.stopPropagation();if(e.target===L||e.target.closest("[data-i]"))L.remove()});document.body.appendChild(L);L.querySelector(".btn").focus()}
+// Ghi các ảnh đã đổi trong biểu mẫu; trả về false nếu có ảnh không ghi được
+async function imgSave(img,p){const done=[];let ok=true;for(const k in img){if(!img[k]&&!imgHas(p.id,k))continue;try{await imgPut(p.id,k,img[k]);done.push(`${img[k]?"ghi":"bỏ"} ${k==="av"?"ảnh đại diện":"ảnh căn cước "+ANHK[k][0].toLowerCase()}`)}catch(e){console.error(e);ok=false}}
+  if(done.length){logAct("Cập nhật ảnh",p.maHo,p.hoTen,done.join(", "));saveLocal()}return ok}
+
+/* ----- Gắn ảnh với người khi nhập lại Excel, chuyển máy ----- */
+// Tìm đúng một người khớp: theo số định danh, không có thì theo họ tên + ngày sinh + mã hộ
+function imgMatch(list,x){const sd=String(x.soDinhDanh||"").replace(/\s/g,"");if(/^\d{12}$/.test(sd)){const m=list.filter(p=>p.soDinhDanh===sd);if(m.length===1)return m[0];if(m.length>1)return null}
+  const m=list.filter(p=>norm(p.hoTen)===norm(x.hoTen)&&p.ngaySinh===x.ngaySinh&&p.maHo===x.maHo&&!(sd&&p.soDinhDanh&&p.soDinhDanh!==sd));return m.length===1?m[0]:null}
+// Nhập Excel “Thay toàn bộ” sinh mã người mới: giữ lại mã cũ của người có ảnh để không mất ảnh
+function imgKeepIds(old,list){const map={},used=new Set();for(const o of old){if(!["av","t","s"].some(k=>imgHas(o.id,k)))continue;const n=imgMatch(list,o);if(n&&!used.has(n.id)){used.add(n.id);map[n.id]=o.id}}
+  for(const p of list){if(map[p.id])p.id=map[p.id];for(const k of ["boId","meId","nuoi1Id","nuoi2Id"])if(map[p[k]])p[k]=map[p[k]]}}
+const imgOrphan=()=>{const ids=new Set(P.map(p=>p.id));return [...IMG.keys].filter(k=>!ids.has(k.slice(0,k.lastIndexOf("."))))};
+async function imgExport(){const parts=['{"loai":"anh-so-nhan-khau","v":1,"items":['];let n=0;
+  try{for(const p of P)for(const k in ANHK)if(imgHas(p.id,k)){const v=await IMGS.get(p.id+"."+k);if(!ANH_RE.test(v||""))throw new Error("Ảnh lỗi: "+p.hoTen);parts.push((n++?",":"")+JSON.stringify({id:p.id,k,maHo:p.maHo,hoTen:p.hoTen,ngaySinh:p.ngaySinh,soDinhDanh:p.soDinhDanh||"",anh:v}))}}
+  catch(e){toast("Không sao lưu được ảnh. "+(e&&e.message||""));return}
+  if(!n){toast("Sổ chưa có ảnh nào");return}parts.push("]}");const name=`Anh_SoNhanKhau_${hoPrefix()||"Thon"}_${todayStr.replace(/\//g,"-")}.json`,data=new Blob(parts,{type:"application/json"});
+  try{const dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;if(dl)await dl.save({filename:name,data});else{const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}logAct("Sao lưu ảnh","","",`${n} ảnh`);saveLocal();toast(`Đã xuất ${n} ảnh`)}catch(e){toast("Không tải được tệp ảnh.")}}
+async function imgImport(file){let L;try{const o=JSON.parse(await file.text());if(o.loai!=="anh-so-nhan-khau"||!Array.isArray(o.items))throw 0;L=o.items.filter(x=>x&&ANHK[x.k]&&ANH_RE.test(x.anh||""))}catch(e){toast("Tệp này không phải tệp sao lưu ảnh của ứng dụng.");return}
+  const bi=byId(),J=[];let miss=0;for(const x of L){const same=bi[x.id],p=same&&norm(same.hoTen)===norm(x.hoTen)?same:imgMatch(P,x);if(p)J.push([p.id,x.k,x.anh]);else miss++}
+  if(!J.length){await ask("Không có ảnh nào khớp",`<p>Tệp có ${L.length} ảnh nhưng không khớp người nào trong sổ. Hãy nhập sổ từ Excel trước, rồi khôi phục ảnh.</p>`,[{t:"Đóng",v:0}]);return}
+  const dup=J.filter(j=>imgHas(j[0],j[1])).length,m=await ask(`Khôi phục ${J.length} ảnh?`,`<p>${J.length} ảnh khớp với người trong sổ${miss?`; ${miss} ảnh không khớp ai, sẽ bỏ qua`:""}.</p>${dup?`<p>${dup} ảnh đã có sẵn trong sổ.</p>`:""}`,dup?[{t:"Hủy",v:null},{t:"Ghi đè ảnh đã có",v:"all"},{t:"Chỉ thêm ảnh còn thiếu",v:"new",cls:"primary"}]:[{t:"Hủy",v:null},{t:"Khôi phục",v:"all",cls:"primary"}]);if(!m)return;
+  let n=0,err=0;for(const [id,k,v] of J){if(m==="new"&&imgHas(id,k))continue;try{await imgPut(id,k,v);n++}catch(e){console.error(e);err++}}
+  logAct("Khôi phục ảnh","","",`${n} ảnh (tệp ${file.name})`);saveLocal();render();toast(err?`Đã khôi phục ${n} ảnh, ${err} ảnh không ghi được`:`Đã khôi phục ${n} ảnh`)}
+async function imgClean(){const O=imgOrphan();if(!O.length)return;const r=await ask(`Xóa ${O.length} ảnh không còn gắn với ai?`,"<p>Đây là ảnh của người không còn trong sổ (thường do nhập Excel thay toàn bộ). Xóa rồi không khôi phục được.</p>",[{t:"Hủy",v:0},{t:"Xóa ảnh",v:1,cls:"primary"}]);if(!r)return;
+  await imgDelPeople(O.map(k=>k.slice(0,k.lastIndexOf("."))));logAct("Xóa ảnh không còn gắn với ai","","",`${O.length} ảnh`);saveLocal();toast("Đã xóa ảnh");render()}
+function imgCard(){const n=k=>P.filter(p=>imgHas(p.id,k)).length,o=imgOrphan().length;
+  return `<div class="card" id="anhCard"><h3>Ảnh đại diện, ảnh căn cước</h3><p class="small">${n("av")} ảnh đại diện · ${n("t")} ảnh mặt trước · ${n("s")} ảnh mặt sau căn cước</p>
+   <p class="small muted">Ảnh <b>không nằm trong file Excel</b>${imgDesk()?" và tệp sao lưu ở menu Tệp":""}, cần sao lưu riêng tại đây. Chuyển sang máy khác: nhập sổ từ Excel trước, sau đó khôi phục ảnh. Tệp ảnh có hình căn cước, không gửi qua nhóm chung.</p>
+   <div class="bar2"><button class="btn" data-act="anhxuat" ${IMG.keys.size?"":"disabled"}>Sao lưu ảnh</button><label class="btn">Khôi phục ảnh<input type="file" id="anhNhap" accept=".json" style="display:none"></label>${o?`<button class="btn danger" data-act="anhdon">Xóa ${o} ảnh không còn gắn với ai</button>`:""}</div></div>`}
 /* ---------- Excel ---------- */
 // [khóa, tiêu đề, kiểu] kiểu: b = đánh dấu x, a = nhiều giá trị (ngăn bởi ;)
 const COLS=[["maHo","Mã hộ"],["hoTen","Họ và tên"],["tenKhac","Tên gọi khác (biệt danh)"],["ngaySinh","Ngày sinh"],["gioiTinh","Giới tính"],["danToc","Dân tộc"],["tonGiao","Tôn giáo"],["soDinhDanh","Số định danh"],["dinhDanh2","Đã kích hoạt định danh mức 2","b"],["dienThoai","Số điện thoại"],["sdtChinhChu","Số điện thoại chính chủ","b"],["quanHe","Quan hệ với chủ hộ"],["boTen","Họ tên bố (con, cháu)"],["boNs","Ngày sinh bố"],["meTen","Họ tên mẹ (con, cháu)"],["meNs","Ngày sinh mẹ"],["nuoiTen","Người nhận nuôi (con nuôi)"],["ngheNghiep","Nghề nghiệp"],["hocVan","Trình độ học vấn"],["daoTao","Trình độ đào tạo"],["diHoc","Tình trạng đi học"],["lopThucTe","Lớp thực tế"],["namHocGhi","Năm học ghi lớp"],["nvqs","Nghĩa vụ quân sự"],["tinhTrang","Tình trạng cư trú"],["ngayMat","Ngày mất"],["ngayDen","Ngày chuyển đến"],["noiDen","Chuyển đến từ"],["ngayDi","Ngày đi"],["noiDi","Nơi đến"],["ghiChu","Ghi chú"],
@@ -2381,7 +2468,7 @@ async function doImport(file){
   if(hoLimited()){const nNew=new Set((mode==="replace"?out:P.concat(out)).map(p=>String(p.maHo||"").trim()).filter(Boolean)).size;
     if(nNew>TRIAL_HO){await ask("Bản dùng thử không nhập được file này",`<p>File có ${new Set(out.map(p=>p.maHo)).size} hộ; sau khi nhập sổ sẽ có <b>${nNew} hộ</b>, vượt mức ${TRIAL_HO} hộ của bản dùng thử.</p><p>Vào <b>Nhập, xuất dữ liệu → Kích hoạt bản quyền</b> nhập mã kích hoạt rồi nhập lại file.</p>${LIC_CONTACT}`,[{t:"Đóng",v:0}]);return}}
   logAct("Nhập Excel","","",`${mode==="replace"?"Thay toàn bộ":"Thêm vào"}: ${out.length} người, ${Object.keys(hh).length} hồ sơ hộ (tệp ${file&&file.name||""})`);
-  if(mode==="replace"){P=out;HH=hh}else{P=P.concat(out);for(const k in hh)HH[k]={...(HH[k]||{}),...hh[k],ngheoLS:hh[k].ngheoLS||(HH[k]||{}).ngheoLS,sxkd:[...((HH[k]||{}).sxkd||[]),...(hh[k].sxkd||[])],hoTro:[...((HH[k]||{}).hoTro||[]),...(hh[k].hoTro||[])]}}
+  if(mode==="replace"){imgKeepIds(P,out);P=out;HH=hh}else{P=P.concat(out);for(const k in hh)HH[k]={...(HH[k]||{}),...hh[k],ngheoLS:hh[k].ngheoLS||(HH[k]||{}).ngheoLS,sxkd:[...((HH[k]||{}).sxkd||[]),...(hh[k].sxkd||[])],hoTro:[...((HH[k]||{}).hoTro||[]),...(hh[k].hoTro||[])]}}
   for(const k in HH)if(HH[k]&&HH[k].ngheoLS===undefined)delete HH[k].ngheoLS;refreshPL();
   persist([],true);toast(`Đã nhập ${out.length} người.`);route="ho";render();
 }
@@ -2707,26 +2794,30 @@ document.addEventListener("click",async e=>{
     if(r){const i=P.findIndex(x=>x.id===p.id);P[i]={...p,tinhTrang:"Lưu trữ",ghiChu:[p.ghiChu,`Lưu trữ ngày ${todayStr}: ${r}`].filter(Boolean).join("; "),capNhat:todayStr};logAct("Lưu trữ hồ sơ",p.maHo,p.hoTen,`Lý do: ${r}`);persist([p.id]);closeLayer();toast(p.quanHe==="Chủ hộ"&&P.some(x=>x.maHo===p.maHo&&isActive(x))?"Đã lưu trữ – hộ cần chọn chủ hộ mới":"Đã lưu trữ hồ sơ");render()}}
   else if(a==="demodel"){if(!guardEdit())return;const D=new Set(demoHos()),n=P.filter(p=>D.has(p.maHo)).length;if(!D.size)return;
     const r=await ask(`Xóa ${D.size} hộ thử?`,`<p>Chỉ xóa ${D.size} hộ thử (${n} người, dữ liệu giả định – nhận biết qua ghi chú “${DEMO_NOTE}”). Dữ liệu thật không bị ảnh hưởng.</p>`,[{t:"Hủy",v:0},{t:"Xóa hộ thử",v:1,cls:"primary"}]);
-    if(r){P=P.filter(p=>!D.has(p.maHo));for(const h of D)delete HH[h];if(HO.sel&&D.has(HO.sel))HO.sel=null;delete S.ngNam;persistSettings();logAct("Xóa hộ thử","","",`${D.size} hộ, ${n} người (dữ liệu giả định)`);persist([],true);toast(`Đã xóa ${D.size} hộ thử`);render()}}
+    if(r){await imgDelPeople(P.filter(p=>D.has(p.maHo)).map(p=>p.id));P=P.filter(p=>!D.has(p.maHo));for(const h of D)delete HH[h];if(HO.sel&&D.has(HO.sel))HO.sel=null;delete S.ngNam;persistSettings();logAct("Xóa hộ thử","","",`${D.size} hộ, ${n} người (dữ liệu giả định)`);persist([],true);toast(`Đã xóa ${D.size} hộ thử`);render()}}
   else if(a==="bhytgh"){if(!guardEdit())return;openBhytBulk()}
   else if(a==="bhytghsave"){if(!guardEdit())return;const ids=bhytBulkSave();if(ids){if(!ids.length){toast("Chưa chọn người nào");return}persist(ids);closeLayer();toast(`Đã gia hạn thẻ BHYT cho ${ids.length} người`);render()}}
   else if(a==="ngadd"||a==="ngdel"){const f=document.getElementById("hf");const L=readNg(f);if(a==="ngadd"){const ys=L.map(x=>+x.nam),y=ys.length?Math.max(...ys)+1:CY;L.push({nam:String(y),dien:L.length?L[L.length-1].dien:"Hộ nghèo"})}else L.splice(+b.dataset.i,1);document.getElementById("ngBox").innerHTML=ngRows(L);document.getElementById("plNow").innerHTML=ngNowText(L)}
   else if(a==="sxadd"||a==="sxdel"){const f=document.getElementById("hf");const L=readSx(f);if(a==="sxadd")L.push({giaiDoan:CUR_GD});else L.splice(+b.dataset.i,1);document.getElementById("sxBox").innerHTML=sxRows(L)}
   else if(a==="close")closeLayer();
-  else if(a==="save"){if(!guardEdit())return;const np=readForm();if(!np)return;const f=document.getElementById("pf");if(!P.some(x=>x.maHo===np.maHo&&x.id!==np.id)&&!guardNewHo(1))return;
+  else if(a==="save"){if(!guardEdit())return;{const f0=document.getElementById("pf");if(f0&&f0._imgP)await f0._imgP}const np=readForm();if(!np)return;const f=document.getElementById("pf");if(!P.some(x=>x.maHo===np.maHo&&x.id!==np.id)&&!guardNewHo(1))return;
     if(np.quanHe==="Chủ hộ"&&isActive(np)){const other=P.find(x=>x.id!==np.id&&x.maHo===np.maHo&&x.quanHe==="Chủ hộ"&&isActive(x));
       if(other){const r=await ask("Hộ đã có chủ hộ",`Hộ ${esc(np.maHo)} đang có chủ hộ là ${esc(other.hoTen)}. Vẫn lưu?`,[{t:"Quay lại",v:0},{t:"Vẫn lưu",v:1,cls:"primary"}]);if(!r)return}}
     {const old=P.find(x=>x.id===np.id);if(f._new||!old)logAct("Thêm người",np.maHo,np.hoTen,`Quan hệ: ${np.quanHe}; ngày sinh ${np.ngaySinh}`);else{const d=diffPerson(old,np);if(d)logAct("Sửa thông tin",np.maHo,np.hoTen,d)}}
     if(f._new)P.push(np);else P[P.findIndex(x=>x.id===np.id)]=np;
     if(f._new&&np.quanHe==="Chủ hộ"&&route!=="nk")HO.sel=np.maHo;
-    persist([np.id]);closeLayer();toast(f._new?"Đã thêm "+np.hoTen:"Đã lưu thay đổi");render()}
+    persist([np.id]);const okA=await imgSave(f._img,np);closeLayer();toast(f._new?"Đã thêm "+np.hoTen:"Đã lưu thay đổi");render();
+    if(!okA)ask("Ảnh chưa lưu được","<p>Thông tin đã lưu nhưng có ảnh <b>chưa ghi được</b>, thường do ổ đĩa hoặc bộ nhớ trình duyệt đã đầy. Giải phóng bớt dung lượng rồi chọn lại ảnh.</p>",[{t:"Đóng",v:0}])}
+  else if(a==="anhxem"||a==="anhxoay"||a==="anhxoa")await imgAct(a,b.dataset.k);
+  else if(a==="anhxuat")await imgExport();
+  else if(a==="anhdon"){if(!guardEdit())return;await imgClean()}
   else if(a==="sxquick"){if(!guardEdit())return;const ho=document.getElementById("qsHo").value,cap=rx(document.getElementById("view"),"qsCap"),gd=normGD(document.getElementById("qsGd").value);
     if(!ho){toast("Chưa chọn hộ");return}if(!gd){toast("Giai đoạn ghi dạng năm - năm, VD: 2026 - 2030");return}
     const h=HH[ho]||(HH[ho]={});h.sxkd=h.sxkd||[];if(h.sxkd.some(x=>x.cap===cap&&x.giaiDoan===gd)){toast("Hộ đã có danh hiệu này");return}
     h.sxkd.push({cap,giaiDoan:gd});logAct("Thêm danh hiệu SXKD giỏi",ho,headOf(ho),`${cap}, giai đoạn ${gd}`);persistHH();toast(`Đã ghi nhận hộ ${ho}: ${cap}, giai đoạn ${gd}`);render()}
   else if(a==="saveho"){if(!guardEdit())return;const f=document.getElementById("hf");const bad=readSx(f).filter(x=>!normGD(x.giaiDoan));if(bad.length){toast("Giai đoạn ghi dạng năm - năm, VD: 2026 - 2030");return}{const nh=readHo(),d=diffHo(HH[f._ho],nh);if(d)logAct("Sửa hồ sơ hộ",f._ho,headOf(f._ho),d);HH[f._ho]=nh}persistHH();closeLayer();toast("Đã lưu hồ sơ hộ "+f._ho);render()}
   else if(a==="del"){if(!guardEdit())return;const p=document.getElementById("pf")._p;const r=await ask("Xóa khỏi sổ?",`${esc(p.hoTen)} sẽ bị xóa hẳn. Nếu người này chuyển đi hoặc đã mất, nên đổi tình trạng cư trú thay vì xóa.`,[{t:"Hủy",v:0},{t:"Xóa",v:1,cls:"primary"}]);
-    if(r){logAct("Xóa người",p.maHo,p.hoTen,`Quan hệ: ${p.quanHe}; ngày sinh ${p.ngaySinh}`);P=P.filter(x=>x.id!==p.id);if(!P.some(x=>x.maHo===p.maHo)&&HH[p.maHo]){delete HH[p.maHo];persistHH()}persist([p.id]);closeLayer();toast("Đã xóa");render()}}
+    if(r){logAct("Xóa người",p.maHo,p.hoTen,`Quan hệ: ${p.quanHe}; ngày sinh ${p.ngaySinh}`);await imgDelPeople([p.id]);P=P.filter(x=>x.id!==p.id);if(!P.some(x=>x.maHo===p.maHo)&&HH[p.maHo]){delete HH[p.maHo];persistHH()}persist([p.id]);closeLayer();toast("Đã xóa");render()}}
   else if(a==="savethon"){const t=document.getElementById("thon").value.trim();if(!t){toast("Chưa nhập tên thôn");return}const nx=document.getElementById("xa").value.trim();if(LIC().state==="active"&&(thonCode(t)!==thonCode(S.thon)||thonCode(nx)!==thonCode(S.xa))){const r=await ask("Đổi tên thôn, xã?","Mã kích hoạt hiện tại gắn với tên thôn, xã cũ. Đổi tên thì mã mất hiệu lực, ứng dụng chuyển về dùng thử hoặc chỉ xem cho đến khi nhập mã mới.",[{t:"Hủy",v:0},{t:"Vẫn đổi",v:1,cls:"primary"}]);if(!r)return}{const nt=[t,document.getElementById("xa").value.trim(),document.getElementById("tinh").value.trim()],ot=[S.thon,S.xa,S.tinh];if(nt.join("|")!==ot.join("|"))logAct("Đổi thông tin thôn, xã, tỉnh","","",`“${ot.join(", ")}” → “${nt.join(", ")}”`)}S.thon=t;S.xa=document.getElementById("xa").value.trim();S.tinh=document.getElementById("tinh").value.trim();persistSettings();toast("Đã lưu thông tin, mã thôn: "+hoPrefix());render();
     const n=badCodes().length;if(n){const r=await ask("Đổi mã hộ theo tên thôn?",`Có ${n} hộ đang dùng mã khác mẫu ${esc(fmtHo(1))}. Đổi toàn bộ sang mã mới, giữ nguyên số thứ tự?`,[{t:"Để sau",v:0},{t:"Đổi mã",v:1,cls:"primary"}]);if(r){const k=normalizeCodes();HO.sel=null;persist([],true);toast(`Đã đổi mã ${k} hộ`);render()}}}
   else if(a==="savecfg"){const c={...cfg()};document.querySelectorAll("[data-cfg]").forEach(i=>{const k=i.dataset.cfg,v=i.value.trim();c[k]=(k==="huyHieu"||k.startsWith("md"))?v:(isNaN(+v)||v===""?CFG_DEF[k]:+v)});logAct("Đổi cài đặt","","",Object.keys(c).filter(k=>String(c[k])!==String(cfg()[k])).map(k=>`${k}: ${cfg()[k]} → ${c[k]}`).join("; "));S.cfg=c;persistSettings();toast("Đã lưu cài đặt");render()}
@@ -2747,11 +2838,13 @@ document.addEventListener("click",async e=>{
     if(LIC().state!=="active"&&!TRIAL_TIME&&hoCount()+DEMO_HO>TRIAL_HO){ask("Không đủ chỗ cho hộ thử",`<p>Chưa kích hoạt, ứng dụng chỉ quản lý tối đa <b>${TRIAL_HO} hộ</b>. Sổ đang có ${hoCount()} hộ nên không thêm được ${DEMO_HO} hộ thử.</p><p>Muốn xem hộ thử: tải sổ ra Excel để lưu, xóa toàn bộ rồi tạo lại; hoặc nhập mã kích hoạt.</p>${LIC_CONTACT}`,[{t:"Đóng",v:0}]);return}
     const r=await ask(`Tạo ${DEMO_HO} hộ thử?`,`<p>Thêm ${DEMO_HO} hộ, khoảng 400 nhân khẩu <b>giả định</b> (họ tên, số định danh, điện thoại do máy tự sinh) có đủ các tình huống thường gặp ở thôn: hộ nghèo, cận nghèo, mới thoát nghèo; đảng viên, quần chúng ưu tú; người có công, bảo trợ xã hội; NVQS, học tập, BHYT; tảo hôn, tạm vắng, tạm trú; an ninh, trật tự; một số dữ liệu nhập sai để thử chức năng rà soát.</p><p>${P.length?"Sổ đang có dữ liệu, hộ thử sẽ thêm vào cùng. ":""}Xem xong, vào <b>Nhập, xuất dữ liệu → Xóa hộ thử</b>: chỉ xóa đúng các hộ thử, không ảnh hưởng dữ liệu thật.</p>`,[{t:"Hủy",v:0},{t:"Tạo hộ thử",v:1,cls:"primary"}]);if(r)makeDemo()}
   else if(a==="wipe"){if(!guardEdit())return;const r=await ask("Xóa toàn bộ sổ?",`Toàn bộ ${P.length} người và hồ sơ hộ sẽ bị xóa, không khôi phục được. Nên tải toàn bộ sổ ra Excel trước.`,[{t:"Hủy",v:0},{t:"Xóa toàn bộ",v:1,cls:"primary"}]);
-    if(r){logAct("Xóa toàn bộ sổ","","",`Xóa ${P.length} người, ${Object.keys(HH).length} hồ sơ hộ`);P=[];HH={};HO.sel=null;delete S.ngNam;persistSettings();persist([],true);toast("Đã xóa toàn bộ");render()}}
+    if(r){logAct("Xóa toàn bộ sổ","","",`Xóa ${P.length} người, ${Object.keys(HH).length} hồ sơ hộ`);await imgDelPeople(P.map(p=>p.id));P=[];HH={};HO.sel=null;delete S.ngNam;persistSettings();persist([],true);toast("Đã xóa toàn bộ");render()}}
 });
 document.addEventListener("change",e=>{
   const t=e.target;
   if(t.id==="imp"&&t.files[0]){if(!guardEdit()){t.value="";return}doImport(t.files[0]);t.value="";return}
+  if(t.dataset&&t.dataset.anh){const f=document.getElementById("pf");if(f)f._imgP=imgPick(t);return}
+  if(t.id==="anhNhap"&&t.files[0]){const fl=t.files[0];t.value="";if(guardEdit())imgImport(fl);return}
   if(t.dataset&&t.dataset.net){if(!guardEdit()){render();return}netChange(t);return}
   if(t.id==="netEmpty"){netFilter();return}
   if(t.dataset&&t.dataset.ks){const k=t.parentElement.querySelector("input[type=text]");if(k){k.hidden=t.value!=="Khác";if(!k.hidden)k.focus()}}
@@ -2769,7 +2862,7 @@ document.addEventListener("mousedown",e=>{if(!e.target.closest(".ms"))document.q
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.querySelector(".dlgwrap"))return;if(document.getElementById("layer").innerHTML)closeLayer();document.body.classList.remove("nav-open")}});
 document.addEventListener("click",e=>{if(document.body.classList.contains("nav-open")&&!e.target.closest("aside.side")&&!e.target.closest(".menu-btn")&&!e.target.closest("[data-act=menu]"))document.body.classList.remove("nav-open")});
 
-loadLocal(); if(!S.firstUse){S.firstUse=todayStr;saveLocal()} render(); decoWatch(); initStore(); xlInit();
+loadLocal(); if(!S.firstUse){S.firstUse=todayStr;saveLocal()} render(); decoWatch(); initStore(); xlInit(); imgInit();
 if(LOADFAIL)setTimeout(()=>ask("Không đọc được dữ liệu đã lưu",`<p>Dữ liệu sổ đã lưu trên máy này không đọc được (${esc(LOADFAIL)}). Để <b>không ghi đè mất dữ liệu cũ</b>, ứng dụng tạm dừng lưu thay đổi.</p><p>Đóng ứng dụng, mở lại; nếu vẫn báo, không nhập thêm dữ liệu, nhập lại từ file Excel sao lưu gần nhất hoặc liên hệ tác giả để được hỗ trợ.</p>${LIC_CONTACT}`,[{t:"Đóng",v:0}]),400);
 })();
 </script>

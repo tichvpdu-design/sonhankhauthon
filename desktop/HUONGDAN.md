@@ -44,6 +44,7 @@ Mở thử không đóng gói: `npm start`. Đổi số phiên bản: sửa `"ve
   `C:\Users\<tên máy>\AppData\Roaming\SoNhanKhauThon\DuLieu\data.json`
 - Mỗi lần thay đổi, ứng dụng tự ghi sau khoảng 0,4 giây. Cách ghi an toàn: ghi ra tệp tạm rồi mới thay tệp chính; giữ bản liền trước `data.prev.json`.
 - Mỗi ngày tự sao lưu một bản vào `DuLieu\SaoLuu\data_YYYY-MM-DD.json`, giữ 60 bản gần nhất.
+- Ảnh đại diện, ảnh căn cước lưu ở `DuLieu\Anh\<mã người>.<av|t|s>.jpg`, **không** nằm trong `data.json` và bản sao lưu hằng ngày; sao lưu bằng nút **Sao lưu ảnh** ở mục Nhập, xuất dữ liệu.
 - Menu **Tệp**: Sao lưu dữ liệu ra tệp…, Khôi phục từ bản sao lưu…, Mở thư mục dữ liệu.
 - Gỡ cài đặt hoặc cài bản mới **không xóa** dữ liệu.
 - Chỉ mở được một cửa sổ ứng dụng cùng lúc, để tránh hai nơi cùng ghi dữ liệu.
