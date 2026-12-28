@@ -6,23 +6,18 @@ const COLS=[["maHo","Mã hộ"],["hoTen","Họ và tên"],["tenKhac","Tên gọi
  ["ncc","Người có công"],["nccTyLe","Tỷ lệ tổn thương (%)"],["nccTroCap","Hưởng trợ cấp người có công"],["btxh","Bảo trợ xã hội","a"],["ktDang","Dạng khuyết tật"],["ktMuc","Mức độ khuyết tật"],
  ["bhytCo","Có thẻ BHYT"],["bhytMa","Mã số BHXH/BHYT"],["bhytDT","Đối tượng BHYT"],["bhytHan","Hạn thẻ BHYT"],["bhytNoi","Nơi KCB ban đầu"],
  ["anTT","Tiền án, tiền sự (tình trạng)"],["anTD","Tội danh, hành vi vi phạm"],["anHP","Hình phạt, biện pháp"],["anQD","Bản án, quyết định số"],["anXong","Ngày chấp hành xong"],["noiLam","Nơi làm việc"],["nhuCau","Nhu cầu học nghề"]];
-const HCOLS=[["maHo","Mã hộ"],["phanLoai","Phân loại hộ"],["namRaSoat","Năm rà soát"],["nguyenNhan","Nguyên nhân nghèo","a"],["thieuHut","Chỉ số thiếu hụt","a"],["loaiNha","Loại nhà ở"],["nuocSach","Nước sinh hoạt hợp vệ sinh"],["nhaTieu","Nhà tiêu hợp vệ sinh"],["coDien","Có điện lưới"],["internet","Internet (nhà mạng)","a"],["songNet","Chất lượng sóng Internet"],["diDong","Mạng di động","a"],["songDD","Chất lượng sóng di động"],["ghiChu","Ghi chú hộ"]];
+const HCOLS=[["maHo","Mã hộ"],["phanLoai","Phân loại hộ"],["namRaSoat","Năm rà soát"],["nguyenNhan","Nguyên nhân nghèo","a"],["thieuHut","Chỉ số thiếu hụt","a"],["loaiNha","Loại nhà ở"],["nuocSach","Nước sinh hoạt hợp vệ sinh"],["nhaTieu","Nhà tiêu hợp vệ sinh"],["coDien","Có điện lưới"],["internet","Internet (nhà mạng)","a"],["songNet","Chất lượng sóng Internet"],["diDong","Mạng di động","a"],["songDD","Chất lượng sóng di động"],
+ ["dienTich","Diện tích nhà ở (m2)"],["xuLyRac","Xử lý rác thải"],["chiSo12","Chỉ số thiếu hụt 2026-2030","a"],["datRuong","Đất ruộng"],["datNuong","Đất nương"],["datRung","Đất rừng"],["trau","Trâu (con)"],["bo","Bò (con)"],["ngua","Ngựa (con)"],["de","Dê (con)"],["lon","Lợn (con)"],["giaCam","Gia cầm (con)"],["cho","Chó, mèo (con)"],["gdvh","Năm đạt gia đình văn hóa","a"],["ghiChu","Ghi chú hộ"]];
 const SXH=["Mã hộ","Cấp công nhận","Giai đoạn"];
 const NGH=["Mã hộ","Năm","Diện hộ"];
 const HTH=["Mã hộ","Năm","Chương trình, hình thức hỗ trợ","Nội dung hỗ trợ","Giá trị (đồng)"];
 const ALIAS={dienThoai:["Số điện thoại chính chủ (cũ)"],doanThe:["Đoàn thể tham gia"],uyTin:["Người có uy tín"],boTen:["Họ tên bố (nếu là cháu)"],meTen:["Họ tên mẹ (nếu là cháu)"]};
 const LNH=["Mã hộ","Họ và tên","Ngày sinh","Tên nghề","Năm học","Trình độ","Đơn vị tổ chức","Có chứng chỉ","Có việc làm sau học"];
 function colVal(p,k){if(k==="nuoiTen")return p.quanHe==="Con nuôi"?nuoiOf(p).join("; "):"";
-  if(/^(bo|me)(Ten|Ns)$/.test(k)){if(!needPar(p))return"";const w=k.slice(0,2);if(p[w+"Khong"])return k.endsWith("Ten")?"Không rõ":"";const q=parentsOf(p)[w];return q?(k.endsWith("Ten")?q.ten:q.ns||""):""}return p[k]}
+  if(/^(bo|me)(Ten|Ns)$/.test(k)){const w=k.slice(0,2);if(p[w+"Khong"])return k.endsWith("Ten")?"Không rõ":"";const q=parentsOf(p)[w];return q?(k.endsWith("Ten")?q.ten:q.ns||""):""}return p[k]}
 const cellOut=(v,t)=>t==="b"?(v?"x":""):t==="a"?arr(v).join("; "):(v??"");
 const cellIn=(v,t)=>{const s=String(v??"").trim();if(t==="b")return !!s&&!["0","khong","không","no"].includes(norm(s));if(t==="a")return arr(s);return s};
-async function saveFile(name,wb){
-  if(typeof XLSX==="undefined"){toast("Chưa tải được thư viện Excel, kiểm tra kết nối mạng.");return}
-  const dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;
-  if(!dl){try{XLSX.writeFile(wb,name);toast("Đã tải "+name)}catch(e){toast("Không tải được file.")}return}
-  try{const buf=XLSX.write(wb,{type:"array",bookType:"xlsx"});await dl.save({filename:name,data:new Blob([buf])});toast("Đã tải "+name)}
-  catch(e){if(e&&e.code==="declined")return;toast("Không tải được file ("+(e&&e.code||"lỗi")+").")}
-}
+async function saveFile(name,wb){try{XLSX.writeFile(wb,name);toast("Đã tạo tệp "+name)}catch(e){console.error(e);toast("Không tạo được tệp Excel.")}}
 // Định dạng: Times New Roman, kẻ khung, tiêu đề đậm nền xám; dòng chủ hộ in đậm chữ đỏ
 const FONT="Times New Roman", BD={top:{style:"thin",color:{rgb:"000000"}},bottom:{style:"thin",color:{rgb:"000000"}},left:{style:"thin",color:{rgb:"000000"}},right:{style:"thin",color:{rgb:"000000"}}};
 function styleWS(ws,nHead,nRows,marks){
@@ -56,6 +51,7 @@ function buildWB(empty){
   XLSX.utils.book_append_sheet(wb,sheetOf(`HỘ ĐƯỢC HỖ TRỢ THÔN ${thon}`,["TT",...HTH],ht.map((r,i)=>[i+1,...r])),"Được hỗ trợ");
   const lnp=empty?[]:sorted.flatMap(p=>(p.lopNghe||[]).map(x=>[p,x])),ln=lnp.map(([p,x])=>[p.maHo,p.hoTen,p.ngaySinh,x.nghe,x.nam,x.trinhDo,x.donVi,x.chungChi?"x":"",x.coViecLam?"x":""]);
   XLSX.utils.book_append_sheet(wb,sheetOf(`NGƯỜI THAM GIA LỚP ĐÀO TẠO NGHỀ THÔN ${thon}`,["TT",...LNH],ln.map((r,i)=>[i+1,...r]),lnp.map(([p])=>p.quanHe==="Chủ hộ")),"Lớp học nghề");
+  if(!empty)for(const k in SO){const b=SO[k],R=(V[k]||[]);if(!R.length)continue;const t=soBang(k);XLSX.utils.book_append_sheet(wb,sheetOf(`${b.t.toUpperCase()} – THÔN ${thon}`,t.head,t.rows),b.t.slice(0,31))}
   if(!empty){const L=[...LOG].reverse();XLSX.utils.book_append_sheet(wb,(()=>{const ws=sheetOf(`NHẬT KÝ CẬP NHẬT SỔ NHÂN KHẨU THÔN ${thon}`,["TT","Thời gian","Thao tác","Mã hộ","Họ tên","Nội dung thay đổi"],L.map((r,i)=>[i+1,r.t,r.a,r.ho,r.ten,r.ct]));ws["!cols"]=[{wch:5},{wch:20},{wch:24},{wch:16},{wch:22},{wch:90}];return ws})(),"Nhật ký")}
   if(empty){const lists=[["Dân tộc",DANTOC],["Nghề nghiệp",NGHE],["Quan hệ với chủ hộ",QUANHE],["Trình độ học vấn",HOCVAN],["Trình độ đào tạo",DAOTAO],["Tình trạng đi học",DIHOC],["Nghĩa vụ quân sự",NVQS],["Tình trạng cư trú",CUTRU],["Tình trạng đảng viên",TTDANG],["Đoàn thể",DOANTHE],["Người có công",NCC],["Bảo trợ xã hội",BTXH],["Đối tượng BHYT",BHYTDT],["Tình trạng việc làm",VIECLAM],["Nơi làm việc",NOILAM],["Phân loại hộ",PLHO],["Loại nhà ở",LOAINHA],["Cấp công nhận SXKD",CAPSX],["Tôn giáo",TONGIAO],["Hội viên, đoàn viên",HOIVIEN],["Chức vụ ở thôn",CHUCVU],["Chức sắc, uy tín",CHUCSAC],["Chương trình hỗ trợ",HOTRO],["Tiền án, tiền sự",ANNINH],["Internet (nhà mạng)",INTERNET],["Mạng di động",DIDONG],["Chất lượng sóng",SONG]];
     const n=Math.max(...lists.map(l=>l[1].length));const ws=XLSX.utils.aoa_to_sheet([["DANH MỤC (mục “Khác” được ghi cụ thể bằng chữ; nhiều giá trị ngăn cách bằng dấu chấm phẩy)"],[],lists.map(l=>l[0]),...Array.from({length:n},(_,i)=>lists.map(l=>l[1][i]||""))]);ws["!cols"]=lists.map(()=>({wch:26}));XLSX.utils.book_append_sheet(wb,ws,"Danh mục")}
@@ -67,7 +63,8 @@ function findTable(wb,need){for(const sn of wb.SheetNames){const rr=XLSX.utils.s
 const dateCell=v=>{if(typeof v==="number"&&v>3000){const d=XLSX.SSF.parse_date_code(v);return`${pad(d.d)}/${pad(d.m)}/${d.y}`}return String(v??"").trim()};
 async function doImport(file){
   if(typeof XLSX==="undefined"){toast("Chưa tải được thư viện Excel.");return}
-  if(!(await ensureThon()))return;
+  if(!guardEdit())return;
+  if(!S.thon){toast("Hãy khai tên thôn trước");return}
   let wb;try{wb=XLSX.read(await file.arrayBuffer(),{type:"array"})}catch(e){toast("Không đọc được file này.");return}
   const T=findTable(wb,["Họ và tên","Ngày sinh","Quan hệ với chủ hộ"]);
   if(!T){await ask("Không tìm thấy bảng nhân khẩu","Hãy dùng file mẫu của ứng dụng (dòng tiêu đề phải có các cột “Họ và tên”, “Ngày sinh”, “Quan hệ với chủ hộ”).",[{t:"Đóng",v:1}]);return}
@@ -107,42 +104,15 @@ async function doImport(file){
     const p=out.find(x=>x.maHo===ho&&norm(x.hoTen)===nm&&(!ns||x.ngaySinh===fmtNS(ns)));if(!p)continue;
     p.lopNghe.push({nghe:String(r[g("Tên nghề")]??"").trim(),nam:String(r[g("Năm học")]??"").trim(),trinhDo:String(r[g("Trình độ")]??"").trim(),donVi:String(r[g("Đơn vị tổ chức")]??"").trim(),chungChi:cellIn(r[g("Có chứng chỉ")],"b"),coViecLam:cellIn(r[g("Có việc làm sau học")],"b")});nln++}}
   const nh=Object.keys(hh).length, re=hoRe(), lech=[...new Set(out.map(p=>p.maHo).filter(c=>c&&!re.test(c)))];
-  const mode=await ask(`Đọc được ${out.length} người`,`<p>${nh?`${nh} hồ sơ hộ, `:""}${nsx?`${nsx} danh hiệu hộ SXKD giỏi, `:""}${nht?`${nht} lượt được hỗ trợ, `:""}${nln?`${nln} lượt học nghề.`:""}</p>${bad?`<p>${bad} dòng có ngày sinh chưa đúng, sẽ hiện ở mục “Rà soát dữ liệu” để sửa.</p>`:""}${lech.length?`<p>${lech.length} hộ có mã chưa đúng mẫu ${esc(hoPrefix())}_số (VD: ${esc(lech[0])}). Sau khi nhập, vào “Cài đặt” bấm “Chuẩn hóa mã hộ”.</p>`:""}${P.length?`<p>Sổ hiện có ${P.length} người. Anh muốn thay toàn bộ hay thêm vào?</p>`:""}`,
-    P.length?[{t:"Hủy",v:null},{t:"Thêm vào",v:"add"},{t:"Thay toàn bộ",v:"replace",cls:"primary"}]:[{t:"Hủy",v:null},{t:"Nhập",v:"replace",cls:"primary"}]);
+  const mode=await ask(`Đọc được ${out.length} người`,`<p>${nh?`${nh} hồ sơ hộ, `:""}${nsx?`${nsx} danh hiệu hộ SXKD giỏi, `:""}${nht?`${nht} lượt được hỗ trợ, `:""}${nln?`${nln} lượt học nghề.`:""}</p>${bad?`<p>${bad} dòng có ngày sinh chưa đúng, sẽ hiện ở “Việc cần làm” để sửa.</p>`:""}${lech.length?`<p>${lech.length} hộ có mã chưa đúng mẫu ${esc(hoPrefix())}_số (VD: ${esc(lech[0])}). Sau khi nhập, vào “Cài đặt” bấm “Sửa mã hộ cho đúng mẫu”.</p>`:""}${P.length?`<p>Sổ hiện có ${P.length} người. Bạn muốn làm thế nào?</p>`:""}`,
+    P.length?[{t:"Hủy",v:null},{t:"Thêm vào sổ đang có",v:"add"},{t:"Bỏ sổ đang có, lấy tệp này",v:"replace",cls:"nguy"}]:[{t:"Hủy",v:null},{t:"Nhập",v:"replace",cls:"primary"}]);
   if(!mode)return;
   if(hoLimited()){const nNew=new Set((mode==="replace"?out:P.concat(out)).map(p=>String(p.maHo||"").trim()).filter(Boolean)).size;
-    if(nNew>TRIAL_HO){await ask("Bản dùng thử không nhập được file này",`<p>File có ${new Set(out.map(p=>p.maHo)).size} hộ; sau khi nhập sổ sẽ có <b>${nNew} hộ</b>, vượt mức ${TRIAL_HO} hộ của bản dùng thử.</p><p>Vào <b>Cài đặt → Kích hoạt bản quyền</b> nhập mã kích hoạt rồi nhập lại file.</p>${LIC_CONTACT}`,[{t:"Đóng",v:0}]);return}}
+    if(nNew>TRIAL_HO){await ask("Bản dùng thử không nhập được file này",`<p>File có ${new Set(out.map(p=>p.maHo)).size} hộ; sau khi nhập sổ sẽ có <b>${nNew} hộ</b>, vượt mức ${TRIAL_HO} hộ của bản dùng thử.</p><p>Vào <b>Cài đặt</b>, nhập mã kích hoạt rồi lấy lại tệp.</p>${LIC_CONTACT}`,[{t:"Đóng",v:0}]);return}}
+  const snap=chup();
   logAct("Nhập Excel","","",`${mode==="replace"?"Thay toàn bộ":"Thêm vào"}: ${out.length} người, ${Object.keys(hh).length} hồ sơ hộ (tệp ${file&&file.name||""})`);
   if(mode==="replace"){imgKeepIds(P,out);P=out;HH=hh}else{P=P.concat(out);for(const k in hh)HH[k]={...(HH[k]||{}),...hh[k],ngheoLS:hh[k].ngheoLS||(HH[k]||{}).ngheoLS,sxkd:[...((HH[k]||{}).sxkd||[]),...(hh[k].sxkd||[])],hoTro:[...((HH[k]||{}).hoTro||[]),...(hh[k].hoTro||[])]}}
   for(const k in HH)if(HH[k]&&HH[k].ngheoLS===undefined)delete HH[k].ngheoLS;refreshPL();
-  persist([],true);toast(`Đã nhập ${out.length} người.`);route="ho";render();
+  UNDO={snap,act:"lấy sổ từ Excel",img:null};luuSo();xongViec(`Đã lấy ${out.length} người vào sổ`,[["Xem các hộ","go","ho"]]);
 }
 
-/* ---------- Tự động cập nhật file Excel (bản cài trên máy, Chrome/Edge) ---------- */
-const XL={handle:null,state:"off",last:"",err:"",timer:null,busy:false};
-const xlSupported=()=>typeof window.showSaveFilePicker==="function"&&window.self===window.top;
-function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("nhankhau-fs",1);r.onupgradeneeded=()=>r.result.createObjectStore("h");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-async function idbSet(v){try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction("h","readwrite");v==null?t.objectStore("h").delete("xlsx"):t.objectStore("h").put(v,"xlsx");t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}}
-async function idbGet(){try{const d=await idb();return await new Promise(res=>{const r=d.transaction("h").objectStore("h").get("xlsx");r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)})}catch(e){return null}}
-async function xlInit(){if(!xlSupported())return;const h=await idbGet();if(!h)return;XL.handle=h;
-  try{const p=h.queryPermission?await h.queryPermission({mode:"readwrite"}):"granted";XL.state=p==="granted"?"on":"perm"}catch(e){XL.state="perm"}renderSide()}
-async function xlPick(){
-  try{const h=await window.showSaveFilePicker({suggestedName:`SoNhanKhau_${hoPrefix()||"Thon"}.xlsx`,types:[{description:"Tệp Excel",accept:{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx"]}}]});
-    XL.handle=h;XL.state="on";await idbSet(h);await xlWrite();render()}
-  catch(e){if(e&&e.name==="AbortError")return;toast("Không chọn được nơi lưu file ("+(e&&e.name||"lỗi")+").")}}
-async function xlResume(){if(!XL.handle)return;try{const p=await XL.handle.requestPermission({mode:"readwrite"});if(p==="granted"){XL.state="on";await xlWrite()}else toast("Chưa được cấp quyền ghi file Excel.")}catch(e){toast("Chưa được cấp quyền ghi file Excel.")}render()}
-async function xlStop(){XL.handle=null;XL.state="off";XL.last="";XL.err="";await idbSet(null);toast("Đã ngừng tự động cập nhật file Excel");render()}
-function xlAuto(){if(XL.state!=="on"||!XL.handle)return;clearTimeout(XL.timer);XL.timer=setTimeout(xlWrite,1200)}
-async function xlWrite(){if(!XL.handle||XL.busy){if(XL.busy)xlAuto();return}if(typeof XLSX==="undefined")return;XL.busy=true;
-  try{const buf=XLSX.write(buildWB(false),{type:"array",bookType:"xlsx"});const w=await XL.handle.createWritable();await w.write(new Blob([buf]));await w.close();
-    const d=new Date();XL.last=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} ${pad(d.getDate())}/${pad(d.getMonth()+1)}`;XL.err="";XL.state="on"}
-  catch(e){if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError")){XL.state="perm";XL.err=""}else{XL.err="Không ghi được file Excel. Nếu file đang mở trong Excel, hãy đóng file rồi bấm “Ghi ngay”.";toast(XL.err)}}
-  finally{XL.busy=false;renderSide();const c=document.getElementById("xlCard");if(c)c.outerHTML=xlCard()}}
-function xlCard(){
-  if(!xlSupported())return `<div class="card" id="xlCard"><h3>Tự động cập nhật file Excel</h3><p class="small muted">Chức năng này chỉ dùng được ở ứng dụng cài trên máy tính Windows. Ở đây anh dùng nút “Tải toàn bộ sổ” để lấy file Excel.</p></div>`;
-  const nm=XL.handle&&XL.handle.name?esc(XL.handle.name):"";
-  if(XL.state==="off")return `<div class="card" id="xlCard"><h3>Tự động cập nhật file Excel</h3><p class="small muted">Chọn một file Excel trên máy (VD: D:\\QuanLyNhanKhau_YTy\\SoNhanKhau_${esc(hoPrefix()||"Thon")}.xlsx). Sau đó mỗi lần bấm Lưu, ứng dụng tự ghi toàn bộ sổ vào file này.</p><button class="btn primary" data-act="xlpick">Chọn nơi lưu file Excel</button></div>`;
-  if(XL.state==="perm")return `<div class="card" id="xlCard"><h3>Tự động cập nhật file Excel</h3><p class="small">Đang liên kết với <b>${nm}</b>. Trình duyệt cần anh cho phép lại sau mỗi lần mở ứng dụng.</p><button class="btn primary" data-act="xlresume">Cho phép ghi tiếp vào ${nm}</button> <button class="btn" data-act="xlstop">Ngừng tự động</button></div>`;
-  return `<div class="card" id="xlCard"><h3>Tự động cập nhật file Excel</h3><p class="small">Đang tự động ghi vào <b>${nm}</b>${XL.last?` · lần ghi gần nhất: ${XL.last}`:""}.</p>${XL.err?`<p class="small" style="color:var(--red)">${esc(XL.err)}</p>`:""}<p class="small muted">Khi cần mở xem file trong Excel, nên đóng lại trước khi nhập tiếp; nếu file đang mở, ứng dụng không ghi được và sẽ báo.</p>
-   <button class="btn" data-act="xlnow">Ghi ngay</button> <button class="btn" data-act="xlpick">Đổi file</button> <button class="btn" data-act="xlstop">Ngừng tự động</button></div>`;
-}
