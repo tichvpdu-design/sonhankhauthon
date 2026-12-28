@@ -1,42 +1,39 @@
-# Mã nguồn ứng dụng Sổ nhân khẩu thôn – phiên bản 5.0.0
+# Mã nguồn ứng dụng Sổ nhân khẩu thôn – phiên bản 4.8.1
 
-Phần mềm cài trên Windows giúp trưởng thôn quản lý hộ, nhân khẩu và việc của thôn. Người chỉ cần biết chữ là dùng được: mỗi màn hình một việc, chữ to, máy hỏi từng câu.
+Bộ mã nguồn dạng thư mục: sửa các tệp trong `src/`, `assets/` rồi chạy `python3 build.py` để dựng lại ứng dụng (thư mục `dist/`); tạo tệp cài đặt `.exe` theo `installer/HUONGDAN.md`.
 
 - **Tác giả:** Giàng Văn Tịch – chuyên viên Ban Xây dựng Đảng, Đảng ủy xã Y Tý, tỉnh Lào Cai – ĐT, Zalo: 0866 047 286
 - **Bản quyền:** © 2026 Giàng Văn Tịch. Chia sẻ để cùng góp ý, sửa tiếp; không phát hành lại, không dùng vào mục đích thương mại khi chưa có sự đồng ý của tác giả.
-- **Không có trong bộ mã:** khóa bí mật cấp mã kích hoạt (chỉ tác giả giữ), dữ liệu của bất kỳ thôn nào.
+- **Không có trong tài liệu:** khóa bí mật cấp mã kích hoạt (chỉ tác giả giữ); mã đã nén của thư viện bên ngoài và phông chữ (xem mục 3).
 
-## 1. Cách hoạt động
+## 1. Tổng quan kỹ thuật
 
-- `build.py` ghép các tệp trong `src/` theo thứ tự thành một trang giao diện, thư mục `desktop/` đóng gói trang đó thành ứng dụng Windows (Electron).
-- Các tệp dùng chung một phạm vi nên **thứ tự ghép quan trọng** (danh sách `MODS` trong `build.py`).
-- Trang nào cũng là một mục trong `PG` (`v` = vẽ, `t` = tiêu đề). Nút bấm có `data-a="tên việc"`, việc đó nằm trong `LAM`. Ngăn xếp trang `ST` giữ đường quay lại.
-- Mọi thay đổi dữ liệu đi qua `ghi()` (`khung.js`): kiểm tra quyền sửa, giữ bản trước để hoàn lại, ghi nhật ký, lưu.
-- Dữ liệu: `P` (người), `HH` (hộ theo mã hộ), `S` (cài đặt), `LOG` (nhật ký) lưu ở khóa `nhankhau-thon-v1` như các bản 4.x; `V` (sổ việc thôn) lưu ở khóa riêng `so-thon-v5`. Ảnh lưu thành tệp riêng.
+- Ứng dụng là **một tệp HTML duy nhất**, chạy trong Chrome hoặc Edge, không cần máy chủ, không cần Internet. Dữ liệu lưu trong `localStorage` của trình duyệt (khóa `nhankhau-thon-v1`), sao lưu, trao đổi bằng file Excel.
+- Mã JavaScript chia thành 12 mô-đun, ghép tuần tự vào một hàm tự chạy `(function(){ "use strict"; … })()` – các mô-đun dùng chung phạm vi, nên **thứ tự ghép quan trọng**.
+- Giao diện: HTML sinh bằng chuỗi mẫu (template string); mọi nút có thuộc tính `data-act`, xử lý tập trung ở `events.js`.
+- Dữ liệu chính: `P` (mảng nhân khẩu), `HH` (đối tượng hồ sơ hộ theo mã hộ), `S` (cài đặt: tên thôn, xã, tỉnh, mốc tuổi, mã kích hoạt, bộ lọc đã lưu), `LOG` (nhật ký).
 
-## 2. Các tệp nguồn
+## 2. Cấu trúc tệp nguồn
 
 | Tệp | Nội dung |
 | --- | --- |
-| `src/nen.js` | Danh mục, tính tuổi, lớp học, mã hộ, lịch sử hộ nghèo theo năm, đọc dữ liệu cũ |
-| `src/banquyen.js` | Mã kích hoạt (chữ ký Ed25519), dùng thử 100 hộ hoặc 30 ngày, chống lùi đồng hồ |
-| `src/nhatky.js` | Nhật ký, so sánh trước và sau khi sửa |
-| `src/anh.js` | Ảnh người, ảnh hai mặt căn cước |
-| `src/truong.js` | **Các câu hỏi** cho người (`F`) và hộ (`FH`), cách chia phần (`PHAN`, `PHANH`), 12 chỉ số, vật nuôi |
-| `src/khung.js` | Khung trang, chuyển trang, hộp hỏi, ô nhập, kiểm tra, ghi và hoàn lại, bộ hình |
-| `src/viec.js` | Việc cần làm: các quy tắc nhắc (`VD`) |
-| `src/doi.js` | Ghi thay đổi: từng câu hỏi của mỗi việc (`W`) |
-| `src/trang.js` | Trang đầu, danh sách hộ, trang hộ, trang người, sửa hồ sơ, khai tên thôn |
-| `src/danhsach.js` | Danh sách lập sẵn (`DS`), tự chọn điều kiện |
-| `src/sothon.js` | Sổ việc thôn (`SO`), rà soát hộ nghèo, số liệu |
-| `src/in.js` | Xem trước, in, các mẫu giấy |
-| `src/excel.js` | Lưu ra, lấy vào Excel |
-| `src/thu.js` | 90 hộ giả để xem thử |
-| `src/caidat.js` | Cài đặt, sao lưu và lấy lại, mã kích hoạt, xem nhật ký |
-| `src/chay.js` | Khởi động |
-| `assets/giaodien.css` | Toàn bộ giao diện |
-| `desktop/` | Ứng dụng Windows, xem `desktop/HUONGDAN.md` |
-| `installer/` | Bộ cài bản HTML cũ, ngừng phát hành từ 4.8 |
+| `head.html` | Phần đầu trang: thẻ meta, thư viện, CSS gốc (mục 4) |
+| `extra.css` | CSS bổ sung, chèn vào giữa dấu `/*EXTRA-CSS*/ … /*END-EXTRA*/` (mục 5) |
+| `core.js` | Hằng số, danh mục (dân tộc, quan hệ, nghề…), lưu trữ (localStorage, nén gọn; LOADFAIL chống ghi đè), tính tuổi, lớp, cảnh báo (computeAlerts), chuyển đổi dữ liệu cũ (migrate), lịch sử hộ nghèo theo năm (plOf, refreshPL, năm danh sách NGY/ngRefY); người chuyển đi (isDi, rowCls) |
+| `lic.js` | Bản quyền: kiểm tra mã kích hoạt bằng chữ ký số Ed25519 (khóa công khai LIC_PUB), dùng thử 100 hộ (TRIAL_HO) hoặc TRIAL_TIME ngày, chống chỉnh lùi đồng hồ, khung Kích hoạt |
+| `ui1.js` | Khung giao diện: biểu tượng (ICON), biểu tượng nút gắn tự động theo data-act (ICB, ACT_IC, decoBtn), thanh menu 5 nhóm (renderSide; mục gộp GNG, RSG và thẻ trang con subBar), thanh điều hướng dưới đáy trên điện thoại, trang Nhật ký (vLog), chủ đề sáng / tối, định nghĩa trang chuyên đề (SECT), điều hướng, render(), chỉ số tổng hợp |
+| `ui2.js` | Trang Tổng quan, Hộ gia đình (sổ hộ); danh sách hộ tách hộ đã chuyển đi (hoDi, hoItems); đầu trang hộ và thanh chức năng (hoHead), chuyển đi khỏi thôn (hoDiDlg), chọn thành viên tách hộ, chuyển khẩu (pickMem), in phiếu hộ, phiếu hộ Excel (hoSheet, printHo, exportHo) |
+| `ui3.js` | Trang chuyên đề, rà soát, nhắc việc (vGroup, sectRows), Cài đặt, xuất danh sách ra Excel hoặc in (exportRows; printHtml, printTable dùng chung cho mọi bản in), Internet |
+| `ui4.js` | Biểu mẫu nhân khẩu 07 thẻ (openPerson, readForm), hồ sơ hộ (openHousehold), hộp thoại (ask, askText) |
+| `ui5.js` | Trang Nhân khẩu: bộ lọc 04 nhóm (FDEF), lọc nhanh, lưu bộ lọc, chọn cột, xuất danh sách lọc; nhắc việc theo tháng; biến động; nhập nhanh cả hộ; tách hộ, chuyển khẩu |
+| `ui6.js` | Lọc nâng cao (80 trường, VÀ/HOẶC); cập nhật danh sách hộ nghèo, cận nghèo theo năm cho cả thôn (ngWarn, ngYearSave); gia hạn thẻ BHYT hàng loạt (openBhytBulk) |
+| `anh.js` | Ảnh đại diện, ảnh 2 mặt căn cước: thu nhỏ, xoay, xem; lưu ở IndexedDB (bản HTML) hoặc `DuLieu\Anh` (bản cài trên máy); sao lưu, khôi phục ảnh; giữ ảnh khi nhập lại Excel (imgKeepIds) |
+| `excel.js` | Xuất, nhập Excel (6 sheet + Nhật ký), định dạng ô, tự cập nhật file Excel khi lưu (File System Access API) |
+| `log.js` | Nhật ký chỉnh sửa (logAct, diffPerson, diffHo) |
+| `events.js` | Tạo 90 hộ thử (DEMO_HO, demoBuild, makeDemo – dữ liệu giả định); toàn bộ xử lý sự kiện (bấm nút data-act, thay đổi ô), khởi động ứng dụng |
+| `build.py` | Ghép các phần thành tệp HTML hoàn chỉnh (mục 7) |
+| `setup.nsi` | Kịch bản NSIS tạo tệp cài đặt `.exe` bản HTML (mục 8) |
+| `desktop/` | Bản ứng dụng cài trên máy (Electron): dữ liệu lưu ra tệp `%APPDATA%\SoNhanKhauThon\DuLieu\data.json`, không phụ thuộc trình duyệt; xem `desktop/HUONGDAN.md` |
 
 ## 3. Thư viện, phông chữ bên ngoài
 
@@ -46,39 +43,60 @@ Phần mềm cài trên Windows giúp trưởng thôn quản lý hộ, nhân kh�
 | tweetnacl (kiểm tra chữ ký số mã kích hoạt) | 1.0.3 | Public domain | `https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl.min.js` |
 | Phông Be Vietnam Pro (400, 500, 600, 700; bộ chữ vietnamese + latin) | fontsource 5.x | SIL OFL 1.1 | gói npm `@fontsource/be-vietnam-pro` |
 
-- Ứng dụng chạy không cần Internet: `build.py` **nhúng thẳng** mã thư viện và phông vào trang.
+- Bản chạy trên mạng dùng thẻ `<script src="…">` như trên. Bản cài trên máy (chạy không cần Internet) **nhúng thẳng** mã thư viện vào thẻ `<script>` và nhúng phông dưới dạng `@font-face` với `src:url(data:font/woff2;base64,…)` – xem `build.py`.
 - Không có phông nhúng, giao diện tự dùng phông hệ thống (Segoe UI, Roboto…).
 
-## 4. Sửa và dựng
+## 4. Cấu trúc thư mục
 
-1. Cần Python 3 và Node.js.
-2. Sửa trong `src/`, `assets/`, rồi chạy `python3 build.py`.
-3. Mở thử: `cd desktop && npm ci && npm start`. Tạo bộ cài: xem `desktop/HUONGDAN.md`.
-4. Thử nhanh: trang đầu của sổ trống, bấm **Xem thử với dữ liệu giả**.
+```
+SoNhanKhauThon_src/
+├── README.md              tệp này
+├── build.py               dựng ứng dụng → dist/
+├── src/                   12 mô-đun JavaScript (ghép theo thứ tự trong build.py)
+├── assets/
+│   ├── head.html          phần đầu trang + CSS gốc (có chỗ chèn /*EXTRA-CSS*/)
+│   ├── extra.css          CSS bổ sung (giao diện 3.7 – 4.7)
+│   ├── fonts.css          phông Be Vietnam Pro nhúng base64 (SIL OFL 1.1)
+│   ├── SoNhanKhau.ico     biểu tượng ứng dụng
+│   └── vendor/            xlsx.bundle.js (xlsx-js-style 1.2.0, Apache-2.0), nacl.min.js (tweetnacl 1.0.3)
+├── installer/             setup.nsi, setup_trial.nsi, HUONGDAN.md (bộ cài bản HTML cũ, ngừng phát hành từ 4.8)
+├── desktop/               bản ứng dụng cài trên máy (Electron) – desktop/HUONGDAN.md
+├── .github/workflows/     GitHub tự dựng bộ cài .exe
+└── dist/                  tệp trung gian do build.py tạo (không đưa lên GitHub)
+```
 
-## 5. Mã kích hoạt (chữ ký số)
+## 5. Bắt đầu nhanh
+
+1. Cần Python 3 (không cần thư viện thêm).
+2. Sửa mã trong `src/` hoặc `assets/`.
+3. Chạy `python3 build.py`; rồi `cd desktop && npm ci && npm start` để mở thử ứng dụng; tạo bộ cài .exe theo `desktop/HUONGDAN.md`.
+4. Đối chiếu bằng các bộ dữ liệu thử (sheet “Kịch bản kiểm thử”), hoặc bấm **Nhập, xuất dữ liệu → Tạo 90 hộ thử** để có ngay bộ dữ liệu giả định đủ tình huống.
+
+Khóa bí mật cấp mã kích hoạt **không** có trong bộ mã nguồn; tác giả giữ riêng (tệp KhoaBiMat_CapMa_TacGia.md).
+
+## 6. Mã kích hoạt (chữ ký số)
 
 - Mã có dạng `SNK-<YYMMDD hoặc 000000>-<chữ ký>`: 6 số đầu là hạn dùng (000000 = vô thời hạn), phần sau là chữ ký Ed25519 (mã hóa base32) của chuỗi `SNK|<mã thôn>|<mã xã>|<hạn>`, với mã thôn, mã xã là tên bỏ dấu, viết liền, hoa chữ cái đầu (VD: Choản Thèn → ChoanThen).
-- Ứng dụng chỉ chứa **khóa công khai** `LIC_PUB` (trong `banquyen.js`) để kiểm tra. Mã do tác giả cấp bằng công cụ riêng giữ khóa bí mật.
+- Ứng dụng chỉ chứa **khóa công khai** `LIC_PUB` (trong `lic.js`) để kiểm tra. Mã do tác giả cấp bằng công cụ riêng giữ khóa bí mật.
 - Nếu người sửa tiếp muốn tự cấp mã cho bản của mình: tạo cặp khóa Ed25519 mới (`nacl.sign.keyPair()`), thay `LIC_PUB` bằng khóa công khai mới; khi đó các mã do tác giả cấp không còn dùng được cho bản đó.
 
-## 6. Khi sửa tiếp
+## 7. Kiểm thử
 
-- **Thêm một thông tin cho người hoặc hộ:** thêm câu hỏi vào `F` hoặc `FH`, đưa mã vào `PHAN` hoặc `PHANH` (`truong.js`), thêm cột vào `COLS` hoặc `HCOLS` (`excel.js`). Trang xem, trang sửa, bản in, “Tự chọn điều kiện” và nhật ký tự có theo.
-- **Thêm một việc cần nhắc:** thêm vào `VD` và `viecs()` (`viec.js`).
-- **Thêm một danh sách:** thêm một dòng vào `DS` (`danhsach.js`).
-- **Thêm một loại sổ việc thôn:** thêm một mục vào `SO` (`sothon.js`).
-- **Không đổi tên các mã dữ liệu và tên cột Excel đã có**, để sổ và file cũ của các thôn vẫn đọc được.
+- Ba bộ dữ liệu thử 20, 100, 200 hộ có sheet “Kịch bản kiểm thử” ghi từng tình huống và cảnh báo phải hiện. Sau mỗi lần sửa nên nhập lại các bộ này, đối chiếu đủ kịch bản. Lưu ý từ bản 4.2, bản thường chưa kích hoạt nhận tối đa 100 hộ, nên bộ 200 hộ cần thử trên bản đã kích hoạt hoặc bản dùng thử 30 ngày.
+- Nút **Tạo 90 hộ thử** sinh cùng một bộ dữ liệu giả định mỗi lần (khoảng 400 người), dùng để xem nhanh mọi trang chuyên đề và cảnh báo.
+- Ngày giờ ảnh hưởng nhiều cảnh báo (tuổi, hạn thẻ, mốc năm): kết quả trong các bộ thử tính theo ngày 04/10/2026; dữ liệu 90 hộ thử tự tính theo ngày tạo.
 
-## 7. Những điều đã kiểm tra trước khi phát hành
+## 8. Gợi ý khi sửa tiếp
 
-Mở sổ của bản 4.8.1; lấy Excel, tệp sao lưu, tệp ảnh của bản 4.8.1; mở rồi lưu lại từng phần hồ sơ mà dữ liệu không đổi; 13 việc ghi thay đổi và hoàn lại; các sổ việc thôn; tệp dữ liệu bị hỏng; hết hạn dùng thử. Thử trên Chromium và Electron bản Linux.
+- Thêm trường thông tin cho nhân khẩu: khai báo ô ở `ui4.js` (biểu mẫu và `readForm`), cột Excel ở `excel.js` (`COLS`), cột hiển thị ở `ui5.js` (`COLX`), trường lọc nâng cao ở `ui6.js` (`ADV`), so sánh nhật ký tự có qua `COLS`. Nếu muốn hộ thử có trường mới, bổ sung ở `demoBuild` (`events.js`).
+- Thêm cảnh báo: hàm `computeAlerts` trong `core.js` – gọi `add(mức, nhóm, tiêu đề, chi tiết, mã người hoặc mã hộ)`.
+- Thêm trang chuyên đề: khai báo ở `SECT` (`ui1.js`), danh sách ở `sectRows0`, chỉ số ở `topKpi` (`ui3.js`), thêm vào nhóm menu: mảng `MG` (trang con của một mục) hoặc `SB` trong `renderSide`.
+- Giữ nguyên tên các khóa dữ liệu đã có để file Excel, dữ liệu cũ của các thôn vẫn nhập được.
 
-## 8. Lịch sử phiên bản
+## 9. Lịch sử phiên bản
 
 | Phiên bản | Ngày | Nội dung |
 | --- | --- | --- |
-| 5.0.0 | 12/2026 | **Viết lại toàn bộ giao diện và cách làm việc.** Trang đầu 8 ô lớn và một ô tìm tên; không còn menu. “Ghi thay đổi” (sinh, mất, đến, đi, vắng, tách hộ, đổi chủ hộ…) hỏi từng câu, xem lại rồi mới lưu, hoàn lại được. Hồ sơ người, hộ chia phần nhỏ, khóa sẵn, sửa phần nào bấm phần đó. Mới: Sổ việc thôn (việc xã giao, họp thôn có in biên bản, thu chi, đóng góp từng hộ, tiêm phòng, ý kiến, sự việc); số liệu báo cáo; danh sách lập sẵn; 12 chỉ số nghèo theo Nghị định 351/2025/NĐ-CP; vật nuôi, đất đai; xem trước khi in, lưu PDF; một tệp sao lưu gồm cả ảnh. Dữ liệu, file Excel, mã kích hoạt cũ vẫn dùng được. Bỏ: tự ghi ra file Excel khi lưu, lọc 80 trường VÀ/HOẶC (thay bằng “Tự chọn điều kiện”), giao diện tối. |
 | 4.8.1 | 12/2026 | Trang thông tin cá nhân hiện toàn màn hình, có nút **Quay lại**; mặc định khóa (chỉ xem), bấm **Sửa thông tin** mới sửa được; hỏi lại khi rời đi mà chưa lưu. Bố cục riêng cho màn hình Full HD (1920×1080). Trang hộ hiện đủ các nút trên một hàng, hết chỗ mới gom vào “Thao tác khác”. |
 | 4.8.0 | 12/2026 | **Chỉ phát hành ứng dụng cài trên Windows**, ngừng bản HTML. Gom giao diện: menu còn 11 mục; mỗi trang chuyên đề hiện một danh sách, chọn ở cột bên trái; trang Tổng quan đưa việc cần xử lý lên đầu, thống kê thu gọn; trang hộ gom thao tác ít dùng vào “Thao tác khác”; thông tin thôn, bản quyền, nhật ký chuyển vào Cài đặt; màu đỏ chỉ dùng cho cảnh báo. Thêm ảnh đại diện và ảnh 2 mặt căn cước ở thẻ “Ảnh, căn cước” của biểu mẫu nhân khẩu; sao lưu, khôi phục ảnh; lọc nâng cao theo người có ảnh. Sửa lỗi khôi phục từ bản sao lưu không có tác dụng (bản cài trên máy); sửa lỗi thẻ BHYT báo hết hạn ngay trong ngày cuối cùng của hạn thẻ. |
 | 4.7.1 | 11/10/2026 | Sửa lỗi bản 4.7: trên máy tính bảng, điện thoại nội dung bị ép vào cột hẹp 272px (chữ xuống dòng từng từ, bị cắt). Giảm cỡ chữ chung một bậc (nội dung 14px, tiêu đề trang 20px, số liệu 23px; điện thoại 13,5px); ô thông tin hộ không cắt chữ; dòng bản quyền cuối menu xuống dòng thay vì ẩn bớt. |

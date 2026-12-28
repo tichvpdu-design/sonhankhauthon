@@ -200,3 +200,161 @@ function demoBuild(codes){
     h.demo=1;h.ghiChu=DEMO_NOTE+(h.ghiChu?". "+h.ghiChu:"");delete h._st;delete h._tg;delete h._g}
   return{L,H};
 }
+async function makeDemo(){
+  if(!(await ensureThon()))return;
+  const re=hoRe(),used=new Set();for(const c of [...P.map(p=>p.maHo),...Object.keys(HH)]){const m=String(c||"").match(re);if(m)used.add(+m[1])}
+  const codes=[];for(let n=1;codes.length<DEMO_HO;n++)if(!used.has(n))codes.push(fmtHo(n));
+  const {L,H}=demoBuild(codes);
+  P=P.concat(L);Object.assign(HH,H);refreshPL();
+  logAct(`Tạo ${DEMO_HO} hộ thử`,"","",`${DEMO_HO} hộ, ${L.length} nhân khẩu – dữ liệu giả định`);
+  persist(L.map(p=>p.id));persistHH();toast(`Đã thêm ${DEMO_HO} hộ thử (${L.length} người, dữ liệu giả định). Xem xong vào Nhập, xuất dữ liệu → Xóa hộ thử.`);route="ho";HO.sel=codes[0];render();
+}
+/* ---------- Sự kiện ---------- */
+window.addEventListener("resize",()=>{if(route==="ho")fitActs()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitActs);
+// Trang chủ nhớ trạng thái mở phần thống kê; bấm ra ngoài hoặc chọn xong thì đóng “Thao tác khác”
+document.addEventListener("toggle",e=>{if(e.target.id==="tkBox")try{localStorage.setItem("snk-tk",e.target.open?"1":"0")}catch(_){}},true);
+document.addEventListener("click",e=>{document.querySelectorAll("details.hmore[open]").forEach(d=>{if(!e.target.closest("details.hmore>summary"))d.open=false})});
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-act]"); if(!b)return; const a=b.dataset.act;
+  if(a==="bg"){if(e.target===b)pfBack();return}
+  if(a==="menu"){document.body.classList.toggle("nav-open");return}
+  if(a==="go")go(b.dataset.r);
+  else if(a==="selho"){HO.sel=b.dataset.ho;render()}
+  else if(a==="gotoho"){HO.sel=b.dataset.ho;go("ho")}
+  else if(a==="sort"){const k=b.dataset.k;if(NK.sort===k)NK.dir*=-1;else{NK.sort=k;NK.dir=1}nkRefresh()}
+  else if(a==="pg"){NK.page+=+b.dataset.d;nkRefresh()}
+  else if(a==="exnk")exportNK();
+  else if(a==="exsect")exportSect(b.dataset.g,b.dataset.i);
+  else if(a==="prsect")exportSect(b.dataset.g,b.dataset.i,true);
+  else if(a==="prnk")exportNK(true);
+  else if(a==="prall"){const n=households().filter(([,m])=>m.some(isActive)).length;if(n>20&&!(await ask("In toàn bộ sổ?",`<p>Sẽ in <b>${n} phiếu hộ</b>, mỗi hộ một trang khổ A4 ngang. Có thể chọn máy in hoặc “Lưu dưới dạng PDF” trong hộp in.</p>`,[{t:"Hủy",v:0},{t:"In",v:1,cls:"primary"}])))return;printAllHo()}
+  else if(a==="newho"){if(!guardEdit())return;if(!guardNewHo(1))return;if(await ensureThon()){render();openPerson(null)}}
+  else if(a==="normcode"){if(!guardEdit())return;const n=badCodes().length;const r=await ask("Chuẩn hóa mã hộ",`${n} hộ có mã chưa đúng mẫu sẽ được đổi sang dạng ${esc(fmtHo(1))}, giữ nguyên số thứ tự nếu còn trống (nếu trùng thì lấy số còn thiếu). Nên tải toàn bộ sổ ra Excel trước.`,[{t:"Hủy",v:0},{t:"Chuẩn hóa",v:1,cls:"primary"}]);
+    if(r){const k=normalizeCodes();logAct("Chuẩn hóa mã hộ","","",`Đổi mã ${k} hộ`);HO.sel=null;persist([],true);toast(`Đã đổi mã ${k} hộ`);render()}}
+  else if(a==="addmem"){if(!guardEdit())return;openPerson(null,b.dataset.ho)}
+  else if(a==="edho")openHousehold(b.dataset.ho);
+  else if(a==="edit"){const p=P.find(x=>x.id===b.dataset.id);if(p)openPerson(p)}
+  else if(a==="ptab")setTab(document.getElementById("pf"),b.dataset.k);
+  else if(a==="lnadd"||a==="lndel"){const f=document.getElementById("pf");const L=readLn(f);if(a==="lnadd")L.push({nam:String(CY)});else L.splice(+b.dataset.i,1);document.getElementById("lnBox").innerHTML=lnRows(L)}
+  else if(a==="htadd"||a==="htdel"){const f=document.getElementById("hf");const L=readHt(f);if(a==="htadd")L.push({nam:String(CY)});else L.splice(+b.dataset.i,1);document.getElementById("htBox").innerHTML=htRows(L)}
+  else if(a==="nkclear"){const s=NK.sort,d=NK.dir;Object.assign(NK,JSON.parse(JSON.stringify(NK0)),{sort:s,dir:d});NK.F=emptyF();NK.adv={open:false,mode:"and",rows:[]};render()}
+  else if(a==="msopen"){const box=b.closest(".ms"),pn=box.querySelector(".msp"),wasOpen=!pn.hidden;document.querySelectorAll(".msp").forEach(x=>x.hidden=true);pn.hidden=wasOpen;if(!wasOpen)fillCounts(box.dataset.ms)}
+  else if(a==="tachho"||a==="chuyenkhau"){if(!guardEdit())return;if(a==="tachho"&&!guardNewHo(1))return;const pf=document.getElementById("pf");openMove(P.find(p=>p.id===pf._p.id)||pf._p,a==="tachho"?"tach":"chuyen")}
+  else if(a==="mvsave"){if(!guardEdit())return;const r=moveSave();if(r){persist(r.ids,false);if(r.tach)persistHH();closeLayer();HO.sel=r.to;route="ho";toast(r.tach?`Đã tách thành hộ mới ${r.to}`:`Đã chuyển khẩu sang hộ ${r.to}`);render()}}
+  else if(a==="quickho"){if(!guardEdit())return;openQuick(b.dataset.ho,false)}
+  else if(a==="quicknew"){if(!guardEdit())return;if(!guardNewHo(1))return;if(await ensureThon()){render();openQuick(nextHo(),true)}}
+  else if(a==="qadd"){const body=document.getElementById("qbody"),f=document.getElementById("qf");body.insertAdjacentHTML("beforeend",qRow({},f._n));f._n++}
+  else if(a==="qsave"){if(!guardEdit())return;const f=document.getElementById("qf"),ho=f._ho;if(!P.some(x=>x.maHo===ho)&&!guardNewHo(1))return;const ids=quickSave();if(ids){persist(ids,false);closeLayer();HO.sel=ho;toast(`Đã lưu ${ids.length} người của hộ ${ho}`);if(route!=="ho")route="ho";render()}}
+  else if(a==="secsel"){const g=b.dataset.g,s=sectRows(g)[+b.dataset.i];if(s){const m=document.getElementById("main"),y=m.scrollTop,n=document.querySelector(".sgl"),ny=n?n.scrollTop:0;SECSEL[g]=secKey(s);render();m.scrollTop=y;const n2=document.querySelector(".sgl");if(n2)n2.scrollTop=ny}}
+  else if(a==="ftoggle"){NK.fopen=!NK.fopen;const bx=document.getElementById("fBox");if(bx)bx.hidden=!NK.fopen;const fb=document.getElementById("fBtn");if(fb)fb.outerHTML=fBtnHtml()}
+  else if(a==="fgtab"){NK.fg=b.dataset.g;document.querySelectorAll("[data-act=fgtab]").forEach(x=>x.setAttribute("aria-selected",x.dataset.g===NK.fg));document.querySelectorAll("[data-fg]").forEach(x=>x.hidden=x.dataset.fg!==NK.fg)}
+  else if(a==="advtoggle"){NK.adv.open=!NK.adv.open;const bx=document.getElementById("advBox");if(bx)bx.hidden=!NK.adv.open;advBtn()}
+  else if(a==="advadd"){clearTimeout(window.__advT);advSync();NK.adv.open=true;NK.adv.rows.push({f:"tuoi",op:"gt",v:"",v2:""});advRerender();const s=document.querySelectorAll(".advf");if(s.length)s[s.length-1].focus()}
+  else if(a==="advdel"){clearTimeout(window.__advT);advSync();NK.adv.rows.splice(+b.dataset.i,1);advRerender()}
+  else if(a==="qf"){const [,st]=QF[+b.dataset.i];applyState(st);render()}
+  else if(a==="qfs"){const x=(S.savedF||[])[+b.dataset.i];if(x){applyState(x.st);render()}}
+  else if(a==="qfdel"){const L=[...(S.savedF||[])];const x=L[+b.dataset.i];if(x&&await ask("Xóa bộ lọc đã lưu?",`Xóa “${esc(x.n)}”?`,[{t:"Hủy",v:0},{t:"Xóa",v:1,cls:"primary"}])){L.splice(+b.dataset.i,1);S.savedF=L;persistSettings();render()}}
+  else if(a==="qfsave"){const n=await askText("Lưu bộ lọc","Đặt tên cho bộ lọc này (VD: Danh sách gọi khám NVQS):","",nkChipList().map(c=>c[2]).join("; ").slice(0,60));if(n){S.savedF=[...(S.savedF||[]),{n,st:{tu:NK.tu,den:NK.den,F:JSON.parse(JSON.stringify(NK.F)),adv:{mode:NK.adv.mode,rows:JSON.parse(JSON.stringify(advActive()))}}}];persistSettings();toast("Đã lưu bộ lọc “"+n+"”");render()}}
+  else if(a==="colreset"){S.nkCols=[...COL_DEF];persistSettings();render()}
+  else if(a==="msclose"){b.closest(".msp").hidden=true}
+  else if(a==="msclr"){NK.F[b.dataset.k]=[];NK.page=0;nkRefresh()}
+  else if(a==="nkchip"){const k=b.dataset.k,v=b.dataset.v;if(k==="q"){NK.q="";const el=document.getElementById("nkq");if(el)el.value=""}else if(k==="adv"){NK.adv.rows.splice(+v,1);const r=document.getElementById("advRows");if(r)r.innerHTML=NK.adv.rows.map(advRowHtml).join("");advBtn()}else if(k==="age"){NK.tu="";NK.den="";for(const id of ["nkTu","nkDen"]){const el=document.getElementById(id);if(el)el.value=""}}else NK.F[k]=NK.F[k].filter(x=>x!==v);NK.page=0;nkRefresh()}
+  else if(a==="ngyear"){if(!guardEdit())return;openNgYear(CY)}
+  else if(a==="ngysave"){if(!guardEdit())return;const y=document.getElementById("ngf")._y,n=ngYearSave();persistHH();closeLayer();toast(n?`Đã cập nhật ${n} hộ, danh sách năm ${y}`:`Đã xác nhận danh sách năm ${y} (không có hộ thay đổi)`);render()}
+  else if(a==="ngcopy"){let n=0;document.querySelectorAll("#ngf select[data-h]").forEach(s=>{if(!s.value&&s.dataset.prev){s.value=s.dataset.prev;n++}});toast(n?`Đã chép ${n} hộ từ năm trước – sửa các hộ thay đổi rồi bấm Lưu`:"Không có hộ nào để chép")}
+  else if(a==="theme")toggleTheme();
+  else if(a==="hodi"){if(!guardEdit())return;const ho=b.dataset.ho,hd=headOf(ho),r=await hoDiDlg(ho);if(!r)return;const names=[],ids=[...r.ids];
+    for(const id of r.ids){const k=P.findIndex(p=>p.id===id);if(k<0)continue;const o=P[k];P[k]={...o,tinhTrang:"Đã chuyển đi",ngayDi:r.ngay,noiDi:r.noi,capNhat:todayStr};names.push(o.hoTen)}
+    if(r.chu){const k=P.findIndex(p=>p.id===r.chu);if(k>=0){logAct("Đổi chủ hộ",ho,P[k].hoTen,`${P[k].quanHe} → Chủ hộ (chủ hộ cũ ${hd} chuyển đi khỏi thôn)`);P[k]={...P[k],quanHe:"Chủ hộ",capNhat:todayStr};ids.push(r.chu)}}
+    const all=!P.some(p=>p.maHo===ho&&isActive(p));
+    logAct(all?"Hộ chuyển đi khỏi thôn":"Chuyển đi khỏi thôn",ho,hd,`Ngày ${r.ngay}${r.noi?", đến "+r.noi:""}: ${names.join("; ")}`);persist(ids);
+    if(all){const nx=households().find(([k,m])=>k!==ho&&!hoDi(m));HO.sel=nx?nx[0]:ho;HO.showDi=false;toast(`Hộ ${ho} đã chuyển đi khỏi thôn – xem lại ở mục “Hộ đã chuyển đi” cuối danh sách hộ`)}
+    else toast(`Đã ghi chuyển đi ${names.length} người${r.chu?" – nên kiểm tra lại quan hệ với chủ hộ mới":""}`);render()}
+  else if(a==="hodishow"){HO.showDi=!HO.showDi;const u=document.getElementById("holistul");if(u)u.innerHTML=hoItems()}
+  else if(a==="hoprint")printHo(b.dataset.ho);
+  else if(a==="hoxl")exportHo(b.dataset.ho);
+  else if(a==="hotach"||a==="hochuyen"){if(!guardEdit())return;const m=a==="hotach"?"tach":"chuyen";if(m==="tach"&&!guardNewHo(1))return;const p=await pickMem(b.dataset.ho,m);if(p)openMove(p,m)}
+  else if(a==="setdi"){const f=document.getElementById("pf"),s=f&&f.querySelector('[name="tinhTrang"]');if(s){s.value="Đã chuyển đi";s.dispatchEvent(new Event("change",{bubbles:true}));const d=f.querySelector('[name="ngayDi"]');if(d){d.focus();d.select()}toast("Nhập ngày chuyển đi (bắt buộc), nơi đến rồi bấm Lưu")}}
+  else if(a==="archive"){if(!guardEdit())return;const f=document.getElementById("pf"),p=P.find(x=>x.id===f._p.id);if(!p)return;
+    const r=await askText("Lưu trữ hồ sơ",`Hồ sơ <b>${esc(p.hoTen)}</b> (hộ ${esc(p.maHo)}) sẽ được giữ lại trong sổ nhưng không tính vào số liệu, cảnh báo. Ghi lý do (VD: nhập trùng với hộ ${esc(p.maHo)}, nhập nhầm):`,"Lý do lưu trữ","");
+    if(r){const i=P.findIndex(x=>x.id===p.id);P[i]={...p,tinhTrang:"Lưu trữ",ghiChu:[p.ghiChu,`Lưu trữ ngày ${todayStr}: ${r}`].filter(Boolean).join("; "),capNhat:todayStr};logAct("Lưu trữ hồ sơ",p.maHo,p.hoTen,`Lý do: ${r}`);persist([p.id]);closeLayer();toast(p.quanHe==="Chủ hộ"&&P.some(x=>x.maHo===p.maHo&&isActive(x))?"Đã lưu trữ – hộ cần chọn chủ hộ mới":"Đã lưu trữ hồ sơ");render()}}
+  else if(a==="demodel"){if(!guardEdit())return;const D=new Set(demoHos()),n=P.filter(p=>D.has(p.maHo)).length;if(!D.size)return;
+    const r=await ask(`Xóa ${D.size} hộ thử?`,`<p>Chỉ xóa ${D.size} hộ thử (${n} người, dữ liệu giả định – nhận biết qua ghi chú “${DEMO_NOTE}”). Dữ liệu thật không bị ảnh hưởng.</p>`,[{t:"Hủy",v:0},{t:"Xóa hộ thử",v:1,cls:"primary"}]);
+    if(r){await imgDelPeople(P.filter(p=>D.has(p.maHo)).map(p=>p.id));P=P.filter(p=>!D.has(p.maHo));for(const h of D)delete HH[h];if(HO.sel&&D.has(HO.sel))HO.sel=null;delete S.ngNam;persistSettings();logAct("Xóa hộ thử","","",`${D.size} hộ, ${n} người (dữ liệu giả định)`);persist([],true);toast(`Đã xóa ${D.size} hộ thử`);render()}}
+  else if(a==="bhytgh"){if(!guardEdit())return;openBhytBulk()}
+  else if(a==="bhytghsave"){if(!guardEdit())return;const ids=bhytBulkSave();if(ids){if(!ids.length){toast("Chưa chọn người nào");return}persist(ids);closeLayer();toast(`Đã gia hạn thẻ BHYT cho ${ids.length} người`);render()}}
+  else if(a==="ngadd"||a==="ngdel"){const f=document.getElementById("hf");const L=readNg(f);if(a==="ngadd"){const ys=L.map(x=>+x.nam),y=ys.length?Math.max(...ys)+1:CY;L.push({nam:String(y),dien:L.length?L[L.length-1].dien:"Hộ nghèo"})}else L.splice(+b.dataset.i,1);document.getElementById("ngBox").innerHTML=ngRows(L);document.getElementById("plNow").innerHTML=ngNowText(L)}
+  else if(a==="sxadd"||a==="sxdel"){const f=document.getElementById("hf");const L=readSx(f);if(a==="sxadd")L.push({giaiDoan:CUR_GD});else L.splice(+b.dataset.i,1);document.getElementById("sxBox").innerHTML=sxRows(L)}
+  else if(a==="close")closeLayer();
+  else if(a==="pback")await pfBack();
+  else if(a==="pedit"){if(!guardEdit())return;pfLock(document.getElementById("pf"),false)}
+  else if(a==="pcancel"){const f=document.getElementById("pf");if(await pfLeave(f)&&f.isConnected){const p=P.find(x=>x.id===f._p.id);p?openPerson(p,null,pfTab(f)):closeLayer()}}
+  else if(a==="save"){if(!guardEdit())return;{const f0=document.getElementById("pf");if(f0&&f0._imgP)await f0._imgP}const np=readForm();if(!np){document.getElementById("perr").scrollIntoView({block:"center"});return}const f=document.getElementById("pf");if(!P.some(x=>x.maHo===np.maHo&&x.id!==np.id)&&!guardNewHo(1))return;
+    if(np.quanHe==="Chủ hộ"&&isActive(np)){const other=P.find(x=>x.id!==np.id&&x.maHo===np.maHo&&x.quanHe==="Chủ hộ"&&isActive(x));
+      if(other){const r=await ask("Hộ đã có chủ hộ",`Hộ ${esc(np.maHo)} đang có chủ hộ là ${esc(other.hoTen)}. Vẫn lưu?`,[{t:"Quay lại",v:0},{t:"Vẫn lưu",v:1,cls:"primary"}]);if(!r)return}}
+    {const old=P.find(x=>x.id===np.id);if(f._new||!old)logAct("Thêm người",np.maHo,np.hoTen,`Quan hệ: ${np.quanHe}; ngày sinh ${np.ngaySinh}`);else{const d=diffPerson(old,np);if(d)logAct("Sửa thông tin",np.maHo,np.hoTen,d)}}
+    if(f._new)P.push(np);else P[P.findIndex(x=>x.id===np.id)]=np;
+    if(f._new&&np.quanHe==="Chủ hộ"&&route!=="nk")HO.sel=np.maHo;
+    persist([np.id]);const okA=await imgSave(f._img,np),tab=pfTab(f);closeLayer();if(!f._new)openPerson(P.find(x=>x.id===np.id),null,tab);toast(f._new?"Đã thêm "+np.hoTen:"Đã lưu thay đổi");render();
+    if(!okA)ask("Ảnh chưa lưu được","<p>Thông tin đã lưu nhưng có ảnh <b>chưa ghi được</b>, thường do ổ đĩa hoặc bộ nhớ trình duyệt đã đầy. Giải phóng bớt dung lượng rồi chọn lại ảnh.</p>",[{t:"Đóng",v:0}])}
+  else if(a==="anhxem"||a==="anhxoay"||a==="anhxoa")await imgAct(a,b.dataset.k);
+  else if(a==="anhxuat")await imgExport();
+  else if(a==="anhdon"){if(!guardEdit())return;await imgClean()}
+  else if(a==="sxquick"){if(!guardEdit())return;const ho=document.getElementById("qsHo").value,cap=rx(document.getElementById("view"),"qsCap"),gd=normGD(document.getElementById("qsGd").value);
+    if(!ho){toast("Chưa chọn hộ");return}if(!gd){toast("Giai đoạn ghi dạng năm - năm, VD: 2026 - 2030");return}
+    const h=HH[ho]||(HH[ho]={});h.sxkd=h.sxkd||[];if(h.sxkd.some(x=>x.cap===cap&&x.giaiDoan===gd)){toast("Hộ đã có danh hiệu này");return}
+    h.sxkd.push({cap,giaiDoan:gd});logAct("Thêm danh hiệu SXKD giỏi",ho,headOf(ho),`${cap}, giai đoạn ${gd}`);persistHH();toast(`Đã ghi nhận hộ ${ho}: ${cap}, giai đoạn ${gd}`);render()}
+  else if(a==="saveho"){if(!guardEdit())return;const f=document.getElementById("hf");const bad=readSx(f).filter(x=>!normGD(x.giaiDoan));if(bad.length){toast("Giai đoạn ghi dạng năm - năm, VD: 2026 - 2030");return}{const nh=readHo(),d=diffHo(HH[f._ho],nh);if(d)logAct("Sửa hồ sơ hộ",f._ho,headOf(f._ho),d);HH[f._ho]=nh}persistHH();closeLayer();toast("Đã lưu hồ sơ hộ "+f._ho);render()}
+  else if(a==="del"){if(!guardEdit())return;const p=document.getElementById("pf")._p;const r=await ask("Xóa khỏi sổ?",`${esc(p.hoTen)} sẽ bị xóa hẳn. Nếu người này chuyển đi hoặc đã mất, nên đổi tình trạng cư trú thay vì xóa.`,[{t:"Hủy",v:0},{t:"Xóa",v:1,cls:"primary"}]);
+    if(r){logAct("Xóa người",p.maHo,p.hoTen,`Quan hệ: ${p.quanHe}; ngày sinh ${p.ngaySinh}`);await imgDelPeople([p.id]);P=P.filter(x=>x.id!==p.id);if(!P.some(x=>x.maHo===p.maHo)&&HH[p.maHo]){delete HH[p.maHo];persistHH()}persist([p.id]);closeLayer();toast("Đã xóa");render()}}
+  else if(a==="savethon"){const t=document.getElementById("thon").value.trim();if(!t){toast("Chưa nhập tên thôn");return}const nx=document.getElementById("xa").value.trim();if(LIC().state==="active"&&(thonCode(t)!==thonCode(S.thon)||thonCode(nx)!==thonCode(S.xa))){const r=await ask("Đổi tên thôn, xã?","Mã kích hoạt hiện tại gắn với tên thôn, xã cũ. Đổi tên thì mã mất hiệu lực, ứng dụng chuyển về dùng thử hoặc chỉ xem cho đến khi nhập mã mới.",[{t:"Hủy",v:0},{t:"Vẫn đổi",v:1,cls:"primary"}]);if(!r)return}{const nt=[t,document.getElementById("xa").value.trim(),document.getElementById("tinh").value.trim()],ot=[S.thon,S.xa,S.tinh];if(nt.join("|")!==ot.join("|"))logAct("Đổi thông tin thôn, xã, tỉnh","","",`“${ot.join(", ")}” → “${nt.join(", ")}”`)}S.thon=t;S.xa=document.getElementById("xa").value.trim();S.tinh=document.getElementById("tinh").value.trim();persistSettings();toast("Đã lưu thông tin, mã thôn: "+hoPrefix());render();
+    const n=badCodes().length;if(n){const r=await ask("Đổi mã hộ theo tên thôn?",`Có ${n} hộ đang dùng mã khác mẫu ${esc(fmtHo(1))}. Đổi toàn bộ sang mã mới, giữ nguyên số thứ tự?`,[{t:"Để sau",v:0},{t:"Đổi mã",v:1,cls:"primary"}]);if(r){const k=normalizeCodes();HO.sel=null;persist([],true);toast(`Đã đổi mã ${k} hộ`);render()}}}
+  else if(a==="savecfg"){const c={...cfg()};document.querySelectorAll("[data-cfg]").forEach(i=>{const k=i.dataset.cfg,v=i.value.trim();c[k]=(k==="huyHieu"||k.startsWith("md"))?v:(isNaN(+v)||v===""?CFG_DEF[k]:+v)});logAct("Đổi cài đặt","","",Object.keys(c).filter(k=>String(c[k])!==String(cfg()[k])).map(k=>`${k}: ${cfg()[k]} → ${c[k]}`).join("; "));S.cfg=c;persistSettings();toast("Đã lưu cài đặt");render()}
+  else if(a==="resetcfg"){S.cfg={...CFG_DEF};persistSettings();toast("Đã khôi phục mặc định");render()}
+  else if(a==="licgo"){const v=document.getElementById("licIn").value;if(!S.thon){toast("Nhập tên thôn trước khi kích hoạt");return}const r=licCheck(v,S.thon,S.xa);
+    if(!r){await ask("Mã kích hoạt không đúng",`<p>Mã không khớp với thôn <b>${esc(S.thon)}</b>, xã <b>${esc(S.xa)}</b>.</p><p>Kiểm tra lại tên thôn, xã (phải đúng như khi xin mã) và từng ký tự của mã.</p>`,[{t:"Đóng",v:0}]);return}
+    logAct("Kích hoạt bản quyền","","",`Thôn ${S.thon}, xã ${S.xa}`);S.lic={code:normCode(v),ngay:todayStr};LICEDIT=false;persistSettings();toast(r.exp&&r.exp<new Date(CY,TODAY.getMonth(),TODAY.getDate())?"Mã đúng nhưng đã hết hạn":"Đã kích hoạt cho thôn "+S.thon);render()}
+  else if(a==="licnew"){LICEDIT=true;render();const t=document.getElementById("licIn");if(t)t.focus()}
+  else if(a==="licnewcancel"){LICEDIT=false;render()}
+  else if(a==="licdel"){const r=await ask("Gỡ mã kích hoạt?","Ứng dụng sẽ quay về chế độ dùng thử (nếu còn) hoặc chỉ xem.",[{t:"Hủy",v:0},{t:"Gỡ mã",v:1,cls:"primary"}]);if(r){logAct("Gỡ mã kích hoạt","","","");S.lic={};persistSettings();render()}}
+  else if(a==="xlpick")xlPick();
+  else if(a==="xlresume")xlResume();
+  else if(a==="xlstop")xlStop();
+  else if(a==="xlnow")xlWrite();
+  else if(a==="export")doExport();
+  else if(a==="template")doTemplate();
+  else if(a==="demo"){if(!guardEdit())return;
+    if(LIC().state!=="active"&&!TRIAL_TIME&&hoCount()+DEMO_HO>TRIAL_HO){ask("Không đủ chỗ cho hộ thử",`<p>Chưa kích hoạt, ứng dụng chỉ quản lý tối đa <b>${TRIAL_HO} hộ</b>. Sổ đang có ${hoCount()} hộ nên không thêm được ${DEMO_HO} hộ thử.</p><p>Muốn xem hộ thử: tải sổ ra Excel để lưu, xóa toàn bộ rồi tạo lại; hoặc nhập mã kích hoạt.</p>${LIC_CONTACT}`,[{t:"Đóng",v:0}]);return}
+    const r=await ask(`Tạo ${DEMO_HO} hộ thử?`,`<p>Thêm ${DEMO_HO} hộ, khoảng 400 nhân khẩu <b>giả định</b> (họ tên, số định danh, điện thoại do máy tự sinh) có đủ các tình huống thường gặp ở thôn: hộ nghèo, cận nghèo, mới thoát nghèo; đảng viên, quần chúng ưu tú; người có công, bảo trợ xã hội; NVQS, học tập, BHYT; tảo hôn, tạm vắng, tạm trú; an ninh, trật tự; một số dữ liệu nhập sai để thử chức năng rà soát.</p><p>${P.length?"Sổ đang có dữ liệu, hộ thử sẽ thêm vào cùng. ":""}Xem xong, vào <b>Nhập, xuất dữ liệu → Xóa hộ thử</b>: chỉ xóa đúng các hộ thử, không ảnh hưởng dữ liệu thật.</p>`,[{t:"Hủy",v:0},{t:"Tạo hộ thử",v:1,cls:"primary"}]);if(r)makeDemo()}
+  else if(a==="wipe"){if(!guardEdit())return;const r=await ask("Xóa toàn bộ sổ?",`Toàn bộ ${P.length} người và hồ sơ hộ sẽ bị xóa, không khôi phục được. Nên tải toàn bộ sổ ra Excel trước.`,[{t:"Hủy",v:0},{t:"Xóa toàn bộ",v:1,cls:"primary"}]);
+    if(r){logAct("Xóa toàn bộ sổ","","",`Xóa ${P.length} người, ${Object.keys(HH).length} hồ sơ hộ`);await imgDelPeople(P.map(p=>p.id));P=[];HH={};HO.sel=null;delete S.ngNam;persistSettings();persist([],true);toast("Đã xóa toàn bộ");render()}}
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.id==="imp"&&t.files[0]){if(!guardEdit()){t.value="";return}doImport(t.files[0]);t.value="";return}
+  if(t.dataset&&t.dataset.anh){const f=document.getElementById("pf");if(f)f._imgP=imgPick(t);return}
+  if(t.id==="anhNhap"&&t.files[0]){const fl=t.files[0];t.value="";if(guardEdit())imgImport(fl);return}
+  if(t.dataset&&t.dataset.net){if(!guardEdit()){render();return}netChange(t);return}
+  if(t.id==="netEmpty"){netFilter();return}
+  if(t.dataset&&t.dataset.ks){const k=t.parentElement.querySelector("input[type=text]");if(k){k.hidden=t.value!=="Khác";if(!k.hidden)k.focus()}}
+  if(t.dataset&&t.dataset.bhg!=null){document.querySelectorAll(`#bhf input[name=bhp][data-g="${t.dataset.bhg}"]`).forEach(x=>x.checked=t.checked);return}
+  if(t.dataset&&t.dataset.mxk){const k=t.closest(".mx").querySelector("input[type=text]");if(k){k.hidden=!t.checked;if(t.checked)k.focus()}}
+  if(t.dataset&&t.dataset.msk){const k=t.dataset.msk,V=NK.F[k];NK.F[k]=t.checked?[...new Set([...V,t.value])]:V.filter(x=>x!==t.value);NK.page=0;nkRefresh();return}
+  if(t.id==="nvMonth"){NVM=t.value;render();return}
+  if(t.id==="ngY"){openNgYear(+t.value);return}
+  if(t.dataset&&t.dataset.adv){if(t.tagName==="INPUT"&&(t.dataset.adv==="v"||t.dataset.adv==="v2"))return;advChange(t);return}
+  if(t.dataset&&t.dataset.colk){const C=new Set(S.nkCols||COL_DEF);t.checked?C.add(t.dataset.colk):C.delete(t.dataset.colk);S.nkCols=Object.keys(COLX).filter(k=>C.has(k));persistSettings();nkRefresh();return}
+});
+document.addEventListener("input",e=>{if(e.target.id==="ngQ"){const q=norm(e.target.value);document.querySelectorAll("#ngf tr[data-ngh]").forEach(r=>r.hidden=q&&!norm(r.textContent).includes(q))}if(e.target.name&&/^ng_(nam|dien)_/.test(e.target.name)){const f=document.getElementById("hf");if(f)document.getElementById("plNow").innerHTML=ngNowText(readNg(f))}if(e.target.id==="netQ")netFilter();if(e.target.id==="mvQ")mvFilter();const t=e.target;if(t.dataset&&(t.dataset.adv==="v"||t.dataset.adv==="v2")&&t.tagName==="INPUT"){clearTimeout(window.__advT);window.__advT=setTimeout(()=>advChange(t),250)}});
+document.addEventListener("toggle",e=>{const d=e.target;if(d.classList&&d.classList.contains("fgr")){d.open?NKG.add(d.dataset.g):NKG.delete(d.dataset.g)}},true);
+document.addEventListener("mousedown",e=>{if(!e.target.closest(".ms"))document.querySelectorAll(".msp:not([hidden])").forEach(x=>x.hidden=true)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.querySelector(".dlgwrap"))return;if(document.getElementById("layer").innerHTML)pfBack();document.body.classList.remove("nav-open")}});
+document.addEventListener("click",e=>{if(document.body.classList.contains("nav-open")&&!e.target.closest("aside.side")&&!e.target.closest(".menu-btn")&&!e.target.closest("[data-act=menu]"))document.body.classList.remove("nav-open")});
+
+loadLocal(); if(!S.firstUse){S.firstUse=todayStr;saveLocal()} render(); decoWatch(); initStore(); xlInit(); imgInit();
+if(LOADFAIL)setTimeout(()=>ask("Không đọc được dữ liệu đã lưu",`<p>Dữ liệu sổ đã lưu trên máy này không đọc được (${esc(LOADFAIL)}). Để <b>không ghi đè mất dữ liệu cũ</b>, ứng dụng tạm dừng lưu thay đổi.</p><p>Đóng ứng dụng, mở lại; nếu vẫn báo, không nhập thêm dữ liệu, nhập lại từ file Excel sao lưu gần nhất hoặc liên hệ tác giả để được hỗ trợ.</p>${LIC_CONTACT}`,[{t:"Đóng",v:0}]),400);
+})();
+</script>
+</body>
+</html>

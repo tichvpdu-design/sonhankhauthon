@@ -1,48 +1,27 @@
 #!/usr/bin/env python3
 """Ghép mã nguồn thành trang giao diện để đóng gói vào ứng dụng Windows (thư mục desktop/).
 Chạy: python3 build.py   →  tạo tệp trung gian trong dist/ (không phát hành, không đưa lên GitHub):
-  SoNhanKhau_Thon.html               bản thường
-  SoNhanKhau_Thon_DungThu30Ngay.html bản dùng thử 30 ngày
+  SoNhanKhau_Thon.html               giao diện bản thường
+  SoNhanKhau_Thon_DungThu30Ngay.html giao diện bản dùng thử 30 ngày
 Tạo bộ cài .exe: xem desktop/HUONGDAN.md
 """
 import os
 B=os.path.dirname(os.path.abspath(__file__))
 rd=lambda p:open(os.path.join(B,p),encoding="utf-8").read()
-# Thứ tự ghép bắt buộc: phần sau dùng hằng số của phần trước
-MODS=["nen","banquyen","nhatky","anh","truong","khung","viec","doi","trang","danhsach","sothon","in","excel","thu","caidat","chay"]
+MODS=["core","lic","ui1","ui2","ui3","ui4","ui5","ui6","anh","excel","log","events"]   # thứ tự ghép bắt buộc
+XLSX_TAG='<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>'
+NACL_TAG='<script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl.min.js"></script>'
 def build(trial_days=0):
-    js="\n".join(rd(f"src/{m}.js") for m in MODS)
+    head=rd("assets/head.html")
+    css=rd("assets/fonts.css")+"\n"+rd("assets/extra.css")
+    head=head.replace("/*EXTRA-CSS*/\n/*END-EXTRA*/","/*EXTRA-CSS*/\n"+css+"\n/*END-EXTRA*/")
+    head=head.replace(XLSX_TAG,"<script>/* xlsx-js-style 1.2.0 – Apache-2.0 */\n"+rd("assets/vendor/xlsx.bundle.js")+"\n</script>")
+    head=head.replace(NACL_TAG,"<script>/* tweetnacl 1.0.3 – public domain */\n"+rd("assets/vendor/nacl.min.js")+"\n</script>")
+    js="".join(rd(f"src/{m}.js") for m in MODS)
     if trial_days:
         assert js.count("const TRIAL_TIME=0;")==1
         js=js.replace("const TRIAL_TIME=0;",f"const TRIAL_TIME={trial_days};")
-    return f"""<!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sổ nhân khẩu thôn</title>
-<style>
-{rd("assets/fonts.css")}
-{rd("assets/giaodien.css")}
-</style>
-<script>/* xlsx-js-style 1.2.0 – Apache-2.0 */
-{rd("assets/vendor/xlsx.bundle.js")}
-</script>
-<script>/* tweetnacl 1.0.3 – public domain */
-{rd("assets/vendor/nacl.min.js")}
-</script>
-</head>
-<body>
-<div id="app"></div>
-<script>
-(function(){{
-"use strict";
-{js}
-}})();
-</script>
-</body>
-</html>
-"""
+    return head+'<script>\n(function(){\n"use strict";\n'+js
 os.makedirs(os.path.join(B,"dist"),exist_ok=True)
-for name,days in [("SoNhanKhau_Thon.html",0),("SoNhanKhau_Thon_DungThu30Ngay.html",30)]:
-    open(os.path.join(B,"dist",name),"w",encoding="utf-8").write(build(days)); print("đã tạo dist/"+name)
+for name,kw in [("SoNhanKhau_Thon.html",{}),("SoNhanKhau_Thon_DungThu30Ngay.html",{"trial_days":30})]:
+    open(os.path.join(B,"dist",name),"w",encoding="utf-8").write(build(**kw)); print("đã tạo dist/"+name)
