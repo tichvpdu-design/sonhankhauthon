@@ -15,7 +15,8 @@ const isoD=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const todayISO=isoD(TODAY);
 function effDate(){const t=new Date(CY,TODAY.getMonth(),TODAY.getDate());if(S.lastSeen&&/^\d{4}-\d{2}-\d{2}$/.test(S.lastSeen)){const [y,m,d]=S.lastSeen.split("-").map(Number),ls=new Date(y,m-1,d);if(ls>t)return{d:ls,back:true}}return{d:t,back:false}}
 function noteSeen(){let ch=false;if(!S.lastSeen||todayISO>S.lastSeen){S.lastSeen=todayISO;ch=true}if(TRIAL_TIME&&!S.trialStart){S.trialStart=todayISO;ch=true}if(ch)persistSettings()}
-const hoCount=()=>new Set(P.filter(p=>p.tinhTrang!=="Lưu trữ").map(p=>String(p.maHo||"").trim()).filter(Boolean)).size;
+// Số hộ tính vào mức dùng thử: không tính hồ sơ lưu trữ, hộ không còn người
+function hoCount(L){const m={};for(const p of L||P){const k=String(p.maHo||"").trim();if(k&&!isArch(p))(m[k]=m[k]||[]).push(p)}return Object.values(m).filter(x=>!hoHet(x)).length}
 // Bản dùng thử theo thời gian: TRIAL_TIME ngày kể từ lần đầu mở (0 = bản thường, dùng thử theo số hộ)
 const TRIAL_TIME=0;
 const isoToDate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?new Date(+m[1],+m[2]-1,+m[3]):null};

@@ -47,7 +47,7 @@ function buildWB(empty){
   XLSX.utils.book_append_sheet(wb,sheetOf(`DANH SÁCH NHÂN KHẨU THÔN ${thon}, XÃ ${XA().toUpperCase()}`,["TT",...COLS.map(c=>c[1]),...(empty?[]:["Tuổi","Lớp năm học "+SY+"–"+(SY+1)])],
     sorted.map((p,i)=>[i+1,...COLS.map(([k,,t])=>cellOut(colVal(p,k),t)),ageOf(p)??"",schoolText(p)]),sorted.map(p=>p.quanHe==="Chủ hộ")),"Nhân khẩu");
   const hk=empty?[]:[...new Set([...households().map(h=>h[0]),...Object.keys(HH)])].sort((a,b)=>a.localeCompare(b,"vi",{numeric:true}));
-  XLSX.utils.book_append_sheet(wb,sheetOf(`HỒ SƠ HỘ GIA ĐÌNH THÔN ${thon}`,["TT",...HCOLS.map(c=>c[1]),...(empty?[]:["Chủ hộ"])],hk.map((h,i)=>[i+1,...HCOLS.map(([k,,t])=>k==="maHo"?h:cellOut(hoInfo(h)[k],t)),headOf(h)])),"Hồ sơ hộ");
+  XLSX.utils.book_append_sheet(wb,sheetOf(`HỒ SƠ HỘ GIA ĐÌNH THÔN ${thon}`,["TT",...HCOLS.map(c=>c[1]),...(empty?[]:["Chủ hộ"])],hk.map((h,i)=>[i+1,...HCOLS.map(([k,,t])=>k==="maHo"?h:cellOut(hoInfo(h)[k],t)),hoName(h)])),"Hồ sơ hộ");
   const sx=empty?[]:hk.flatMap(h=>(hoInfo(h).sxkd||[]).map(x=>[h,x.cap,x.giaiDoan]));
   XLSX.utils.book_append_sheet(wb,sheetOf(`HỘ SẢN XUẤT, KINH DOANH GIỎI THÔN ${thon}`,["TT",...SXH],sx.map((r,i)=>[i+1,...r])),"Hộ SXKD giỏi");
   const ngr=empty?[]:hk.flatMap(h=>ngLS(hoInfo(h)).slice().sort((a,b)=>a.nam-b.nam).map(x=>[h,+x.nam,x.dien]));
@@ -110,7 +110,7 @@ async function doImport(file){
   const mode=await ask(`Đọc được ${out.length} người`,`<p>${nh?`${nh} hồ sơ hộ, `:""}${nsx?`${nsx} danh hiệu hộ SXKD giỏi, `:""}${nht?`${nht} lượt được hỗ trợ, `:""}${nln?`${nln} lượt học nghề.`:""}</p>${bad?`<p>${bad} dòng có ngày sinh chưa đúng, sẽ hiện ở mục “Rà soát dữ liệu” để sửa.</p>`:""}${lech.length?`<p>${lech.length} hộ có mã chưa đúng mẫu ${esc(hoPrefix())}_số (VD: ${esc(lech[0])}). Sau khi nhập, vào “Cài đặt” bấm “Chuẩn hóa mã hộ”.</p>`:""}${P.length?`<p>Sổ hiện có ${P.length} người. Anh muốn thay toàn bộ hay thêm vào?</p>`:""}`,
     P.length?[{t:"Hủy",v:null},{t:"Thêm vào",v:"add"},{t:"Thay toàn bộ",v:"replace",cls:"primary"}]:[{t:"Hủy",v:null},{t:"Nhập",v:"replace",cls:"primary"}]);
   if(!mode)return;
-  if(hoLimited()){const nNew=new Set((mode==="replace"?out:P.concat(out)).map(p=>String(p.maHo||"").trim()).filter(Boolean)).size;
+  if(hoLimited()){const nNew=hoCount(mode==="replace"?out:P.concat(out));
     if(nNew>TRIAL_HO){await ask("Bản dùng thử không nhập được file này",`<p>File có ${new Set(out.map(p=>p.maHo)).size} hộ; sau khi nhập sổ sẽ có <b>${nNew} hộ</b>, vượt mức ${TRIAL_HO} hộ của bản dùng thử.</p><p>Vào <b>Cài đặt → Kích hoạt bản quyền</b> nhập mã kích hoạt rồi nhập lại file.</p>${LIC_CONTACT}`,[{t:"Đóng",v:0}]);return}}
   logAct("Nhập Excel","","",`${mode==="replace"?"Thay toàn bộ":"Thêm vào"}: ${out.length} người, ${Object.keys(hh).length} hồ sơ hộ (tệp ${file&&file.name||""})`);
   if(mode==="replace"){imgKeepIds(P,out);P=out;HH=hh}else{P=P.concat(out);for(const k in hh)HH[k]={...(HH[k]||{}),...hh[k],ngheoLS:hh[k].ngheoLS||(HH[k]||{}).ngheoLS,sxkd:[...((HH[k]||{}).sxkd||[]),...(hh[k].sxkd||[])],hoTro:[...((HH[k]||{}).hoTro||[]),...(hh[k].hoTro||[])]}}

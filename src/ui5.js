@@ -208,7 +208,7 @@ function openMove(x,mode){
   const old=x.maHo,mem=P.filter(m=>m.maHo===old&&m.id!==x.id&&isActive(m)).sort((a,b)=>(REL_ORDER[a.quanHe]??99)-(REL_ORDER[b.quanHe]??99));
   const isHead=x.quanHe==="Chủ hộ",tach=mode==="tach";
   if(tach&&isHead){ask("Không tách được",`<p><b>${esc(x.hoTen)}</b> đang là chủ hộ ${esc(old)}. Tách hộ dùng cho thành viên ra ở riêng.</p><p>Muốn chủ hộ này sang hộ khác, dùng <b>Chuyển sang hộ khác</b> (ứng dụng sẽ hỏi chủ hộ mới của hộ cũ).</p>`,[{t:"Đóng",v:0}]);return}
-  const newHo=tach?nextHo():"",others=Object.keys({...HH,...Object.fromEntries(P.map(p=>[p.maHo,1]))}).filter(h=>h&&h!==old).sort((a,b)=>a.localeCompare(b,"vi",{numeric:true}));
+  const newHo=tach?nextHo():"",het=new Set(households().filter(([,m])=>hoHet(m)).map(x=>x[0])),others=Object.keys({...HH,...Object.fromEntries(P.map(p=>[p.maHo,1]))}).filter(h=>h&&h!==old&&!het.has(h)).sort((a,b)=>a.localeCompare(b,"vi",{numeric:true}));
   const pick=mem.filter(m=>!(m.quanHe==="Chủ hộ"));
   const rows=pick.map(m=>`<tr><td class="c"><input type="checkbox" data-mv="${m.id}" aria-label="Chọn ${esc(m.hoTen)}"></td><td class="name">${nameHtml(m)}</td><td>${esc(m.ngaySinh)} (${ageOf(m)??"?"} tuổi)</td><td>${esc(m.quanHe)}</td><td>${relSel("rel_"+m.id,tach?relGuess(m,x):"",true)}</td></tr>`).join("");
   document.getElementById("layer").innerHTML=`<div class="overlay" data-act="bg"><div class="drawer" role="dialog" aria-modal="true" aria-labelledby="mvt">
@@ -217,7 +217,7 @@ function openMove(x,mode){
    ${tach?`<fieldset><legend>Hộ mới</legend><div class="fg">${fld("Mã hộ mới (tự cấp)",`<input type="text" readonly class="ro" value="${esc(newHo)}">`)}${fld("Chủ hộ mới",`<input type="text" readonly class="ro" value="${esc(x.hoTen)}">`)}${fld("Ngày tách hộ",inp("mvNgay","","dd/mm/yyyy – không bắt buộc"))}</div>
      <label class="ck" style="margin-top:8px"><input type="checkbox" name="mvCopy"> Sao chép thông tin nhà ở, điện, nước sạch, nhà tiêu, Internet, mạng di động từ hộ cũ</label></fieldset>`
    :`<fieldset><legend>Hộ chuyển đến</legend><div class="fg">
-     <div class="f full" style="grid-column:1/-1"><span>Chọn hộ *</span><input type="search" id="mvQ" placeholder="Gõ mã hộ hoặc tên chủ hộ để tìm"><select name="mvTo" id="mvTo" size="6" style="margin-top:6px">${others.map(h=>`<option value="${esc(h)}">${esc(h)} – ${esc(headOf(h)||"(chưa có chủ hộ)")}</option>`).join("")}</select></div>
+     <div class="f full" style="grid-column:1/-1"><span>Chọn hộ *</span><input type="search" id="mvQ" placeholder="Gõ mã hộ hoặc tên chủ hộ để tìm"><select name="mvTo" id="mvTo" size="6" style="margin-top:6px">${others.map(h=>`<option value="${esc(h)}">${esc(h)} – ${esc(hoName(h)||"(chưa có chủ hộ)")}</option>`).join("")}</select></div>
      ${fld("Quan hệ với chủ hộ mới *",relSel("mvRel","",false))}${fld("Ngày chuyển",inp("mvNgay","","dd/mm/yyyy – không bắt buộc"))}</div>
      ${isHead&&mem.length?`<div class="fg" style="margin-top:8px">${fld("Chủ hộ mới của hộ cũ "+esc(old)+" *",`<select name="mvHead"><option value="">— Chọn —</option>${mem.map(m=>`<option value="${m.id}">${esc(m.hoTen)} (${esc(m.quanHe)}, ${ageOf(m)??"?"} tuổi)</option>`).join("")}</select>`)}</div><p class="hint">Người này đang là chủ hộ. Sau khi chuyển, nên mở lại hộ ${esc(old)} để sửa quan hệ của các thành viên còn lại theo chủ hộ mới.</p>`:""}</fieldset>`}
    <fieldset><legend>${tach?"Thành viên cùng tách sang hộ mới":"Thành viên chuyển cùng (nếu có)"}</legend>

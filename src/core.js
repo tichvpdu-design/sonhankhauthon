@@ -90,8 +90,19 @@ function ageOf(p){const o=parseNS(p.ngaySinh);if(!o)return null;let a=CY-o.y;
 const yearAge=p=>{const o=parseNS(p.ngaySinh);return o?CY-o.y:null};
 const isActive=p=>!["Đã chuyển đi","Đã mất","Lưu trữ"].includes(p.tinhTrang);
 const isArch=p=>p.tinhTrang==="Lưu trữ";
-// 4.7: người đã chuyển đi khỏi thôn (gạch ngang tên); hộ đã chuyển đi = không còn ai cư trú, có người ghi chuyển đi
-const isDi=p=>p.tinhTrang==="Đã chuyển đi";
+// 4.7: người đã chuyển đi khỏi thôn (gạch ngang tên)
+const isDi=p=>p.tinhTrang==="Đã chuyển đi", isMat=p=>p.tinhTrang==="Đã mất";
+// Hộ không còn ai cư trú, chia theo việc xảy ra sau cùng (mem: mọi người của hộ, kể cả đã đi, đã mất):
+//  hoDi  – hộ đã chuyển đi khỏi thôn;
+//  hoHet – hộ không còn người: người ở lại sau cùng đã mất (VD người neo đơn), hoặc chỉ còn hồ sơ lưu trữ.
+// Thiếu ngày thì xét chủ hộ: chủ hộ chuyển đi là hộ chuyển đi.
+const ngSo=s=>{const o=parseNS(s);return o?o.y*1e4+(o.full?o.m*100+o.d:9999):0};
+function hoDi(mem){if(mem.some(isActive))return false;const D=mem.filter(isDi),M=mem.filter(isMat);if(!D.length||!M.length)return D.length>0;
+  const d=Math.max(...D.map(p=>ngSo(p.ngayDi))),m=Math.max(...M.map(p=>ngSo(p.ngayMat)));return d&&m?d>m:D.some(p=>p.quanHe==="Chủ hộ")}
+const hoHet=mem=>!mem.some(isActive)&&!hoDi(mem);
+// Người đại diện để gọi tên hộ không còn người: chủ hộ mất sau cùng, không có thì người mất sau cùng
+const hetNg=mem=>{const M=mem.filter(isMat).sort((a,b)=>ngSo(b.ngayMat)-ngSo(a.ngayMat));return M.find(p=>p.quanHe==="Chủ hộ")||M[0]||mem[0]};
+const hetText=mem=>{const M=mem.filter(isMat).sort((a,b)=>ngSo(b.ngayMat)-ngSo(a.ngayMat));return M.length?`Đã mất${M[0].ngayMat?" ngày "+M[0].ngayMat:""}`:"Chỉ còn hồ sơ lưu trữ"};
 const rowCls=p=>[isActive(p)?"":"off",isDi(p)?"moved":"",isArch(p)?"arch":"",p.quanHe==="Chủ hộ"?"chuho":""].filter(Boolean).join(" ");
 function gradeInfo(p){
   const o=parseNS(p.ngaySinh); if(!o)return null; const t=SY-o.y;

@@ -31,6 +31,9 @@ const ICON={
  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
  set:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>'
 };
+// Tên gọi của hộ kể cả khi không còn ai cư trú: "Tên chủ hộ (đã mất)", "Tên chủ hộ (đã chuyển đi)"
+function hoName(ho){const h=headOf(ho),mem=P.filter(p=>p.maHo===ho);if(h!=="—"||!mem.length||mem.some(isActive))return h;
+  if(hoDi(mem)){const p=anyHead(mem)||mem.find(isDi);return p.hoTen+" (đã chuyển đi)"}const p=hetNg(mem);return `${p.hoTen} (${isMat(p)?"đã mất":"lưu trữ"})`}
 function headOf(ho){const h=P.find(p=>p.maHo===ho&&p.quanHe==="Chủ hộ"&&isActive(p));return h?h.hoTen:"—"}
 const lastSx=ho=>{const L=(hoInfo(ho).sxkd||[]).filter(x=>x.cap).sort((a,b)=>gdStart(b.giaiDoan)-gdStart(a.giaiDoan)||CAPSX.indexOf(b.cap)-CAPSX.indexOf(a.cap));return L[0]};
 const SECT={

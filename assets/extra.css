@@ -349,6 +349,9 @@ tr.moved td.name{text-decoration:line-through;text-decoration-thickness:1.5px;te
 .hohead.isdi h2{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 70%,transparent);color:var(--muted)}
 .hohead.isdi .hhic{filter:grayscale(.85);opacity:.7}
 .hhacts .btn.danger svg{color:var(--red)}
+/* 4.8.2: hộ không còn người (đã mất) – chữ nhạt, không gạch ngang */
+.holist li.hohet .nm,.holist li.hohet .no,.hohead.ishet h2{color:var(--muted)}
+.hohead.ishet .hhic{filter:grayscale(.85);opacity:.7}
 .hohead.isdi .hc.red{white-space:normal}
 .hhacts .dinote{align-self:center;flex:1 1 260px}
 @media (max-width:640px){.hhacts .dinote{grid-column:1/-1}}

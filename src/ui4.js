@@ -194,7 +194,7 @@ function readHt(f){return [...f.querySelectorAll("[data-htr]")].map(r=>{const i=
 function openHousehold(ho){
   const h={...hoInfo(ho)};
   document.getElementById("layer").innerHTML=`<div class="overlay" data-act="bg"><div class="drawer" role="dialog" aria-modal="true" aria-labelledby="htitle">
-  <div class="drawer-h"><h3 id="htitle">Hồ sơ hộ số ${esc(ho)} – ${esc(headOf(ho))}</h3><button class="btn" data-act="close">Hủy</button><button class="btn primary" data-act="saveho">Lưu</button></div>
+  <div class="drawer-h"><h3 id="htitle">Hồ sơ hộ số ${esc(ho)} – ${esc(hoName(ho))}</h3><button class="btn" data-act="close">Hủy</button><button class="btn primary" data-act="saveho">Lưu</button></div>
   <form class="drawer-b" id="hf" autocomplete="off" onsubmit="return false">
    <fieldset><legend>Hộ nghèo, cận nghèo theo năm</legend>
     <div class="plnow" id="plNow"></div>
