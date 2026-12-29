@@ -22,7 +22,7 @@ function readLn(f){return [...f.querySelectorAll("[data-ln]")].map(r=>{const i=r
 function openPerson(p,presetHo,tab){
   const isNew=!p;
   p=p?{...p}:{id:uid(),maHo:presetHo||nextHo(),quanHe:presetHo?"Con":"Chủ hộ",tinhTrang:"Thường trú",danToc:presetHo?((P.find(x=>x.maHo===presetHo)||{}).danToc||cfg().mdDanToc||""):(cfg().mdDanToc||""),tonGiao:cfg().mdTonGiao||"",hoTen:"",ngaySinh:"",gioiTinh:""};
-  const hoList=[...new Set(P.map(x=>x.maHo).filter(Boolean))], gi=gradeInfo(p);
+  const gi=gradeInfo(p);
   document.getElementById("layer").innerHTML=`<div class="overlay" data-act="bg"><div class="drawer pfull" role="dialog" aria-modal="true" aria-labelledby="dtitle">
   <div class="drawer-top"><div class="drawer-h"><button type="button" class="btn" data-act="pback" id="pback">Quay lại</button><span id="pavn"></span><h3 id="dtitle"><span id="dname">${isNew?"Thêm nhân khẩu":esc(p.hoTen)}</span><span class="dsub" id="dsub"></span></h3><span class="pacts" id="pacts"></span></div>
   <div class="dtabs" role="tablist">${PTABS.map(([k,l],i)=>`<button type="button" role="tab" data-act="ptab" data-k="${k}" aria-selected="${i===0}">${l}</button>`).join("")}</div></div>
@@ -36,7 +36,7 @@ function openPerson(p,presetHo,tab){
    <fieldset data-tab="anh"><legend>Ảnh căn cước</legend>${IMG.ok?`<div class="anrow"><div class="cc" data-anhbox="t"></div><div class="cc" data-anhbox="s"></div></div>
     <div class="hint">Căn cước: chụp thẳng, đủ sáng, thấy rõ 4 góc thẻ. Ảnh được ghi khi bấm Lưu. Ảnh căn cước là dữ liệu cá nhân, chỉ chụp khi người đó đồng ý và cần cho công việc; không gửi cho người không có trách nhiệm.</div>`:`<div class="hint" style="clear:both">Trình duyệt này không cho lưu ảnh. Hãy dùng bản cài trên máy hoặc mở bằng Chrome, Edge (không ở chế độ ẩn danh).</div>`}</fieldset>
    <fieldset data-tab="co"><legend>Hộ gia đình, cư trú</legend><div class="fg">
-    ${fld("Mã hộ *",`<input type="text" name="maHo" value="${esc(p.maHo)}" list="holist"><datalist id="holist">${hoList.map(h=>`<option value="${esc(h)}">`).join("")}</datalist><div class="hint">Mã hộ mới tiếp theo: ${esc(nextHo())}</div>`)}
+    ${fld("Mã hộ (tự cấp)",`<input type="text" name="maHo" value="${esc(p.maHo||"")}" readonly tabindex="-1" class="ro" placeholder="Tự cấp khi lưu"><div class="hint">${isNew?(presetHo?"Thêm vào hộ này.":"Hộ mới, phần mềm tự cấp mã."):p.maHo?"Không sửa được. Đổi hộ thì dùng Tách hộ hoặc Chuyển sang hộ khác ở cuối trang.":"Chưa có mã. Bấm Lưu sẽ thành hộ mới; nếu thuộc hộ đã có thì dùng Chuyển sang hộ khác ở cuối trang."}</div>`)}
     ${fld("Chủ hộ",`<input type="text" id="chuHoView" readonly tabindex="-1" class="ro">`)}
     ${fld("Quan hệ với chủ hộ *",selX("quanHe",QUANHE,p.quanHe,"— Chọn —"))}${fld("Tình trạng cư trú",selX("tinhTrang",CUTRU,p.tinhTrang||"Thường trú"))}
     <div id="gMat">${fld("Ngày mất",inp("ngayMat",p.ngayMat,"dd/mm/yyyy"))}</div></div>
@@ -108,7 +108,7 @@ function openPerson(p,presetHo,tab){
      const show={ld:a==null||a>=15,nv:tmp.gioiTinh==="Nam"&&(a==null||(a>=15&&a<=35)||!!p.nvqs),dang:a==null||a>=16||!!p.dangVien,an:a==null||a>=14||!!p.anTT};
      const dr=f.closest(".drawer");for(const k in show){const b=dr.querySelector(`.dtabs [data-k="${k}"]`);if(b){b.hidden=!show[k];if(!show[k]&&b.getAttribute("aria-selected")==="true")setTab(f,"co")}}}
     {const mh=f.maHo.value.trim(),hd=P.filter(x=>x.maHo===mh&&x.quanHe==="Chủ hộ"&&x.id!==p.id),self=rx(f,"quanHe")==="Chủ hộ";
-     const txt=!mh?"Chưa nhập mã hộ":self?`${f.hoTen.value.trim()||"(người đang sửa)"} – chính người này`:hd.length?hd.map(x=>x.hoTen+(isActive(x)?"":" (đã "+(x.tinhTrang==="Đã mất"?"mất":"chuyển đi")+")")).join(", "):(P.some(x=>x.maHo===mh&&x.id!==p.id)?"Hộ chưa có chủ hộ":"Hộ mới (chưa có thành viên)");
+     const txt=!mh?"Chưa có mã hộ":self?`${f.hoTen.value.trim()||"(người đang sửa)"} – chính người này`:hd.length?hd.map(x=>x.hoTen+(isActive(x)?"":" (đã "+(x.tinhTrang==="Đã mất"?"mất":"chuyển đi")+")")).join(", "):(P.some(x=>x.maHo===mh&&x.id!==p.id)?"Hộ chưa có chủ hộ":"Hộ mới (chưa có thành viên)");
      document.getElementById("chuHoView").value=txt;document.getElementById("dsub").textContent=mh?`Hộ ${mh} – chủ hộ: ${txt}`:""}
     {const ct=f.ngayChinhThuc&&f.ngayChinhThuc.value.trim(),ts=f.querySelector('[name="ttDang"]');if(ts&&f.dangVien&&f.dangVien.checked){if(ct&&parseNS(ct)&&["Dự bị",""].includes(ts.value))ts.value="Chính thức";else if(!ct&&!ts.value&&f.ngayVaoDang.value.trim())ts.value="Dự bị"}}{const tt=rx(f,"tinhTrang");document.getElementById("gMat").hidden=tt!=="Đã mất";document.getElementById("gDi").hidden=!["Tạm vắng","Đã chuyển đi"].includes(tt);document.getElementById("lbDi").textContent=tt==="Đã chuyển đi"?"Ngày chuyển đi *":"Ngày đi"}
     const qh=rx(f,"quanHe"),isCha=qh==="Cháu"||qh==="Con",isNuoi=qh==="Con nuôi";document.getElementById("gCha").hidden=!isCha;document.getElementById("gNuoi").hidden=!isNuoi;
@@ -161,7 +161,7 @@ function readForm(){
   if(!rx(f,"danToc"))err.push("dân tộc");if(!rx(f,"tonGiao"))err.push("tôn giáo");
   if(rx(f,"tinhTrang")==="Đã chuyển đi"){const d=parseNS(v("ngayDi"));if(!v("ngayDi"))err.push("ngày chuyển đi (bắt buộc khi đã chuyển đi)");else if(d&&!d.full)err.push("ngày chuyển đi ghi đủ ngày, tháng, năm (dd/mm/yyyy)");else if(d&&toDate(v("ngayDi"))>TODAY)err.push("ngày chuyển đi không được ở tương lai")}const sdd=v("soDinhDanh").replace(/\s/g,"");if(sdd&&!/^\d{12}$/.test(sdd))err.push("số định danh phải đủ 12 chữ số");
   const dt=normPhone(v("dienThoai"));if(v("dienThoai")&&!dt)err.push("số điện thoại chưa đúng (10 chữ số, bắt đầu bằng 0)");
-  if(!v("maHo"))err.push("mã hộ");const qh=rx(f,"quanHe");if(!qh)err.push("quan hệ với chủ hộ");
+  const qh=rx(f,"quanHe");if(!qh)err.push("quan hệ với chủ hộ");
   if(qh==="Con"||qh==="Cháu")for(const [k,l] of [["bo","bố"],["me","mẹ"]]){const s=f[k+"Sel"].value;if(!s)err.push(l);else if(s==="_ngoai"&&!v(k+"Ten"))err.push("họ tên "+l)}
   if(qh==="Con nuôi"){const s=f.nuoi1Sel.value;if(!s||(s==="_ngoai"&&!v("nuoi1Ten")))err.push("người nhận nuôi")}
   if(o&&ageOf({ngaySinh:fmtNS(o)})<0)err.push("ngày sinh không được ở tương lai");
@@ -169,7 +169,7 @@ function readForm(){
   if(err.length){document.getElementById("perr").textContent="Cần nhập, sửa: "+err.join(", ")+".";setTab(f,err.some(e=>e.includes("Đảng")||e.includes("nhận thức"))?"dang":err.some(e=>e.includes("BHYT"))?"bh":err.some(e=>e.includes("chấp hành"))?"an":"co");return null}
   const lop=document.getElementById("lopSel").value,hocShown=!document.getElementById("fsHoc").hidden,nvShown=!document.getElementById("fsNV").hidden,dv=f.dangVien.checked;
   return {...p,hoTen:v("hoTen").replace(/\s+/g," "),tenKhac:v("tenKhac").replace(/\s+/g," "),ngaySinh:fmtNS(o),gioiTinh:g,danToc:rx(f,"danToc"),soDinhDanh:v("soDinhDanh").replace(/\s/g,""),dienThoai:normPhone(v("dienThoai")),sdtChinhChu:!!normPhone(v("dienThoai"))&&f.sdtChinhChu.checked,dinhDanh2:f.dinhDanh2.checked,
-    maHo:v("maHo")||nextHo(),quanHe:rx(f,"quanHe"),diHoc:hocShown?rx(f,"diHoc"):(p.diHoc||""),lopThucTe:hocShown&&lop&&rx(f,"diHoc")==="Đang đi học"?+lop:"",namHocGhi:hocShown&&lop&&rx(f,"diHoc")==="Đang đi học"?SY:"",
+    maHo:p.maHo||nextHo(),quanHe:rx(f,"quanHe"),diHoc:hocShown?rx(f,"diHoc"):(p.diHoc||""),lopThucTe:hocShown&&lop&&rx(f,"diHoc")==="Đang đi học"?+lop:"",namHocGhi:hocShown&&lop&&rx(f,"diHoc")==="Đang đi học"?SY:"",
     hocVan:rx(f,"hocVan"),daoTao:rx(f,"daoTao"),ngheNghiep:(ageOf({ngaySinh:fmtNS(o)})??99)>=15?rx(f,"ngheNghiep"):"",nvqs:nvShown?rx(f,"nvqs"):(p.nvqs||""),tinhTrang:rx(f,"tinhTrang"),ngayMat:rx(f,"tinhTrang")==="Đã mất"?v("ngayMat"):"",ngayDen:v("ngayDen"),noiDen:v("noiDen"),ngayDi:["Tạm vắng","Đã chuyển đi"].includes(rx(f,"tinhTrang"))?v("ngayDi"):"",noiDi:["Tạm vắng","Đã chuyển đi"].includes(rx(f,"tinhTrang"))?v("noiDi"):"",ghiChu:v("ghiChu"),
     dangVien:dv,ngayVaoDang:dv?v("ngayVaoDang"):"",ngayChinhThuc:dv?v("ngayChinhThuc"):"",soTheDang:dv?v("soTheDang"):"",chiBo:dv?v("chiBo"):"",ttDang:dv?((v("ngayChinhThuc")&&["Dự bị",""].includes(rx(f,"ttDang")))?"Chính thức":rx(f,"ttDang")):"",
     quanChung:!dv&&f.quanChung.checked,ngayHocNhanThuc:!dv&&f.quanChung.checked?v("ngayHocNhanThuc"):"",doanTheGT:!dv&&f.quanChung.checked?rx(f,"doanTheGT"):"",

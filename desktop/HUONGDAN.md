@@ -27,8 +27,8 @@ cd desktop && npm ci && npm run setup
 **Cách 3 – trên Windows:** cài Python 3, Node.js LTS, NSIS 3, Git for Windows rồi bấm đúp `desktop\TaoBoCai.bat`.
 
 Kết quả trong `desktop/release/`:
-- `CaiDat_SoTayCanBoThon_4.9.0.exe` – bản thường;
-- `CaiDat_SoTayCanBoThon_DungThu30Ngay_4.9.0.exe` – bản dùng thử 30 ngày.
+- `CaiDat_SoTayCanBoThon_4.9.1.exe` – bản thường;
+- `CaiDat_SoTayCanBoThon_DungThu30Ngay_4.9.1.exe` – bản dùng thử 30 ngày.
 
 Mở thử không đóng gói: `npm start`. Đổi số phiên bản: sửa `"version"` trong `desktop/package.json`.
 
