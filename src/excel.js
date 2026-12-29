@@ -7,6 +7,14 @@ const COLS=[["maHo","Mã hộ"],["hoTen","Họ và tên"],["tenKhac","Tên gọi
  ["bhytCo","Có thẻ BHYT"],["bhytMa","Mã số BHXH/BHYT"],["bhytDT","Đối tượng BHYT"],["bhytHan","Hạn thẻ BHYT"],["bhytNoi","Nơi KCB ban đầu"],
  ["anTT","Tiền án, tiền sự (tình trạng)"],["anTD","Tội danh, hành vi vi phạm"],["anHP","Hình phạt, biện pháp"],["anQD","Bản án, quyết định số"],["anXong","Ngày chấp hành xong"],["noiLam","Nơi làm việc"],["nhuCau","Nhu cầu học nghề"]];
 const HCOLS=[["maHo","Mã hộ"],["phanLoai","Phân loại hộ"],["namRaSoat","Năm rà soát"],["nguyenNhan","Nguyên nhân nghèo","a"],["thieuHut","Chỉ số thiếu hụt","a"],["loaiNha","Loại nhà ở"],["nuocSach","Nước sinh hoạt hợp vệ sinh"],["nhaTieu","Nhà tiêu hợp vệ sinh"],["coDien","Có điện lưới"],["internet","Internet (nhà mạng)","a"],["songNet","Chất lượng sóng Internet"],["diDong","Mạng di động","a"],["songDD","Chất lượng sóng di động"],["ghiChu","Ghi chú hộ"]];
+// Cột hộ chỉ có trong tệp Excel của phần mềm Sổ tay trưởng thôn số (tên cột phải trùng với phần mềm đó).
+// Phần mềm này không hiện, không xuất các cột này, chỉ đọc khi nhập để không làm mất số liệu của Sổ tay.
+const HCOLS_ST=[["dienTich","Diện tích nhà ở (m2)"],["xuLyRac","Xử lý rác thải"],["chiSo12","Chỉ số thiếu hụt 2026-2030","a"],["datRuong","Đất ruộng"],["datNuong","Đất nương"],["datRung","Đất rừng"],["trau","Trâu (con)"],["bo","Bò (con)"],["ngua","Ngựa (con)"],["de","Dê (con)"],["lon","Lợn (con)"],["giaCam","Gia cầm (con)"],["cho","Chó, mèo (con)"],["gdvh","Năm đạt gia đình văn hóa","a"]];
+// Thay toàn bộ sổ bằng tệp Excel: mục của Sổ tay mà tệp không có cột thì giữ theo sổ đang có. Chỉ giữ khi đúng là hộ cũ
+// (cùng mã hộ và còn ít nhất 1 người trùng họ tên hoặc số định danh), để không gán nhầm sang hộ khác; bỏ qua hộ thử.
+function giuCotST(out,hh){const id=p=>[p.maHo+"|"+norm(p.hoTen),p.soDinhDanh&&p.maHo+"|"+p.soDinhDanh].filter(Boolean),co=new Set(out.flatMap(id)),thu=new Set(demoHos());
+  for(const ho of new Set(P.filter(p=>id(p).some(k=>co.has(k))).map(p=>p.maHo))){const cu=HH[ho];if(!cu||thu.has(ho))continue;
+    for(const [k] of HCOLS_ST)if(arr(cu[k]).length){const m=hh[ho]||(hh[ho]={sxkd:[]});if(!(k in m))m[k]=cu[k]}}}
 const SXH=["Mã hộ","Cấp công nhận","Giai đoạn"];
 const NGH=["Mã hộ","Năm","Diện hộ"];
 const HTH=["Mã hộ","Năm","Chương trình, hình thức hỗ trợ","Nội dung hỗ trợ","Giá trị (đồng)"];
@@ -91,8 +99,8 @@ async function doImport(file){
   if(!out.length){toast("File không có dòng dữ liệu nào.");return}
   resolveParents(out);
   const hh={},Hs=findTable(wb,["Mã hộ","Phân loại hộ"]);
-  if(Hs){const hi={};HCOLS.forEach(([k,l])=>{const i=Hs.hdr.indexOf(norm(l));if(i>=0)hi[k]=i});
-    for(const r of Hs.rows){let ho=String(r[hi.maHo]??"").trim();if(!ho)continue;if(/^\d+$/.test(ho))ho=fmtHo(+ho);const h={};for(const [k,,t] of HCOLS)if(k!=="maHo"&&hi[k]!=null)h[k]=cellIn(r[hi[k]],t);h.sxkd=[];hh[ho]=h}}
+  if(Hs){const hi={},HC=[...HCOLS,...HCOLS_ST];HC.forEach(([k,l])=>{const i=Hs.hdr.indexOf(norm(l));if(i>=0)hi[k]=i});
+    for(const r of Hs.rows){let ho=String(r[hi.maHo]??"").trim();if(!ho)continue;if(/^\d+$/.test(ho))ho=fmtHo(+ho);const h={};for(const [k,,t] of HC)if(k!=="maHo"&&hi[k]!=null)h[k]=cellIn(r[hi[k]],t);h.sxkd=[];hh[ho]=h}}
   const Sx=findTable(wb,["Mã hộ","Cấp công nhận"]);let nsx=0;
   if(Sx){const g=n=>Sx.hdr.indexOf(norm(n));for(const r of Sx.rows){let ho=String(r[g("Mã hộ")]??"").trim();if(!ho)continue;if(/^\d+$/.test(ho))ho=fmtHo(+ho);
     let gd=g("Giai đoạn")>=0?String(r[g("Giai đoạn")]??"").trim():"";if(!gd&&g("Năm")>=0&&/^\d{4}$/.test(String(r[g("Năm")]).trim()))gd=periodOf(String(r[g("Năm")]).trim());
@@ -113,7 +121,8 @@ async function doImport(file){
   if(hoLimited()){const nNew=hoCount(mode==="replace"?out:P.concat(out));
     if(nNew>TRIAL_HO){await ask("Bản dùng thử không nhập được file này",`<p>File có ${new Set(out.map(p=>p.maHo)).size} hộ; sau khi nhập sổ sẽ có <b>${nNew} hộ</b>, vượt mức ${TRIAL_HO} hộ của bản dùng thử.</p><p>Vào <b>Cài đặt → Kích hoạt bản quyền</b> nhập mã kích hoạt rồi nhập lại file.</p>${LIC_CONTACT}`,[{t:"Đóng",v:0}]);return}}
   logAct("Nhập Excel","","",`${mode==="replace"?"Thay toàn bộ":"Thêm vào"}: ${out.length} người, ${Object.keys(hh).length} hồ sơ hộ (tệp ${file&&file.name||""})`);
-  if(mode==="replace"){imgKeepIds(P,out);P=out;HH=hh}else{P=P.concat(out);for(const k in hh)HH[k]={...(HH[k]||{}),...hh[k],ngheoLS:hh[k].ngheoLS||(HH[k]||{}).ngheoLS,sxkd:[...((HH[k]||{}).sxkd||[]),...(hh[k].sxkd||[])],hoTro:[...((HH[k]||{}).hoTro||[]),...(hh[k].hoTro||[])]}}
+  if(mode==="replace"){imgKeepIds(P,out);giuCotST(out,hh);P=out;HH=hh}else{P=P.concat(out);for(const k in hh)for(const [c] of HCOLS_ST)if(!arr(hh[k][c]).length)delete hh[k][c];   // ô trống trong tệp không xóa số đang có
+    for(const k in hh)HH[k]={...(HH[k]||{}),...hh[k],ngheoLS:hh[k].ngheoLS||(HH[k]||{}).ngheoLS,sxkd:[...((HH[k]||{}).sxkd||[]),...(hh[k].sxkd||[])],hoTro:[...((HH[k]||{}).hoTro||[]),...(hh[k].hoTro||[])]}}
   for(const k in HH)if(HH[k]&&HH[k].ngheoLS===undefined)delete HH[k].ngheoLS;refreshPL();
   persist([],true);toast(`Đã nhập ${out.length} người.`);route="ho";render();
 }
