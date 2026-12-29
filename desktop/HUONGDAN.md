@@ -15,7 +15,7 @@ SoNhanKhauThon_src/
 
 ## 2. Tạo tệp cài đặt
 
-**Cách 1 – GitHub tự dựng (khuyên dùng):** đẩy mã lên kho GitHub, quy trình `.github/workflows/build-exe.yml` tự tạo 2 bộ cài; tải ở thẻ **Actions** (mục Artifacts) hoặc **Releases** nếu đẩy thẻ `v4.8.3`.
+**Cách 1 – GitHub tự dựng (khuyên dùng):** đẩy mã lên kho GitHub, quy trình `.github/workflows/build-exe.yml` tự tạo 2 bộ cài; tải ở thẻ **Actions** (mục Artifacts) hoặc **Releases** nếu đẩy thẻ `v4.9.0`.
 
 **Cách 2 – trên máy Linux:** cần Python 3, Node.js 22, NSIS (`apt install nsis`):
 
@@ -27,8 +27,8 @@ cd desktop && npm ci && npm run setup
 **Cách 3 – trên Windows:** cài Python 3, Node.js LTS, NSIS 3, Git for Windows rồi bấm đúp `desktop\TaoBoCai.bat`.
 
 Kết quả trong `desktop/release/`:
-- `CaiDat_SoNhanKhauThon_4.8.3.exe` – bản thường;
-- `CaiDat_SoNhanKhauThon_DungThu30Ngay_4.8.3.exe` – bản dùng thử 30 ngày.
+- `CaiDat_SoNhanKhauThon_4.9.0.exe` – bản thường;
+- `CaiDat_SoNhanKhauThon_DungThu30Ngay_4.9.0.exe` – bản dùng thử 30 ngày.
 
 Mở thử không đóng gói: `npm start`. Đổi số phiên bản: sửa `"version"` trong `desktop/package.json`.
 
@@ -45,7 +45,8 @@ Mở thử không đóng gói: `npm start`. Đổi số phiên bản: sửa `"ve
 - Mỗi lần thay đổi, ứng dụng tự ghi sau khoảng 0,4 giây. Cách ghi an toàn: ghi ra tệp tạm rồi mới thay tệp chính; giữ bản liền trước `data.prev.json`.
 - Mỗi ngày tự sao lưu một bản vào `DuLieu\SaoLuu\data_YYYY-MM-DD.json`, giữ 60 bản gần nhất.
 - Ảnh đại diện, ảnh căn cước lưu ở `DuLieu\Anh\<mã người>.<av|t|s>.jpg`, **không** nằm trong `data.json` và bản sao lưu hằng ngày; sao lưu bằng nút **Sao lưu ảnh** ở mục Nhập, xuất dữ liệu.
-- Menu **Tệp**: Sao lưu dữ liệu ra tệp…, Khôi phục từ bản sao lưu…, Mở thư mục dữ liệu.
+- Sổ thu, chi của thôn nằm trong cùng tệp `data.json`, ở khóa riêng `thu-chi-v1`, nên có trong bản sao lưu hằng ngày và tệp sao lưu ở menu Tệp.
+- Menu **Tệp**: Sao lưu dữ liệu ra tệp…, Khôi phục từ bản sao lưu…, Mở thư mục dữ liệu. Khôi phục từ tệp không có thu, chi (tệp của Sổ tay trưởng thôn số, bản sao lưu trước 4.9.0) thì thu, chi đang có trên máy được giữ nguyên.
 - Gỡ cài đặt hoặc cài bản mới **không xóa** dữ liệu.
 - Chỉ mở được một cửa sổ ứng dụng cùng lúc, để tránh hai nơi cùng ghi dữ liệu.
 - Sao lưu, trao đổi bằng file Excel trong ứng dụng vẫn dùng như cũ.

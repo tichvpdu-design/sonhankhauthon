@@ -151,4 +151,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-tc]");if(!
 document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.tcs;if(!k)return;TCS[k]=k==="nam"?+e.target.value:e.target.value;render()});
 document.addEventListener("input",e=>{if(e.target.id==="tcq"){TCS.q=e.target.value;document.getElementById("tcRows").innerHTML=tcGopRows(tcGop(TCS.gop))}});
 // Chuẩn hóa mã hộ: đổi theo ở sổ thu, chi
+// Các mã hộ đang có trong khoản đóng góp: không cấp lại cho hộ mới, tránh tính nhầm tiền của hộ cũ (nextHo)
+const tcMaHo=()=>TC.gop.flatMap(g=>Object.keys(g.ds));
+// Bỏ hộ thử khỏi các khoản đóng góp; khoản chỉ có hộ thử thì xóa cả khoản. Trả về số lần nộp đã bỏ
+function tcXoaHo(D){const n=TC.quy.length,co=TC.gop.some(g=>Object.keys(g.ds).some(h=>D.has(h)));if(!co)return 0;TC.quy=TC.quy.filter(x=>!(x.gop&&D.has(x.ho)));for(const g of TC.gop)for(const h of D){delete g.ds[h];delete g.mien[h]}TC.gop=TC.gop.filter(g=>Object.keys(g.ds).length);tcSave();return n-TC.quy.length}
 function tcDoiMa(map){let n=0;for(const x of TC.quy)if(map[x.ho]){x.ho=map[x.ho];n++}for(const g of TC.gop)for(const k of ["ds","mien"]){const o={};for(const h in g[k]){o[map[h]||h]=g[k][h];if(map[h])n++}g[k]=o}if(n)tcSave()}

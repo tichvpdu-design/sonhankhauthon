@@ -126,7 +126,7 @@ const hoPrefix=()=>thonCode(S.thon);
 const hoRe=()=>new RegExp("^"+hoPrefix()+"_(\\d{3,})$");
 const fmtHo=n=>hoPrefix()+"_"+String(n).padStart(3,"0");
 // Mã hộ mới: lấp số còn thiếu nhỏ nhất, không thiếu thì tạo số tiếp theo
-function nextHo(){const re=hoRe(),used=new Set();for(const c of [...P.map(p=>p.maHo),...Object.keys(HH)]){const m=String(c||"").match(re);if(m)used.add(+m[1])}let n=1;while(used.has(n))n++;return fmtHo(n)}
+function nextHo(){const re=hoRe(),used=new Set();for(const c of [...P.map(p=>p.maHo),...Object.keys(HH),...tcMaHo()]){const m=String(c||"").match(re);if(m)used.add(+m[1])}let n=1;while(used.has(n))n++;return fmtHo(n)}
 function badCodes(){if(!S.thon)return[];const re=hoRe();return [...new Set(P.map(p=>p.maHo).filter(Boolean))].filter(c=>!re.test(c))}
 // Đổi các mã hộ chưa đúng mẫu sang <MãThôn>_NNN, giữ số cũ nếu còn trống
 function normalizeCodes(){const re=hoRe(),codes=[...new Set([...P.map(p=>p.maHo),...Object.keys(HH)])].filter(Boolean);

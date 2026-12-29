@@ -1,4 +1,4 @@
-# Mã nguồn ứng dụng Sổ nhân khẩu thôn – phiên bản 4.8.3
+# Mã nguồn ứng dụng Sổ nhân khẩu thôn – phiên bản 4.9.0
 
 Bộ mã nguồn dạng thư mục: sửa các tệp trong `src/`, `assets/` rồi chạy `python3 build.py` để dựng lại ứng dụng (thư mục `dist/`); tạo tệp cài đặt `.exe` theo `installer/HUONGDAN.md`.
 
@@ -8,8 +8,8 @@ Bộ mã nguồn dạng thư mục: sửa các tệp trong `src/`, `assets/` r�
 
 ## 1. Tổng quan kỹ thuật
 
-- Ứng dụng là **một tệp HTML duy nhất**, chạy trong Chrome hoặc Edge, không cần máy chủ, không cần Internet. Dữ liệu lưu trong `localStorage` của trình duyệt (khóa `nhankhau-thon-v1`), sao lưu, trao đổi bằng file Excel.
-- Mã JavaScript chia thành 12 mô-đun, ghép tuần tự vào một hàm tự chạy `(function(){ "use strict"; … })()` – các mô-đun dùng chung phạm vi, nên **thứ tự ghép quan trọng**.
+- Ứng dụng là **một tệp HTML duy nhất**, chạy trong Chrome hoặc Edge, không cần máy chủ, không cần Internet. Dữ liệu lưu trong `localStorage` của trình duyệt (khóa `nhankhau-thon-v1`; thu, chi của thôn ở khóa `thu-chi-v1`), sao lưu, trao đổi bằng file Excel.
+- Mã JavaScript chia thành 13 mô-đun, ghép tuần tự vào một hàm tự chạy `(function(){ "use strict"; … })()` – các mô-đun dùng chung phạm vi, nên **thứ tự ghép quan trọng**.
 - Giao diện: HTML sinh bằng chuỗi mẫu (template string); mọi nút có thuộc tính `data-act`, xử lý tập trung ở `events.js`.
 - Dữ liệu chính: `P` (mảng nhân khẩu), `HH` (đối tượng hồ sơ hộ theo mã hộ), `S` (cài đặt: tên thôn, xã, tỉnh, mốc tuổi, mã kích hoạt, bộ lọc đã lưu), `LOG` (nhật ký).
 
@@ -27,8 +27,9 @@ Bộ mã nguồn dạng thư mục: sửa các tệp trong `src/`, `assets/` r�
 | `ui4.js` | Biểu mẫu nhân khẩu 07 thẻ (openPerson, readForm), hồ sơ hộ (openHousehold), hộp thoại (ask, askText) |
 | `ui5.js` | Trang Nhân khẩu: bộ lọc 04 nhóm (FDEF), lọc nhanh, lưu bộ lọc, chọn cột, xuất danh sách lọc; nhắc việc theo tháng; biến động; nhập nhanh cả hộ; tách hộ, chuyển khẩu |
 | `ui6.js` | Lọc nâng cao (80 trường, VÀ/HOẶC); cập nhật danh sách hộ nghèo, cận nghèo theo năm cho cả thôn (ngWarn, ngYearSave); gia hạn thẻ BHYT hàng loạt (openBhytBulk) |
-| `anh.js` | Ảnh đại diện, ảnh 2 mặt căn cước: thu nhỏ, xoay, xem; lưu ở IndexedDB (bản HTML) hoặc `DuLieu\Anh` (bản cài trên máy); sao lưu, khôi phục ảnh; giữ ảnh khi nhập lại Excel (imgKeepIds) |
+| `anh.js` | Ảnh đại diện, ảnh 2 mặt căn cước: thu nhỏ, xoay, xem; đổi ảnh ngay ở trang cá nhân, trang hộ (avNut, avDoi); lưu ở IndexedDB (bản HTML) hoặc `DuLieu\Anh` (bản cài trên máy); sao lưu, khôi phục ảnh; giữ ảnh khi nhập lại Excel (imgKeepIds) |
 | `excel.js` | Xuất, nhập Excel (6 sheet + Nhật ký), định dạng ô, tự cập nhật file Excel khi lưu (File System Access API) |
+| `thuchi.js` | Thu, chi của thôn: sổ quỹ, khoản đóng góp của hộ (theo hộ, nhân khẩu, lao động), bảng công khai, in phiếu, khóa sổ năm; lưu ở khóa riêng `thu-chi-v1` (đối tượng TC); nút bấm dùng thuộc tính `data-tc`, xử lý ở TCA |
 | `log.js` | Nhật ký chỉnh sửa (logAct, diffPerson, diffHo) |
 | `events.js` | Tạo 90 hộ thử (DEMO_HO, demoBuild, makeDemo – dữ liệu giả định); toàn bộ xử lý sự kiện (bấm nút data-act, thay đổi ô), khởi động ứng dụng |
 | `build.py` | Ghép các phần thành tệp HTML hoàn chỉnh (mục 7) |
@@ -52,7 +53,7 @@ Bộ mã nguồn dạng thư mục: sửa các tệp trong `src/`, `assets/` r�
 SoNhanKhauThon_src/
 ├── README.md              tệp này
 ├── build.py               dựng ứng dụng → dist/
-├── src/                   12 mô-đun JavaScript (ghép theo thứ tự trong build.py)
+├── src/                   13 mô-đun JavaScript (ghép theo thứ tự trong build.py)
 ├── assets/
 │   ├── head.html          phần đầu trang + CSS gốc (có chỗ chèn /*EXTRA-CSS*/)
 │   ├── extra.css          CSS bổ sung (giao diện 3.7 – 4.7)
@@ -97,6 +98,7 @@ Khóa bí mật cấp mã kích hoạt **không** có trong bộ mã nguồn; t�
 
 | Phiên bản | Ngày | Nội dung |
 | --- | --- | --- |
+| 4.9.0 | 12/2026 | Thêm mục **Thu, chi của thôn**: sổ quỹ nhiều quỹ, phiếu thu, phiếu chi; khoản đóng góp tính theo hộ, nhân khẩu hoặc lao động, miễn cho hộ nghèo, cận nghèo hoặc từng hộ, nộp nhiều lần; bảng công khai theo kỳ, danh sách nộp, xuất Excel, khóa sổ năm; trang hộ hiện khoản còn thiếu, trang Tổng quan nhắc khoản sắp đến hạn. Ảnh đại diện hiện to ở trang thông tin cá nhân, ảnh chủ hộ ở trang hộ, đổi ảnh ngay bên ngoài. Khôi phục từ tệp không có thu, chi thì giữ thu, chi đang có. Không đổi khóa dữ liệu nhân khẩu, cột Excel, phần mã kích hoạt. |
 | 4.8.3 | 12/2026 | Sửa lỗi nhập Excel kiểu “Thay toàn bộ” làm mất các mục do phần mềm Sổ tay trưởng thôn số ghi: tệp do Sổ tay xuất thì đọc đủ các cột đó, tệp không có thì giữ theo sổ đang có. Sửa lỗi lưu hồ sơ hộ làm mất phân loại “Không thuộc diện” và năm rà soát. Không đổi khóa dữ liệu, cột Excel xuất ra, phần mã kích hoạt. |
 | 4.8.2 | 12/2026 | Sửa lỗi lưu hồ sơ hộ làm mất các mục do phần mềm Sổ tay trưởng thôn số ghi (diện tích nhà, xử lý rác, 12 chỉ số thiếu hụt, đất ruộng, đất nương, đất rừng, vật nuôi, gia đình văn hóa). Sửa số hộ “thoát từ hộ nghèo”, “thoát từ hộ cận nghèo” đếm thiếu sau khi lưu hồ sơ hộ. Hộ mà người cuối cùng đã mất (VD người neo đơn) tách xuống mục **Hộ không còn người** cuối danh sách hộ, ghi tên và ngày mất; không còn trong bảng cập nhật hộ nghèo theo năm, không tính vào mức 100 hộ dùng thử; sheet “Hồ sơ hộ” của Excel ghi thêm “(đã mất)”, “(đã chuyển đi)” sau tên chủ hộ. Sửa lỗi hộ có con chuyển đi từ trước bị ghi là hộ đã chuyển đi khi người ở lại mất; sửa lỗi bản dùng thử đủ 100 hộ không lưu được hồ sơ của hộ chỉ có 1 người. Không đổi khóa dữ liệu, cột Excel, phần mã kích hoạt. |
 | 4.8.1 | 12/2026 | Trang thông tin cá nhân hiện toàn màn hình, có nút **Quay lại**; mặc định khóa (chỉ xem), bấm **Sửa thông tin** mới sửa được; hỏi lại khi rời đi mà chưa lưu. Bố cục riêng cho màn hình Full HD (1920×1080). Trang hộ hiện đủ các nút trên một hàng, hết chỗ mới gom vào “Thao tác khác”. |

@@ -15,6 +15,7 @@ const PREV_FILE = path.join(DATA_DIR, 'data.prev.json');
 const BACKUP_DIR = path.join(DATA_DIR, 'SaoLuu');
 const IMG_DIR = path.join(DATA_DIR, 'Anh');      // ảnh đại diện, ảnh căn cước
 const KEEP_BACKUPS = 60;
+const TC_KEY = 'thu-chi-v1';                      // sổ thu, chi của thôn: lưu riêng, tệp của Sổ tay trưởng thôn số không có
 
 let win = null;
 let store = {};          // { khóa localStorage: giá trị }
@@ -155,15 +156,18 @@ async function restore() {
   try { data = readJson(r.filePaths[0]); } catch (e) {
     dialog.showErrorBox(APP_NAME, 'Tệp không đúng định dạng dữ liệu của ứng dụng.'); return;
   }
+  const giuTC = !(TC_KEY in data) && store[TC_KEY];   // tệp không có thu, chi thì giữ phần đang có trên máy
   const ok = dialog.showMessageBoxSync(win, {
     type: 'warning', buttons: ['Khôi phục', 'Hủy'], defaultId: 1, cancelId: 1, title: APP_NAME,
     message: 'Thay toàn bộ dữ liệu hiện tại bằng bản sao lưu đã chọn?',
-    detail: 'Dữ liệu hiện tại được tự lưu một bản tại thư mục SaoLuu trước khi thay.'
+    detail: (giuTC ? 'Tệp này không có phần thu, chi của thôn: thu, chi đang có trên máy được giữ nguyên.\n\n' : TC_KEY in data ? 'Thu, chi của thôn cũng được thay theo tệp này.\n\n' : '') +
+      'Dữ liệu hiện tại được tự lưu một bản tại thư mục SaoLuu trước khi thay.'
   });
   if (ok !== 0) return;
   flush();
   if (fs.existsSync(DATA_FILE)) fs.copyFileSync(DATA_FILE, path.join(BACKUP_DIR, 'truoc-khoi-phuc_' + stamp(true) + '.json'));
   gen++;                                         // trang cũ gửi dữ liệu cũ khi tải lại: không nhận nữa
+  if (giuTC) data[TC_KEY] = giuTC;
   store = data; loadFailed = false; dirty = true; flush();
   win.webContents.reloadIgnoringCache();
 }
