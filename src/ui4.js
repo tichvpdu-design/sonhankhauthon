@@ -214,7 +214,11 @@ function openHousehold(ho){
   </form></div></div>`;
   const f=document.getElementById("hf");f._ho=ho;document.getElementById("sxBox").innerHTML=sxRows(h.sxkd||[]);{const hb=document.getElementById("ngBox");if(hb){migrateNg(h);hb.innerHTML=ngRows(ngLS(h).slice().sort((a,b)=>a.nam-b.nam));document.getElementById("plNow").innerHTML=ngNowText(ngLS(h))}}document.getElementById("htBox").innerHTML=htRows(h.hoTro||[]);
 }
-function readHo(){const f=document.getElementById("hf");const ngL=readNg(f),plv=plOf({ngheoLS:ngL});return{ngheoLS:ngL,phanLoai:plv,namRaSoat:ngL.length?ngL[ngL.length-1].nam:"",nguyenNhan:rmx(f,"nguyenNhan"),thieuHut:rmx(f,"thieuHut"),loaiNha:rx(f,"loaiNha"),nuocSach:rx(f,"nuocSach"),nhaTieu:rx(f,"nhaTieu"),coDien:rx(f,"coDien"),internet:(L=>L.includes("Không sử dụng")&&L.length>1?L.filter(x=>x!=="Không sử dụng"):L)(rmx(f,"internet")),diDong:(L=>L.includes("Không sử dụng")&&L.length>1?L.filter(x=>x!=="Không sử dụng"):L)(rmx(f,"diDong")),songNet:rx(f,"songNet"),songDD:rx(f,"songDD"),sxkd:readSx(f),hoTro:readHt(f),ghiChu:f.ghiChuHo.value.trim()}}
+// Lưu hồ sơ hộ: giữ các trường không có trên biểu mẫu này, do phần mềm Sổ tay trưởng thôn số ghi
+// (dienTich, xuLyRac, chiSo12, datRuong, datNuong, datRung, trau, bo, ngua, de, lon, giaCam, cho, gdvh).
+// Riêng dấu demo phải bỏ: hộ thử đã sửa thành hộ thật mà còn dấu này thì nút Xóa hộ thử sẽ xóa cả hộ.
+function mergeHo(cu,moi){const {demo,...giu}=cu||{};return{...giu,...moi}}
+function readHo(){const f=document.getElementById("hf");const ngL=readNg(f),plv=plOf({ngheoLS:ngL}),truoc=ngL.find(x=>+x.nam===ngRefY({ngheoLS:ngL})-1);return{ngheoLS:ngL,phanLoai:plv,thoatTu:plv==="Hộ mới thoát nghèo"&&truoc?truoc.dien:"",namRaSoat:ngL.length?ngL[ngL.length-1].nam:"",nguyenNhan:rmx(f,"nguyenNhan"),thieuHut:rmx(f,"thieuHut"),loaiNha:rx(f,"loaiNha"),nuocSach:rx(f,"nuocSach"),nhaTieu:rx(f,"nhaTieu"),coDien:rx(f,"coDien"),internet:(L=>L.includes("Không sử dụng")&&L.length>1?L.filter(x=>x!=="Không sử dụng"):L)(rmx(f,"internet")),diDong:(L=>L.includes("Không sử dụng")&&L.length>1?L.filter(x=>x!=="Không sử dụng"):L)(rmx(f,"diDong")),songNet:rx(f,"songNet"),songDD:rx(f,"songDD"),sxkd:readSx(f),hoTro:readHt(f),ghiChu:f.ghiChuHo.value.trim()}}
 
 function closeLayer(){document.getElementById("layer").innerHTML=""}
 function ask(title,msg,btns){return new Promise(res=>{
