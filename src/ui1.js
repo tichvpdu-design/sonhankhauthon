@@ -5,6 +5,7 @@ let NK0=null;
 const HO={q:"",sel:null};
 const PAGE=50;
 const ICON={
+ tien:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7.5V18a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 18V9a1.5 1.5 0 0 0-1.5-1.5H4zm0 0A2 2 0 0 1 6 4.5h11v3"/><path d="M20 11.5h-4a2 2 0 0 0 0 4h4"/></svg>',
  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
  ho:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
  nk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.5c2.6.2 4.4 1.9 5 4.5"/></svg>',
@@ -72,7 +73,7 @@ function renderSide(){
   const badgeOf=(c,cls)=>{cls=cls||"cnt";if(!c)return"";if(c.red)return`<span class="${cls} red" title="${c.red} vi phạm, ${c.amber} cần kiểm tra">${c.red+c.amber}</span>`;if(c.amber)return`<span class="${cls} amber" title="${c.amber} cần kiểm tra">${c.amber}</span>`;return c.blue?`<span class="${cls}" title="${c.blue} nhắc việc">${c.blue}</span>`:""};
   const g=route.startsWith("g:")?route.slice(2):"";
   const mg=mgOf(g),M=(k,t,ic)=>["g:"+(MSUB[k]||MG[k][0]),t,ic,sum(MG[k]),mg===k];
-  const SB=[["Quản lý",[["home","Tổng quan","home",null,route==="home"],["ho","Hộ gia đình","ho",null,route==="ho"],["nk","Nhân khẩu","nk",null,route==="nk"],["g:cutru","Biến động cư trú","cutru",cnt.cutru,g==="cutru"]]],
+  const SB=[["Quản lý",[["home","Tổng quan","home",null,route==="home"],["ho","Hộ gia đình","ho",null,route==="ho"],["nk","Nhân khẩu","nk",null,route==="nk"],["g:cutru","Biến động cư trú","cutru",cnt.cutru,g==="cutru"],["tc","Thu, chi của thôn","tien",{red:0,amber:tcCanNhac().length,blue:0},route==="tc"]]],
     ["Theo dõi",[M("viec","Việc cần làm","nhac"),M("cs","Nghèo, chính sách","ngheo"),M("ld","Lao động, đời sống","ld"),["g:dang",SECT.dang.nav,"dang",cnt.dang,g==="dang"],["g:an",SECT.an.nav,"an",cnt.an,g==="an"]]],
     ["Hệ thống",[["io","Nhập, xuất dữ liệu","io",null,route==="io"],["set","Cài đặt","set",null,route==="set"||route==="log"]]]];
   const L=LIC();
@@ -97,7 +98,7 @@ function vLog(){const L=LOG.slice().reverse(),N=1000;
 
 /* ---------- Biểu tượng cho nút: gắn tự động theo chức năng (data-act), một chỗ duy nhất ---------- */
 const IC=(d,f)=>`<svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const ICB={cam:IC('<path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/>'),user:IC('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.9-4 3.9-6 7.5-6s6.6 2 7.5 6"/>'),add:IC('<path d="M12 5v14M5 12h14"/>'),quick:IC('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>'),edit:IC('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+const ICB={minus:IC('<path d="M5 12h14"/>'),lock:IC('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),cam:IC('<path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/>'),user:IC('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.9-4 3.9-6 7.5-6s6.6 2 7.5 6"/>'),add:IC('<path d="M12 5v14M5 12h14"/>'),quick:IC('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>'),edit:IC('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
  print:IC('<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>'),xl:IC('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),upload:IC('<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>'),
  file:IC('<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/>'),tach:IC('<path d="M6 3v5c0 3 2 4 6 5"/><path d="M18 3v5c0 3-2 4-6 5v8"/>'),chuyen:IC('<path d="M4 12h15M13 6l6 6-6 6"/>'),
  check:IC('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),x:IC('<path d="M6 6l12 12M18 6L6 18"/>'),trash:IC('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
@@ -115,7 +116,7 @@ const ACT_IC={newho:"add",quicknew:"quick",addmem:"add",quickho:"quick",edho:"ed
  tachho:"tach",hotach:"tach",chuyenkhau:"chuyen",hochuyen:"chuyen",setdi:"out",hodi:"out",archive:"box",ngyear:"listc",bhytgh:"card",ngcopy:"copy",licgo:"key",licnew:"key",licnewcancel:"x",licdel:"unlink",
  xlpick:"folder",xlnow:"save",xlstop:"pause",xlresume:"play",normcode:"wand",resetcfg:"reset",colreset:"reset",sxquick:"add",nkclear:"x",qfsave:"bookmark",ftoggle:"filter",advtoggle:"sliders",
  lnadd:"add",ngadd:"add",sxadd:"add",htadd:"add",qadd:"add",advadd:"add",lndel:"trash",ngdel:"trash",sxdel:"trash",htdel:"trash",advdel:"trash",msclr:"x",msclose:"check",go:"arrowR",anhxoay:"reset",anhxoa:"trash",anhxuat:"xl",anhdon:"trash"};
-const TXT_IC={"Hủy":"x","Lưu":"check","Đóng":"x","Tiếp tục":"arrowR","Xong":"check","Thêm":"add","Lưu cả hộ":"check","Kích hoạt":"key","In":"print","Chọn file Excel":"upload","Nhập từ Excel":"upload","Chọn ảnh":"cam","Đổi ảnh":"cam","Thêm ảnh":"cam","Đổi ảnh chủ hộ":"cam","Thêm ảnh chủ hộ":"cam","Xoay":"reset","Khôi phục ảnh":"upload"};
+const TXT_IC={"Ghi thu":"add","Ghi chi":"minus","Lập khoản đóng góp":"add","Lập khoản":"check","Thêm quỹ":"add","Sửa quỹ":"edit","Sửa khoản":"edit","In sổ quỹ":"print","In danh sách":"print","In bảng công khai":"print","In sổ quỹ chi tiết":"print","In phiếu":"print","In phiếu thu":"print","Excel":"xl","Tải Excel":"xl","Khóa sổ":"lock","Mở khóa sổ":"lock","Xóa":"trash","Xóa khoản":"trash","Đã nộp":"check","Nộp nốt":"check","Thêm vào khoản":"add","Hủy":"x","Lưu":"check","Đóng":"x","Tiếp tục":"arrowR","Xong":"check","Thêm":"add","Lưu cả hộ":"check","Kích hoạt":"key","In":"print","Chọn file Excel":"upload","Nhập từ Excel":"upload","Chọn ảnh":"cam","Đổi ảnh":"cam","Thêm ảnh":"cam","Đổi ảnh chủ hộ":"cam","Thêm ảnh chủ hộ":"cam","Xoay":"reset","Khôi phục ảnh":"upload"};
 function decoBtn(b){if(b.dataset.ic||b.querySelector("svg"))return;b.dataset.ic="1";const a=b.dataset.act,t=b.textContent.trim();
   let k=a==="pg"?(+b.dataset.d<0?"left":"right"):a==="msopen"?(b.dataset.k==="_qf"?"bookmark":"cols"):ACT_IC[a];if(a==="go"&&!/Excel/.test(t))k=b.closest(".robanner")?"":"arrowR";if(/Excel/.test(t)&&a==="go")k="upload";if(TXT_IC[t]&&(!k||b.dataset.i!=null||b.tagName==="LABEL"))k=TXT_IC[t];
   if(!k||!ICB[k])return;const only=[...b.childNodes].every(n=>n.nodeType===3||(n.nodeType===1&&n.tagName==="INPUT"));
@@ -137,6 +138,7 @@ function render(){
   if(route==="home")html=vHome();
   else if(route==="ho"){title="Hộ gia đình";html=vHo();acts=`<button class="btn" data-act="quicknew">Nhập nhanh hộ mới</button> `+acts}
   else if(route==="nk"){title="Nhân khẩu";html=vNK();acts=`<button class="btn" data-act="prnk" title="In danh sách nhân khẩu đang lọc">In danh sách</button><button class="btn" data-act="exnk" title="Xuất danh sách nhân khẩu đang lọc ra Excel">Xuất Excel</button>`+acts}
+  else if(route==="tc"){title="Thu, chi của thôn";html=vTC();acts=tcActs()}
   else if(route==="io"){title="Nhập, xuất dữ liệu";html=vData()}
   else if(route==="set"){title="Cài đặt";html=vSet()}
   else if(route==="log"){title="Nhật ký chỉnh sửa";html=vLog()}

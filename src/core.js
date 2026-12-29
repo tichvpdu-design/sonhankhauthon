@@ -132,7 +132,7 @@ function badCodes(){if(!S.thon)return[];const re=hoRe();return [...new Set(P.map
 function normalizeCodes(){const re=hoRe(),codes=[...new Set([...P.map(p=>p.maHo),...Object.keys(HH)])].filter(Boolean);
   const used=new Set(codes.map(c=>(String(c).match(re)||[])[1]).filter(Boolean).map(Number)),map={};
   for(const c of codes.sort((a,b)=>String(a).localeCompare(String(b),"vi",{numeric:true}))){if(re.test(c))continue;const m=String(c).match(/(\d+)\s*$/);let n=m?+m[1]:0;if(!n||used.has(n)){n=1;while(used.has(n))n++}used.add(n);map[c]=fmtHo(n)}
-  P.forEach(p=>{if(map[p.maHo])p.maHo=map[p.maHo]});for(const k in map)if(HH[k]){HH[map[k]]=HH[k];delete HH[k]}return Object.keys(map).length}
+  P.forEach(p=>{if(map[p.maHo])p.maHo=map[p.maHo]});for(const k in map)if(HH[k]){HH[map[k]]=HH[k];delete HH[k]}tcDoiMa(map);return Object.keys(map).length}
 function households(){
   const m=new Map();
   for(const p of P){const k=String(p.maHo||"").trim()||"(chưa có mã hộ)";if(!m.has(k))m.set(k,[]);m.get(k).push(p)}

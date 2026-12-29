@@ -8,7 +8,7 @@ Tạo bộ cài .exe: xem desktop/HUONGDAN.md
 import os
 B=os.path.dirname(os.path.abspath(__file__))
 rd=lambda p:open(os.path.join(B,p),encoding="utf-8").read()
-MODS=["core","lic","ui1","ui2","ui3","ui4","ui5","ui6","anh","excel","log","events"]   # thứ tự ghép bắt buộc
+MODS=["core","lic","ui1","ui2","ui3","ui4","ui5","ui6","anh","excel","thuchi","log","events"]   # thứ tự ghép bắt buộc
 XLSX_TAG='<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>'
 NACL_TAG='<script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl.min.js"></script>'
 def build(trial_days=0):
