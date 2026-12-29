@@ -382,7 +382,6 @@ aside.side{background:var(--sb-bg);border-right:1px solid var(--sb-line)}
 .sbf .sbl.active .dot{background:#16A34A}
 .sbf .sbl.expired .dot,.sbf .sbl.trialFull .dot,.sbf .sbl.trialEnd .dot{background:#DC2626}
 .sbf .ok{color:var(--green)}
-.sbf .au{margin-top:3px}
 @media (max-width:1024px){aside.side{width:292px}}
 @media (max-width:1024px),(max-height:900px){aside.side{overflow-y:auto}.sbn{flex:none;overflow:visible}.sbf{margin-top:8px}}
 /* 4.7: cỡ chữ gọn hơn một bậc; số liệu không bị cắt */
@@ -515,3 +514,5 @@ button.hhic{border:0;padding:0;overflow:hidden;cursor:zoom-in;background:var(--s
 @media (max-width:1024px){.tcbc{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){.tcg .facts{grid-template-columns:repeat(2,minmax(0,1fr))}.giay{padding:18px 14px}.tcs{flex-direction:column}.tcck{flex-direction:column;gap:6px}}
 .hoinfo a[data-tc]{color:var(--brand-ink);font-weight:600;text-underline-offset:3px}
+.tgf{display:grid;grid-template-columns:1fr 2fr 1fr 1fr;gap:12px 24px;margin:0;padding:0;border:0}.tgf>div{display:flex;flex-direction:column;gap:2px;padding:0;border:0;min-width:0}.tgf span{font-size:12.5px;color:var(--muted);order:0}.tgf b{font-size:15px;font-weight:600;user-select:text}
+@media (max-width:900px){.tgf{grid-template-columns:1fr}}

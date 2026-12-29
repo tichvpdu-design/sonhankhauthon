@@ -113,6 +113,9 @@ const CFGF=[["tuoiTroCap","Tuổi được hưởng trợ cấp xã hội ngư�
  ["duBiThang","Thời gian dự bị (tháng)","Tính từ ngày vào Đảng."],["huyHieu","Các mốc năm tuổi Đảng xét tặng Huy hiệu","Cách nhau bằng dấu phẩy."],
  ["tuoiMienSH","Tuổi đảng viên đưa vào danh sách xem xét miễn sinh hoạt",""],["bhytNgay","Báo trước khi thẻ BHYT hết hạn (ngày)",""],
  ["mdDanToc","Dân tộc mặc định khi thêm người mới","VD: Mông. Để trống nếu thôn có nhiều dân tộc."],["mdTonGiao","Tôn giáo mặc định khi thêm người mới","VD: Không."],["mdChiBo","Tên chi bộ mặc định cho đảng viên","Để trống thì dùng “Chi bộ thôn <tên thôn>”."]];
+// Thông tin tác giả: chỉ hiện ở trang Cài đặt (hộp hỏi về mã kích hoạt vẫn ghi số liên hệ, xem LIC_CONTACT)
+function tgCard(){const v=window.snkDesktop&&window.snkDesktop.info?window.snkDesktop.info().version:"",r=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
+  return `<div class="card tgcard" style="grid-column:1/-1"><h3>Tác giả, hỗ trợ</h3><div class="facts tgf">${r("Tác giả","Giàng Văn Tịch")}${r("Đơn vị","Ban Xây dựng Đảng, Đảng ủy xã Y Tý, tỉnh Lào Cai")}${r("Điện thoại, Zalo","0866 047 286")}${v?r("Phiên bản",esc(v)):""}</div><p class="small muted" style="margin:12px 0 0">Liên hệ khi cần mã kích hoạt, hướng dẫn sử dụng hoặc báo lỗi. © 2026 Giàng Văn Tịch.</p></div>`}
 function vSet(){const C=cfg();return setBar()+`<div class="io io2">
   <div class="card"><h3>Thông tin thôn, xã, tỉnh</h3><div class="fg3"><label class="f" style="margin-top:0"><span>Tên thôn</span><input type="text" id="thon" value="${esc(S.thon)}" placeholder="VD: Choản Thèn"></label><label class="f" style="margin-top:0"><span>Tên xã</span><input type="text" id="xa" value="${esc(S.xa||"")}" placeholder="VD: Y Tý"></label><label class="f" style="margin-top:0"><span>Tên tỉnh</span><input type="text" id="tinh" value="${esc(S.tinh||"")}" placeholder="VD: Lào Cai"></label></div>
    <p class="small muted" style="margin:8px 0 0">${S.thon?`Mã thôn: <b>${esc(hoPrefix())}</b> · mã hộ có dạng <b>${esc(fmtHo(1))}</b>. Mã hộ mới tiếp theo: <b>${esc(nextHo())}</b> (tự lấp số còn thiếu).`:"Mã thôn được tạo tự động từ tên thôn (bỏ dấu, viết liền), dùng làm phần đầu của mã hộ để không trùng khi xã tổng hợp 10 thôn."}</p>
@@ -120,7 +123,8 @@ function vSet(){const C=cfg();return setBar()+`<div class="io io2">
   ${licCard()}
   <div class="card" style="grid-column:1/-1"><h3>Mốc tuổi, thời hạn, giá trị mặc định</h3><div class="cfgg">
   ${CFGF.map(([k,l,h])=>`<label class="f"><span>${l}</span><input type="text" data-cfg="${k}" value="${esc(C[k])}">${h?`<div class="hint">${h}</div>`:""}</label>`).join("")}</div>
-  <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" data-act="savecfg">Lưu cài đặt</button><button class="btn" data-act="resetcfg">Khôi phục mặc định</button></div></div></div>`}
+  <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" data-act="savecfg">Lưu cài đặt</button><button class="btn" data-act="resetcfg">Khôi phục mặc định</button></div></div>
+  ${tgCard()}</div>`}
 /* ---------- In: dùng chung cho mọi danh sách có xuất Excel ---------- */
 // Mở hộp in của trình duyệt với một trang A4 (khổ ngang khi nhiều cột); in xong tự dọn
 function printHtml(docTitle,body,landscape){

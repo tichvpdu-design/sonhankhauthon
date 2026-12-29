@@ -49,4 +49,4 @@ function licCard(){const L=LIC(),c=S.lic&&S.lic.code,showMask=c&&L.state==="acti
    <div class="qrow2" style="margin-top:8px"><button class="btn" data-act="licnew">Nhập mã mới</button><button class="btn" data-act="licdel">Gỡ mã</button></div>`
    :`${c?`<p class="small muted">Mã hiện có: <code>${esc(licMask(c))}</code>${L.state==="active"?"":" (hết hạn hoặc không khớp tên thôn, xã)"}</p>`:""}<textarea id="licIn" class="licta" rows="3" placeholder="Dán mã kích hoạt nhận qua Zalo (bắt đầu bằng SNK-…)"></textarea>
    <div class="qrow2" style="margin-top:8px"><button class="btn primary" data-act="licgo">Kích hoạt</button>${c&&L.state==="active"?'<button class="btn" data-act="licnewcancel">Hủy</button>':""}${c?'<button class="btn" data-act="licdel">Gỡ mã</button>':""}</div>`}
-   <p class="small muted" style="margin-top:8px">Nhận mã: liên hệ tác giả Giàng Văn Tịch – ĐT, Zalo: 0866047286.</p></div>`}
+   <p class="small muted" style="margin-top:8px">Nhận mã: liên hệ tác giả, xem khung <b>Tác giả, hỗ trợ</b> ở cuối trang này.</p></div>`}

@@ -80,8 +80,7 @@ function renderSide(){
   document.getElementById("side").innerHTML=`<div class="sbh"><div class="lg">${ICON.ho}</div><div style="min-width:0"><div class="t">Sổ nhân khẩu</div><div class="s">${S.thon?"Thôn "+esc(S.thon):"Chưa đặt tên thôn"} · ${esc(XA())}</div></div></div>
   <nav class="sbn" aria-label="Menu chính">${SB.map(([l,its])=>`<div class="sbg">${l}</div>${its.map(([r,t,ic,c,on])=>`<button class="sbi" data-act="go" data-r="${r}" ${on?'aria-current="page"':""}>${ICON[ic]}<span class="x">${t}</span>${badgeOf(c,"sbc")}</button>`).join("")}`).join("")}</nav>
   <div class="sbf"><button class="sbl ${L.state}" data-act="go" data-r="set" title="${esc(L.text)}"><span class="dot"></span><span>${esc(L.text)}</span></button>
-   ${XL.state==="on"?`<div class="ok">Excel tự cập nhật${XL.last?" "+XL.last.split(" ")[0]:""}</div>`:XL.state==="perm"?`<button class="xlbtn" data-act="xlresume">Bật lại tự cập nhật Excel</button>`:""}
-   <div class="au">Thiết kế: Giàng Văn Tịch · ĐT, Zalo: 0866 047 286</div></div>`;
+   ${XL.state==="on"?`<div class="ok">Excel tự cập nhật${XL.last?" "+XL.last.split(" ")[0]:""}</div>`:XL.state==="perm"?`<button class="xlbtn" data-act="xlresume">Bật lại tự cập nhật Excel</button>`:""}</div>`;
   // Thanh điều hướng dưới đáy (chỉ hiện trên điện thoại)
   const vr="g:"+(MSUB.viec||MG.viec[0]),cur=r=>r===route||(r===vr&&mg==="viec");
   let bn=document.getElementById("bnav");if(!bn){bn=document.createElement("nav");bn.id="bnav";bn.className="bnav";bn.setAttribute("aria-label","Điều hướng nhanh");document.body.appendChild(bn)}
