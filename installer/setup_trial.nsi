@@ -15,11 +15,11 @@ OutFile "CaiDat_SoNhanKhauThon_${VER}_DungThu30Ngay.exe"
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\Programs\SoNhanKhauThon"
 InstallDirRegKey HKCU "${REGKEY}" "InstallLocation"
-BrandingText "Giàng Văn Tịch – Ban Xây dựng Đảng xã Y Tý – ĐT, Zalo: 0866047286"
+BrandingText "Giàng Văn Tịch – ĐT, Zalo: 0866047286"
 
 VIProductVersion "4.7.1.0"
 VIAddVersionKey /LANG=1066 "ProductName" "Sổ nhân khẩu thôn"
-VIAddVersionKey /LANG=1066 "CompanyName" "Giàng Văn Tịch – Đảng ủy xã Y Tý"
+VIAddVersionKey /LANG=1066 "CompanyName" "Giàng Văn Tịch"
 VIAddVersionKey /LANG=1066 "FileDescription" "Cài đặt Sổ nhân khẩu thôn – bản dùng thử 30 ngày"
 VIAddVersionKey /LANG=1066 "FileVersion" "4.7.1"
 VIAddVersionKey /LANG=1066 "ProductVersion" "4.7.1"
@@ -29,7 +29,7 @@ VIAddVersionKey /LANG=1066 "LegalCopyright" "© 2026 Giàng Văn Tịch"
 !define MUI_UNICON "files\UngDung\SoNhanKhau.ico"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Cài đặt ${APPNAME} ${VER} – bản dùng thử"
-!define MUI_WELCOMEPAGE_TEXT "Ứng dụng quản lý sổ nhân khẩu cấp thôn – xã Y Tý.$\r$\n$\r$\n• Chạy trên máy tính, không cần Internet.$\r$\n• Bản dùng thử 30 ngày, đủ chức năng, không giới hạn số hộ; tính từ lần đầu mở ứng dụng.$\r$\n• Hết 30 ngày: chuyển sang chỉ xem, vẫn xuất được Excel, không mất dữ liệu; nhập mã kích hoạt để dùng tiếp.$\r$\n• Bản trắng: chưa có dữ liệu.$\r$\n• Không cần quyền quản trị.$\r$\n$\r$\nBấm Tiếp để tiếp tục."
+!define MUI_WELCOMEPAGE_TEXT "Ứng dụng quản lý sổ nhân khẩu cấp thôn.$\r$\n$\r$\n• Chạy trên máy tính, không cần Internet.$\r$\n• Bản dùng thử 30 ngày, đủ chức năng, không giới hạn số hộ; tính từ lần đầu mở ứng dụng.$\r$\n• Hết 30 ngày: chuyển sang chỉ xem, vẫn xuất được Excel, không mất dữ liệu; nhập mã kích hoạt để dùng tiếp.$\r$\n• Bản trắng: chưa có dữ liệu.$\r$\n• Không cần quyền quản trị.$\r$\n$\r$\nBấm Tiếp để tiếp tục."
 !define MUI_FINISHPAGE_TITLE "Cài đặt xong"
 !define MUI_FINISHPAGE_TEXT "Bản dùng thử 30 ngày – để dùng lâu dài, liên hệ tác giả xin mã kích hoạt.$\r$\n$\r$\nBiểu tượng “${APPNAME}” đã có trên màn hình nền và trong menu Start; ứng dụng có trong Cài đặt → Ứng dụng.$\r$\n$\r$\nGHIM VÀO TASKBAR, START (làm một lần): Start → All apps → nhấp chuột phải “${APPNAME}” → Pin to taskbar / Pin to Start.$\r$\n$\r$\nHỗ trợ: Giàng Văn Tịch – ĐT, Zalo: 0866047286."
 !define MUI_FINISHPAGE_RUN
@@ -66,9 +66,9 @@ FunctionEnd
 
 !macro MakeLnk LNK
   ${If} $Br != ""
-    CreateShortcut "${LNK}" "$Br" '--app="$Url" --start-maximized' "$INSTDIR\UngDung\SoNhanKhau.ico" 0 SW_SHOWNORMAL "" "${APPNAME} – xã Y Tý"
+    CreateShortcut "${LNK}" "$Br" '--app="$Url" --start-maximized' "$INSTDIR\UngDung\SoNhanKhau.ico" 0 SW_SHOWNORMAL "" "${APPNAME}"
   ${Else}
-    CreateShortcut "${LNK}" "$INSTDIR\UngDung\SoNhanKhau_Thon.html" "" "$INSTDIR\UngDung\SoNhanKhau.ico" 0 SW_SHOWNORMAL "" "${APPNAME} – xã Y Tý"
+    CreateShortcut "${LNK}" "$INSTDIR\UngDung\SoNhanKhau_Thon.html" "" "$INSTDIR\UngDung\SoNhanKhau.ico" 0 SW_SHOWNORMAL "" "${APPNAME}"
   ${EndIf}
 !macroend
 
@@ -104,9 +104,9 @@ Section "Cài đặt"
   CreateShortcut "$SMPROGRAMS\${APPNAME}\Hướng dẫn sử dụng.lnk" "$INSTDIR\HuongDan\HuongDanSuDung_SoNhanKhau.docx"
   CreateShortcut "$SMPROGRAMS\${APPNAME}\Gỡ cài đặt ${APPNAME}.lnk" "$INSTDIR\GoCaiDat.exe" "" "$INSTDIR\UngDung\SoNhanKhau.ico" 0
 
-  WriteRegStr HKCU "${REGKEY}" "DisplayName" "${APPNAME} – xã Y Tý (dùng thử 30 ngày)"
+  WriteRegStr HKCU "${REGKEY}" "DisplayName" "${APPNAME} (dùng thử 30 ngày)"
   WriteRegStr HKCU "${REGKEY}" "DisplayVersion" "${VER}"
-  WriteRegStr HKCU "${REGKEY}" "Publisher" "Giàng Văn Tịch – Ban Xây dựng Đảng, Đảng ủy xã Y Tý"
+  WriteRegStr HKCU "${REGKEY}" "Publisher" "Giàng Văn Tịch"
   WriteRegStr HKCU "${REGKEY}" "DisplayIcon" "$INSTDIR\UngDung\SoNhanKhau.ico,0"
   WriteRegStr HKCU "${REGKEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${REGKEY}" "UninstallString" '"$INSTDIR\GoCaiDat.exe"'

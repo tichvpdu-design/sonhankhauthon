@@ -201,7 +201,7 @@ function buildMenu() {
     { label: 'Trợ giúp', submenu: [
       { label: 'Giới thiệu', click: () => dialog.showMessageBox(win, {
         type: 'info', title: APP_NAME, message: APP_NAME + ' – phiên bản ' + app.getVersion(),
-        detail: 'Tác giả: Giàng Văn Tịch – chuyên viên Ban Xây dựng Đảng, Đảng ủy xã Y Tý, tỉnh Lào Cai.\n' +
+        detail: 'Tác giả: Giàng Văn Tịch.\n' +
                 'ĐT, Zalo: 0866 047 286\n© 2026 Giàng Văn Tịch.\n\nThư mục dữ liệu:\n' + DATA_DIR }) }
     ] }
   ];
