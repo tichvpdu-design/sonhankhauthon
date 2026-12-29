@@ -11,9 +11,14 @@ const imgDesk=()=>window.snkDesktop&&window.snkDesktop.img;
 const IMGS={
   keys:()=>imgDesk()?imgDesk().keys():imgTx("readonly",s=>s.getAllKeys()),
   get:key=>imgDesk()?imgDesk().get(key):imgTx("readonly",s=>s.get(key)),
-  set:(key,v)=>imgDesk()?imgDesk().set(key,v):imgTx("readwrite",s=>s.put(v,key)),
+  set:(key,v)=>imgDesk()?imgDesk().set(key,v,imgTen([key.slice(0,key.lastIndexOf("."))])[key.slice(0,key.lastIndexOf("."))]):imgTx("readwrite",s=>s.put(v,key)),
   del:key=>imgDesk()?imgDesk().del(key):imgTx("readwrite",s=>s.delete(key))};
-async function imgInit(){try{IMG.keys=new Set(await IMGS.keys());for(const key of IMG.keys)if(key.endsWith(".av")){const v=await IMGS.get(key);if(ANH_RE.test(v||""))IMG.av.set(key.slice(0,-3),v)}IMG.ok=true}catch(e){console.error(e);IMG.ok=false}
+// Bản cài trên máy: tên tệp ảnh gồm mã hộ, chủ hộ, họ tên, loại ảnh; đổi theo khi sổ thay đổi (saveLocal gọi imgTenHen)
+function imgTen(ids){const D=new Set(ids),T={},C={};for(const p of P)if(p.quanHe==="Chủ hộ"&&(!C[p.maHo]||(isActive(p)&&!isActive(C[p.maHo]))))C[p.maHo]=p;
+  for(const p of P)if(D.has(p.id))T[p.id]={ho:p.maHo||"",chu:C[p.maHo]?C[p.maHo].hoTen:"",ten:p.hoTen||""};return T}
+let IMGTEN="",imgTenT=null;
+function imgTenHen(){if(!imgDesk()||!imgDesk().names||!IMG.ok||!IMG.keys.size)return;clearTimeout(imgTenT);imgTenT=setTimeout(()=>{const T=imgTen([...IMG.keys].map(k=>k.slice(0,k.lastIndexOf(".")))),j=JSON.stringify(T);if(j===IMGTEN)return;IMGTEN=j;imgDesk().names(T).catch(e=>{console.error(e);IMGTEN=""})},400)}
+async function imgInit(){try{IMG.keys=new Set(await IMGS.keys());for(const key of IMG.keys)if(key.endsWith(".av")){const v=await IMGS.get(key);if(ANH_RE.test(v||""))IMG.av.set(key.slice(0,-3),v)}IMG.ok=true;imgTenHen()}catch(e){console.error(e);IMG.ok=false}
   if(IMG.keys.size&&!document.getElementById("layer").innerHTML)render()}
 async function imgPut(id,k,v){const key=id+"."+k;if(v){await IMGS.set(key,v);IMG.keys.add(key);if(k==="av")IMG.av.set(id,v);try{if(!imgDesk()&&navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(_){}}
   else{await IMGS.del(key);IMG.keys.delete(key);if(k==="av")IMG.av.delete(id)}}
@@ -29,7 +34,7 @@ async function imgFromFile(file,k){const u=URL.createObjectURL(file);try{const i
 /* ----- Ô ảnh trong biểu mẫu: thay đổi chỉ được ghi khi bấm Lưu ----- */
 const imgCur=(f,k)=>k in f._img?f._img[k]:f._imgOld[k];
 function imgBox(f,k){const v=imgCur(f,k),wait=!v&&!(k in f._img)&&imgHas(f._p.id,k),l=ANHK[k][0];
-  return `${k==="av"?"":`<div class="ant">Căn cước – ${l.toLowerCase()}</div>`}<div class="anh ${k==="av"?"anav":"ancc"}">${v?`<button type="button" class="anv" data-act="anhxem" data-k="${k}" title="Xem ảnh lớn"><img src="${v}" alt="${l}"></button>`:`<span class="muted small">${wait?"Đang mở ảnh…":"Chưa có ảnh"}</span>`}</div>
+  return `<div class="ant">Căn cước – ${l.toLowerCase()}</div><div class="anh ancc">${v?`<button type="button" class="anv" data-act="anhxem" data-k="${k}" title="Xem ảnh lớn"><img src="${v}" alt="${l}"></button>`:`<span class="muted small">${wait?"Đang mở ảnh…":"Chưa có ảnh"}</span>`}</div>
    <div class="anb"><label class="btn sm">${v?"Đổi ảnh":"Chọn ảnh"}<input type="file" accept="image/*" data-anh="${k}" aria-label="${l}: chọn ảnh"></label>${v?`<button type="button" class="btn sm" data-act="anhxoay" data-k="${k}">Xoay</button><button type="button" class="btn sm danger" data-act="anhxoa" data-k="${k}">Bỏ ảnh</button>`:""}</div>`}
 function imgShow(f,k){const b=f.querySelector(`[data-anhbox="${k}"]`);if(b)b.innerHTML=imgBox(f,k);if(k==="av")avTo(f)}
 async function imgForm(f){f._img={};f._imgOld={av:IMG.av.get(f._p.id)};for(const k in ANHK)imgShow(f,k);
@@ -42,10 +47,10 @@ async function imgAct(a,k){const f=document.getElementById("pf");if(!f||(f._lock
   else{const i=await imgLoad(v);f._img[k]=imgDraw(i,i.naturalWidth,i.naturalHeight,ANHK[k][1],90);imgShow(f,k)}}
 function imgView(t,v){const L=document.createElement("div");L.className="dlgwrap";L.innerHTML=`<div class="dlg anlon" role="dialog" aria-modal="true"><h3>${esc(t)}</h3><img src="${v}" alt="${esc(t)}"><div class="acts"><button class="btn" data-i="0">Đóng</button></div></div>`;
   L.addEventListener("click",e=>{e.stopPropagation();if(e.target===L||e.target.closest("[data-i]"))L.remove()});document.body.appendChild(L);L.querySelector(".btn").focus()}
-/* ----- Ảnh to ở trang cá nhân, trang hộ; đổi ảnh ngay bên ngoài, không phải mở thẻ “Ảnh, căn cước” ----- */
+/* ----- Ảnh to ở trang cá nhân, trang hộ; đổi ảnh ngay bên ngoài, thẻ “Ảnh căn cước” chỉ có ảnh hai mặt căn cước ----- */
 const avNut=(id,t)=>`<label class="btn sm avdoi">${t}<input type="file" accept="image/*" data-avdoi="${esc(id)}" aria-label="${t}"></label>`;
 function avTo(f){const b=document.getElementById("pav"),n=document.getElementById("pavn");if(!b)return;const v=imgCur(f,"av");
-  b.innerHTML=`<div class="pavo">${v?`<button type="button" class="anv" data-act="anhxem" data-k="av" title="Xem ảnh lớn"><img src="${v}" alt="Ảnh đại diện"></button>`:ICB.user}</div>${avNut(f._p.id,v?"Đổi ảnh":"Thêm ảnh")}`;
+  b.innerHTML=`<div class="pavo">${v?`<button type="button" class="anv" data-act="anhxem" data-k="av" title="Xem ảnh lớn"><img src="${v}" alt="Ảnh đại diện"></button>`:ICB.user}</div><div class="pavn">${avNut(f._p.id,v?"Đổi ảnh":"Thêm ảnh")}${v?`<button type="button" class="btn sm" data-act="avbo">Bỏ ảnh</button>`:""}</div>`;
   if(n)n.innerHTML=v?`<img class="avs" src="${v}" alt="">`:""}
 // Xem trước ảnh vừa chọn, xoay nếu cần; trả về ảnh hoặc null nếu hủy
 function avXem(ten,v,cho){return new Promise(res=>{const L=document.createElement("div");L.className="dlgwrap";
@@ -63,6 +68,11 @@ async function avDoi(inp){const id=inp.dataset.avdoi,file=inp.files[0],f=documen
   if(cho){f._img.av=v;imgShow(f,"av");toast("Đã chọn ảnh – bấm Lưu để ghi nhận");return}
   if(!await imgSave({av:v},p)){ask("Ảnh chưa lưu được","<p>Ổ đĩa hoặc bộ nhớ đã đầy. Giải phóng bớt dung lượng rồi chọn lại ảnh.</p>",[{t:"Đóng",v:0}]);return}
   if(f){f._imgOld.av=v;imgShow(f,"av")}render();toast("Đã lưu ảnh của "+p.hoTen)}
+// Bỏ ảnh đại diện: đang xem thì hỏi rồi xóa ngay, đang sửa thì chờ bấm Lưu
+async function avBo(){const f=document.getElementById("pf");if(!f||!guardEdit())return;
+  if(!f._lock){f._img.av=null;imgShow(f,"av");toast("Đã bỏ ảnh – bấm Lưu để ghi nhận");return}
+  const p=P.find(x=>x.id===f._p.id);if(!p||!await ask("Bỏ ảnh đại diện?",`<p>Ảnh đại diện của <b>${esc(p.hoTen)}</b> sẽ bị xóa khỏi máy này.</p>`,[{t:"Hủy",v:0},{t:"Bỏ ảnh",v:1,cls:"primary"}]))return;
+  if(!await imgSave({av:null},p)){toast("Chưa xóa được ảnh");return}f._imgOld.av=undefined;if(f.isConnected)imgShow(f,"av");render();toast("Đã bỏ ảnh của "+p.hoTen)}
 // Ghi các ảnh đã đổi trong biểu mẫu; trả về false nếu có ảnh không ghi được
 async function imgSave(img,p){const done=[];let ok=true;for(const k in img){if(!img[k]&&!imgHas(p.id,k))continue;try{await imgPut(p.id,k,img[k]);done.push(`${img[k]?"ghi":"bỏ"} ${k==="av"?"ảnh đại diện":"ảnh căn cước "+ANHK[k][0].toLowerCase()}`)}catch(e){console.error(e);ok=false}}
   if(done.length){logAct("Cập nhật ảnh",p.maHo,p.hoTen,done.join(", "));saveLocal()}return ok}
@@ -90,5 +100,5 @@ async function imgClean(){const O=imgOrphan();if(!O.length)return;const r=await 
   await imgDelPeople(O.map(k=>k.slice(0,k.lastIndexOf("."))));logAct("Xóa ảnh không còn gắn với ai","","",`${O.length} ảnh`);saveLocal();toast("Đã xóa ảnh");render()}
 function imgCard(){const n=k=>P.filter(p=>imgHas(p.id,k)).length,o=imgOrphan().length;
   return `<div class="card" id="anhCard"><h3>Ảnh đại diện, ảnh căn cước</h3><p class="small">${n("av")} ảnh đại diện · ${n("t")} ảnh mặt trước · ${n("s")} ảnh mặt sau căn cước</p>
-   <p class="small muted">Ảnh <b>không nằm trong file Excel</b>${imgDesk()?" và tệp sao lưu ở menu Tệp":""}, cần sao lưu riêng tại đây. Chuyển sang máy khác: nhập sổ từ Excel trước, sau đó khôi phục ảnh. Tệp ảnh có hình căn cước, không gửi qua nhóm chung.</p>
+   <p class="small muted">Ảnh <b>không nằm trong file Excel</b>${imgDesk()?" và tệp sao lưu ở menu Tệp":""}, cần sao lưu riêng tại đây.${imgDesk()?" Tệp ảnh nằm ở menu <b>Tệp → Mở thư mục dữ liệu</b>, thư mục <b>Anh</b>, tên tệp ghi mã hộ, chủ hộ, họ tên và loại ảnh; không tự sửa phần trong ngoặc vuông ở cuối tên.":""} Chuyển sang máy khác: nhập sổ từ Excel trước, sau đó khôi phục ảnh. Tệp ảnh có hình căn cước, không gửi qua nhóm chung.</p>
    <div class="bar2"><button class="btn" data-act="anhxuat" ${IMG.keys.size?"":"disabled"}>Sao lưu ảnh</button><label class="btn">Khôi phục ảnh<input type="file" id="anhNhap" accept=".json" style="display:none"></label>${o?`<button class="btn danger" data-act="anhdon">Xóa ${o} ảnh không còn gắn với ai</button>`:""}</div></div>`}

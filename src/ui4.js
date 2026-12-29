@@ -13,7 +13,7 @@ const fld=(label,inner,cls)=>`<label class="f ${cls||""}"><span>${label}</span>$
 const inp=(name,val,ph)=>`<input type="text" name="${name}" value="${esc(val||"")}" ${ph?`placeholder="${ph}"`:""}>`;
 
 /* ---------- Trang thông tin cá nhân: toàn màn hình, chia thẻ; mở ra ở chế độ chỉ xem, bấm “Sửa thông tin” mới sửa được ---------- */
-const PTABS=[["co","Cơ bản"],["anh","Ảnh, căn cước"],["dang","Đảng, hội, chức vụ"],["cs","Chính sách"],["bh","BHYT"],["ld","Lao động, nghề"],["nv","Nghĩa vụ quân sự"],["an","An ninh"]];
+const PTABS=[["co","Cơ bản"],["anh","Ảnh căn cước"],["dang","Đảng, hội, chức vụ"],["cs","Chính sách"],["bh","BHYT"],["ld","Lao động, nghề"],["nv","Nghĩa vụ quân sự"],["an","An ninh"]];
 function lnRows(L){return L.map((x,i)=>`<div class="rowed" data-ln="${i}">
   ${fld("Tên nghề",inp("ln_ng_"+i,x.nghe,"VD: Chăn nuôi thú y"))}${fld("Năm",inp("ln_nam_"+i,x.nam,"2025"))}${fld("Trình độ",selX("ln_td_"+i,TDNGHE,x.trinhDo,"— Chọn —"))}${fld("Đơn vị tổ chức",inp("ln_dv_"+i,x.donVi))}
   <label class="ck"><input type="checkbox" name="ln_cc_${i}" ${x.chungChi?"checked":""}> Có chứng chỉ</label><label class="ck"><input type="checkbox" name="ln_vl_${i}" ${x.coViecLam?"checked":""}> Có việc làm sau học</label>
@@ -33,7 +33,7 @@ function openPerson(p,presetHo,tab){
     ${fld("Ngày sinh *",inp("ngaySinh",p.ngaySinh,"dd/mm/yyyy hoặc năm sinh"))}
     <div class="f"><span>Giới tính *</span><div class="seg">${["Nam","Nữ"].map(g=>`<label><input type="radio" name="gioiTinh" value="${g}" ${p.gioiTinh===g?"checked":""}><span>${g}</span></label>`).join("")}</div></div>
     ${fld("Dân tộc *",selX("danToc",DANTOC,p.danToc,"— Chọn —"))}${fld("Tôn giáo *",selX("tonGiao",TONGIAO,p.tonGiao,"— Chọn —"))}<div class="f"><span>Số định danh cá nhân</span><div class="ddrow">${inp("soDinhDanh",p.soDinhDanh,"12 chữ số")}<label class="ck"><input type="checkbox" name="dinhDanh2" ${p.dinhDanh2?"checked":""}> Đã kích hoạt định danh mức độ 2</label></div></div><div class="f"><span>Số điện thoại</span><div class="ddrow"><input type="text" name="dienThoai" value="${esc(p.dienThoai||"")}" inputmode="tel" placeholder="VD: 0866047286"><label class="ck"><input type="checkbox" name="sdtChinhChu" ${p.sdtChinhChu?"checked":""}> Chính chủ</label></div></div></div></fieldset></div>
-   <fieldset data-tab="anh"><legend>Ảnh đại diện, ảnh căn cước</legend>${IMG.ok?`<div class="anrow"><div><div class="ant">Ảnh đại diện</div><div data-anhbox="av"></div></div><div class="cc" data-anhbox="t"></div><div class="cc" data-anhbox="s"></div></div>
+   <fieldset data-tab="anh"><legend>Ảnh căn cước</legend>${IMG.ok?`<div class="anrow"><div class="cc" data-anhbox="t"></div><div class="cc" data-anhbox="s"></div></div>
     <div class="hint">Căn cước: chụp thẳng, đủ sáng, thấy rõ 4 góc thẻ. Ảnh được ghi khi bấm Lưu. Ảnh căn cước là dữ liệu cá nhân, chỉ chụp khi người đó đồng ý và cần cho công việc; không gửi cho người không có trách nhiệm.</div>`:`<div class="hint" style="clear:both">Trình duyệt này không cho lưu ảnh. Hãy dùng bản cài trên máy hoặc mở bằng Chrome, Edge (không ở chế độ ẩn danh).</div>`}</fieldset>
    <fieldset data-tab="co"><legend>Hộ gia đình, cư trú</legend><div class="fg">
     ${fld("Mã hộ *",`<input type="text" name="maHo" value="${esc(p.maHo)}" list="holist"><datalist id="holist">${hoList.map(h=>`<option value="${esc(h)}">`).join("")}</datalist><div class="hint">Mã hộ mới tiếp theo: ${esc(nextHo())}</div>`)}
@@ -191,6 +191,8 @@ function sxRows(L){return L.map((x,i)=>`<div class="rowed sx2" data-sxr="${i}">$
 function readSx(f){return [...f.querySelectorAll("[data-sxr]")].map(r=>{const i=r.dataset.sxr,g=(f[`sx_gd_${i}`].value||"").trim();return{cap:rx(f,"sx_cap_"+i),giaiDoan:normGD(g)||g}}).filter(x=>x.cap)}
 function htRows(L){return L.map((x,i)=>`<div class="rowed ht" data-htr="${i}">${fld("Năm",inp("ht_nam_"+i,x.nam,String(CY)))}${fld("Chương trình, hình thức",selX("ht_ct_"+i,HOTRO,x.chuongTrinh,"— Chọn —"))}${fld("Nội dung hỗ trợ",inp("ht_nd_"+i,x.noiDung,"VD: 40 triệu xây nhà; 02 con bò"))}${fld("Giá trị (đồng)",inp("ht_gt_"+i,x.giaTri,"VD: 40000000"))}<button type="button" class="btn sm danger" data-act="htdel" data-i="${i}">Xóa dòng</button></div>`).join("")||`<div class="muted small">Chưa có lần hỗ trợ nào.</div>`}
 function readHt(f){return [...f.querySelectorAll("[data-htr]")].map(r=>{const i=r.dataset.htr;return{nam:(f[`ht_nam_${i}`].value||"").trim(),chuongTrinh:rx(f,"ht_ct_"+i),noiDung:(f[`ht_nd_${i}`].value||"").trim(),giaTri:(f[`ht_gt_${i}`].value||"").replace(/[^\d]/g,"")}}).filter(x=>x.chuongTrinh||x.noiDung)}
+// Các năm để tích gia đình văn hóa: 5 năm gần nhất, thêm năm cũ hơn đã ghi. Trường gdvh dùng chung với Sổ tay trưởng thôn số: mảng các năm
+const gdvhNams=h=>[...new Set([...arr(h.gdvh).map(String),...[4,3,2,1,0].map(i=>String(CY-i))])].sort();
 function openHousehold(ho){
   const h={...hoInfo(ho)};
   document.getElementById("layer").innerHTML=`<div class="overlay" data-act="bg"><div class="drawer" role="dialog" aria-modal="true" aria-labelledby="htitle">
@@ -208,6 +210,7 @@ function openHousehold(ho){
     <div class="f"><span>Internet gia đình đang sử dụng</span>${multiX("internet",INTERNET,h.internet)}</div>
     <div class="f"><span>Mạng di động gia đình đang sử dụng</span>${multiX("diDong",DIDONG,h.diDong)}</div>
     <div class="fg">${fld("Chất lượng sóng Internet",selX("songNet",SONG,h.songNet,"— Chọn —"))}${fld("Chất lượng sóng di động",selX("songDD",SONG,h.songDD,"— Chọn —"))}</div></fieldset>
+   <fieldset><legend>Gia đình văn hóa</legend><div class="f"><span>Tích vào những năm hộ được công nhận</span>${multiX("gdvh",gdvhNams(h),arr(h.gdvh).map(String))}</div></fieldset>
    <fieldset><legend>Hộ sản xuất, kinh doanh giỏi</legend><div id="sxBox"></div><button type="button" class="btn sm" data-act="sxadd" style="margin-top:8px">Thêm danh hiệu</button></fieldset>
    <fieldset><legend>Được hỗ trợ (nhà ở, chương trình mục tiêu quốc gia…)</legend><div id="htBox"></div><button type="button" class="btn sm" data-act="htadd" style="margin-top:8px">Thêm lần được hỗ trợ</button></fieldset>
    <fieldset><legend>Ghi chú</legend><label class="f" style="clear:both"><textarea name="ghiChuHo">${esc(h.ghiChu||"")}</textarea></label></fieldset>
@@ -215,10 +218,10 @@ function openHousehold(ho){
   const f=document.getElementById("hf");f._ho=ho;document.getElementById("sxBox").innerHTML=sxRows(h.sxkd||[]);{const hb=document.getElementById("ngBox");if(hb){migrateNg(h);hb.innerHTML=ngRows(ngLS(h).slice().sort((a,b)=>a.nam-b.nam));document.getElementById("plNow").innerHTML=ngNowText(ngLS(h))}}document.getElementById("htBox").innerHTML=htRows(h.hoTro||[]);
 }
 // Lưu hồ sơ hộ: giữ các trường không có trên biểu mẫu này, do phần mềm Sổ tay trưởng thôn số ghi
-// (dienTich, xuLyRac, chiSo12, datRuong, datNuong, datRung, trau, bo, ngua, de, lon, giaCam, cho, gdvh).
+// (dienTich, xuLyRac, chiSo12, datRuong, datNuong, datRung, trau, bo, ngua, de, lon, giaCam, cho).
 // Riêng dấu demo phải bỏ: hộ thử đã sửa thành hộ thật mà còn dấu này thì nút Xóa hộ thử sẽ xóa cả hộ.
 function mergeHo(cu,moi){const {demo,...giu}=cu||{};return{...giu,...moi}}
-function readHo(){const f=document.getElementById("hf");const cu=hoInfo(f._ho),ngL=readNg(f),plv=plOf({ngheoLS:ngL,phanLoai:cu.phanLoai}),truoc=ngL.find(x=>+x.nam===ngRefY({ngheoLS:ngL})-1);return{ngheoLS:ngL,phanLoai:plv,thoatTu:plv==="Hộ mới thoát nghèo"&&truoc?truoc.dien:"",namRaSoat:ngL.length?ngL[ngL.length-1].nam:ngLS(cu).length?"":cu.namRaSoat||"",nguyenNhan:rmx(f,"nguyenNhan"),thieuHut:rmx(f,"thieuHut"),loaiNha:rx(f,"loaiNha"),nuocSach:rx(f,"nuocSach"),nhaTieu:rx(f,"nhaTieu"),coDien:rx(f,"coDien"),internet:(L=>L.includes("Không sử dụng")&&L.length>1?L.filter(x=>x!=="Không sử dụng"):L)(rmx(f,"internet")),diDong:(L=>L.includes("Không sử dụng")&&L.length>1?L.filter(x=>x!=="Không sử dụng"):L)(rmx(f,"diDong")),songNet:rx(f,"songNet"),songDD:rx(f,"songDD"),sxkd:readSx(f),hoTro:readHt(f),ghiChu:f.ghiChuHo.value.trim()}}
+function readHo(){const f=document.getElementById("hf");const cu=hoInfo(f._ho),ngL=readNg(f),plv=plOf({ngheoLS:ngL,phanLoai:cu.phanLoai}),truoc=ngL.find(x=>+x.nam===ngRefY({ngheoLS:ngL})-1);return{ngheoLS:ngL,phanLoai:plv,thoatTu:plv==="Hộ mới thoát nghèo"&&truoc?truoc.dien:"",namRaSoat:ngL.length?ngL[ngL.length-1].nam:ngLS(cu).length?"":cu.namRaSoat||"",nguyenNhan:rmx(f,"nguyenNhan"),thieuHut:rmx(f,"thieuHut"),loaiNha:rx(f,"loaiNha"),nuocSach:rx(f,"nuocSach"),nhaTieu:rx(f,"nhaTieu"),coDien:rx(f,"coDien"),internet:(L=>L.includes("Không sử dụng")&&L.length>1?L.filter(x=>x!=="Không sử dụng"):L)(rmx(f,"internet")),diDong:(L=>L.includes("Không sử dụng")&&L.length>1?L.filter(x=>x!=="Không sử dụng"):L)(rmx(f,"diDong")),songNet:rx(f,"songNet"),songDD:rx(f,"songDD"),gdvh:rmx(f,"gdvh"),sxkd:readSx(f),hoTro:readHt(f),ghiChu:f.ghiChuHo.value.trim()}}
 
 function closeLayer(){document.getElementById("layer").innerHTML=""}
 function ask(title,msg,btns){return new Promise(res=>{

@@ -1,12 +1,13 @@
-// Sổ nhân khẩu thôn – ứng dụng cài trên máy (Electron).
+// Sổ tay cán bộ thôn (tên cũ: Sổ nhân khẩu thôn) – ứng dụng cài trên máy (Electron).
 // Dữ liệu lưu trong tệp DuLieu\data.json tại thư mục dữ liệu của ứng dụng,
 // tự sao lưu mỗi ngày vào DuLieu\SaoLuu (giữ 60 bản gần nhất).
 const { app, BrowserWindow, Menu, ipcMain, dialog, shell, screen } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
-const APP_NAME = 'Sổ nhân khẩu thôn';
+const APP_NAME = 'Sổ tay cán bộ thôn';
 app.setName(APP_NAME);
+// Thư mục dữ liệu, tệp chạy giữ tên cũ để máy đang dùng nâng cấp không mất dữ liệu
 app.setPath('userData', path.join(app.getPath('appData'), 'SoNhanKhauThon'));
 
 const DATA_DIR = path.join(app.getPath('userData'), 'DuLieu');
@@ -108,34 +109,79 @@ ipcMain.on('snk:sync', (e, g, obj) => {
 });
 
 // ---------- Ảnh ----------
-// Khóa <mã người>.<av|t|s> → tệp DuLieu\Anh\<khóa>.jpg
+// Khóa ảnh: <mã người>.<av|t|s>. Tên tệp trong DuLieu\Anh để người dùng dễ tìm:
+//   <mã hộ> - Hộ <chủ hộ> - <họ tên> - <loại ảnh> [<mã người>].jpg
+// Ứng dụng nhận ra ảnh nhờ loại ảnh và mã người ở cuối tên. Bản trước 4.9.0 đặt tên <mã người>.<av|t|s>.jpg: vẫn đọc được, tự đổi sang tên mới.
 const IMG_KEY = /^[A-Za-z0-9_-]{1,80}\.(av|t|s)$/;
 const IMG_HEAD = 'data:image/jpeg;base64,';
-function imgFile(key) {
-  if (typeof key !== 'string' || !IMG_KEY.test(key)) throw new Error('Khóa ảnh không hợp lệ');
-  return path.join(IMG_DIR, key + '.jpg');
+const IMG_LOAI = { av: 'Ảnh đại diện', t: 'CCCD mặt trước', s: 'CCCD mặt sau' };
+const IMG_TEN = /(Ảnh đại diện|CCCD mặt trước|CCCD mặt sau) \[([A-Za-z0-9_-]{1,80})\]\.jpg$/;
+let imgIdx = null;       // Map: khóa ảnh → tên tệp đang có
+function imgScan() {
+  imgIdx = new Map();
+  if (!fs.existsSync(IMG_DIR)) return imgIdx;
+  const luc = (n) => fs.statSync(path.join(IMG_DIR, n)).mtimeMs;
+  for (const n of fs.readdirSync(IMG_DIR)) {
+    if (!n.endsWith('.jpg')) continue;
+    const m = IMG_TEN.exec(n.normalize('NFC'));
+    const key = m ? m[2] + '.' + Object.keys(IMG_LOAI).find((k) => IMG_LOAI[k] === m[1]) : n.slice(0, -4);
+    if (IMG_KEY.test(key) && (!imgIdx.has(key) || luc(n) > luc(imgIdx.get(key)))) imgIdx.set(key, n);   // trùng thì lấy tệp mới hơn
+  }
+  return imgIdx;
 }
-ipcMain.handle('snk:imgKeys', () => !fs.existsSync(IMG_DIR) ? [] :
-  fs.readdirSync(IMG_DIR).filter((n) => n.endsWith('.jpg')).map((n) => n.slice(0, -4)).filter((k) => IMG_KEY.test(k)));
+function imgFind(key) {
+  if (typeof key !== 'string' || !IMG_KEY.test(key)) throw new Error('Khóa ảnh không hợp lệ');
+  let n = (imgIdx || imgScan()).get(key);
+  if (n && !fs.existsSync(path.join(IMG_DIR, n))) n = imgScan().get(key);
+  return n || null;
+}
+const imgChu = (v, dai) => Array.from(String(v || '').normalize('NFC').replace(/[<>:"\/\\|?*\[\]\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, ' ')
+  .replace(/\s+/g, ' ').trim()).slice(0, dai).join('').trim();
+function imgName(key, t) {
+  if (!t) return key + '.jpg';
+  const i = key.lastIndexOf('.'), chu = imgChu(t.chu, 40);
+  return [imgChu(t.ho, 30), chu && 'Hộ ' + chu, imgChu(t.ten, 40), IMG_LOAI[key.slice(i + 1)]].filter(Boolean).join(' - ') + ' [' + key.slice(0, i) + '].jpg';
+}
+ipcMain.handle('snk:imgKeys', () => [...imgScan().keys()]);
 ipcMain.handle('snk:imgGet', (e, key) => {
-  const f = imgFile(key);
-  return fs.existsSync(f) ? IMG_HEAD + fs.readFileSync(f).toString('base64') : null;
+  const n = imgFind(key);
+  return n ? IMG_HEAD + fs.readFileSync(path.join(IMG_DIR, n)).toString('base64') : null;
 });
-ipcMain.handle('snk:imgSet', (e, key, v) => {
-  const f = imgFile(key);
+ipcMain.handle('snk:imgSet', (e, key, v, t) => {
+  const cu = imgFind(key);
   if (typeof v !== 'string' || !v.startsWith(IMG_HEAD)) throw new Error('Ảnh không hợp lệ');
   fs.mkdirSync(IMG_DIR, { recursive: true });
+  const moi = t ? imgName(key, t) : cu || imgName(key), f = path.join(IMG_DIR, moi);
   fs.writeFileSync(f + '.tmp', Buffer.from(v.slice(IMG_HEAD.length), 'base64'));
   fs.renameSync(f + '.tmp', f);
+  if (cu && cu.toLowerCase() !== moi.toLowerCase()) fs.rmSync(path.join(IMG_DIR, cu), { force: true });
+  imgIdx.set(key, moi);
 });
-ipcMain.handle('snk:imgDel', (e, key) => { fs.rmSync(imgFile(key), { force: true }); });
+ipcMain.handle('snk:imgDel', (e, key) => {
+  const n = imgFind(key);
+  if (n) fs.rmSync(path.join(IMG_DIR, n), { force: true });
+  imgIdx.delete(key);
+});
+// Đặt lại tên tệp theo sổ hiện tại (đổi họ tên, chủ hộ, mã hộ; ảnh của bản cũ). T: { mã người: { ho, chu, ten } }.
+// Ảnh của người không còn trong sổ giữ nguyên tên. Tệp đang mở ở chương trình khác thì để lần sau.
+ipcMain.handle('snk:imgNames', (e, T) => {
+  let n = 0;
+  for (const [key, cu] of imgScan()) {
+    const id = key.slice(0, key.lastIndexOf('.'));
+    if (!T || !Object.prototype.hasOwnProperty.call(T, id)) continue;
+    const moi = imgName(key, T[id]);
+    if (moi === cu || (moi.toLowerCase() !== cu.toLowerCase() && fs.existsSync(path.join(IMG_DIR, moi)))) continue;
+    try { fs.renameSync(path.join(IMG_DIR, cu), path.join(IMG_DIR, moi)); imgIdx.set(key, moi); n++; } catch (err) { console.error(err); }
+  }
+  return n;
+});
 
 // ---------- Menu ----------
 async function backupNow() {
   flush();
   const r = await dialog.showSaveDialog(win, {
     title: 'Sao lưu dữ liệu',
-    defaultPath: path.join(app.getPath('documents'), 'SoNhanKhau_SaoLuu_' + stamp(true) + '.json'),
+    defaultPath: path.join(app.getPath('documents'), 'SoTayCanBoThon_SaoLuu_' + stamp(true) + '.json'),
     filters: [{ name: 'Tệp dữ liệu', extensions: ['json'] }]
   });
   if (r.canceled || !r.filePath) return;

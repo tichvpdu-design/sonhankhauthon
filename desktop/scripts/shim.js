@@ -1,4 +1,4 @@
-/* Sổ nhân khẩu thôn – bản cài trên máy: localStorage được thay bằng tệp dữ liệu trên ổ đĩa.
+/* Sổ tay cán bộ thôn – bản cài trên máy: localStorage được thay bằng tệp dữ liệu trên ổ đĩa.
    - Đọc, ghi qua bộ nhớ trong (M) và tệp DuLieu\data.json, không còn giới hạn 5–10 MB của trình duyệt.
    - Vẫn chép sang localStorage thật (nếu còn chỗ) để phòng hờ.
    Chạy trước mọi mã của ứng dụng. Mở bằng trình duyệt (không có snkDesktop) thì không làm gì. */

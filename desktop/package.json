@@ -1,8 +1,8 @@
 {
   "name": "so-nhan-khau-thon",
-  "productName": "Sổ nhân khẩu thôn",
+  "productName": "Sổ tay cán bộ thôn",
   "version": "4.9.0",
-  "description": "Ứng dụng Sổ nhân khẩu thôn – bản cài trên máy tính",
+  "description": "Ứng dụng Sổ tay cán bộ thôn – bản cài trên máy tính",
   "author": "Giàng Văn Tịch",
   "license": "UNLICENSED",
   "main": "main.js",
@@ -18,7 +18,7 @@
   },
   "build": {
     "appId": "vn.yty.sonhankhauthon",
-    "productName": "Sổ nhân khẩu thôn",
+    "productName": "Sổ tay cán bộ thôn",
     "copyright": "© 2026 Giàng Văn Tịch",
     "directories": {
       "output": "release",

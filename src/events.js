@@ -300,6 +300,7 @@ document.addEventListener("click",async e=>{
     persist([np.id]);const okA=await imgSave(f._img,np),tab=pfTab(f);closeLayer();if(!f._new)openPerson(P.find(x=>x.id===np.id),null,tab);toast(f._new?"Đã thêm "+np.hoTen:truoc&&!conNg()&&isMat(np)?`Đã lưu. Hộ ${np.maHo} không còn người, xem lại ở cuối danh sách hộ`:"Đã lưu thay đổi");render();
     if(!okA)ask("Ảnh chưa lưu được","<p>Thông tin đã lưu nhưng có ảnh <b>chưa ghi được</b>, thường do ổ đĩa hoặc bộ nhớ trình duyệt đã đầy. Giải phóng bớt dung lượng rồi chọn lại ảnh.</p>",[{t:"Đóng",v:0}])}
   else if(a==="anhxem"||a==="anhxoay"||a==="anhxoa")await imgAct(a,b.dataset.k);
+  else if(a==="avbo")await avBo();
   else if(a==="hoanh"){const p=P.find(x=>x.id===b.dataset.id),v=p&&IMG.av.get(p.id);if(v)imgView("Ảnh đại diện – "+p.hoTen,v)}
   else if(a==="anhxuat")await imgExport();
   else if(a==="anhdon"){if(!guardEdit())return;await imgClean()}

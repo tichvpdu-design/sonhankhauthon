@@ -41,7 +41,7 @@ jobs:
       - name: Luu tep cai dat
         uses: actions/upload-artifact@v4
         with:
-          name: BoCai_SoNhanKhauThon_Windows
+          name: BoCai_SoTayCanBoThon_Windows
           path: desktop/release/CaiDat_*.exe
           if-no-files-found: error
 
@@ -66,9 +66,9 @@ jobs:
         with:
           tag_name: ${{ github.ref_type == 'tag' && github.ref_name || steps.pb.outputs.the }}
           target_commitish: ${{ github.sha }}
-          name: Sổ nhân khẩu thôn ${{ steps.pb.outputs.the }}
+          name: Sổ tay cán bộ thôn ${{ steps.pb.outputs.the }}
           body: |
-            Phần mềm quản lý hộ và nhân khẩu cho trưởng thôn, cài trên Windows 10, 11 (64 bit).
+            Phần mềm quản lý hộ, nhân khẩu, thu chi cho cán bộ thôn (tên cũ: Sổ nhân khẩu thôn), cài trên Windows 10, 11 (64 bit).
             Thay đổi của từng bản: xem mục lịch sử phiên bản trong README.
 
             Máy đang dùng bản cũ: sao lưu ở menu Tệp trước khi cài đè.

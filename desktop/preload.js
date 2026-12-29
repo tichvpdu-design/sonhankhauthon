@@ -13,7 +13,8 @@ contextBridge.exposeInMainWorld('snkDesktop', {
   img: {                                                       // ảnh đại diện, ảnh căn cước (tệp DuLieu\\Anh)
     keys: () => ipcRenderer.invoke('snk:imgKeys'),
     get: (key) => ipcRenderer.invoke('snk:imgGet', key),
-    set: (key, v) => ipcRenderer.invoke('snk:imgSet', key, v),
+    set: (key, v, ten) => ipcRenderer.invoke('snk:imgSet', key, v, ten),
+    names: (T) => ipcRenderer.invoke('snk:imgNames', T),        // đặt lại tên tệp theo mã hộ, chủ hộ, họ tên
     del: (key) => ipcRenderer.invoke('snk:imgDel', key)
   },
   info: () => ipcRenderer.sendSync('snk:info')

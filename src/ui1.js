@@ -77,7 +77,7 @@ function renderSide(){
     ["Theo dõi",[M("viec","Việc cần làm","nhac"),M("cs","Nghèo, chính sách","ngheo"),M("ld","Lao động, đời sống","ld"),["g:dang",SECT.dang.nav,"dang",cnt.dang,g==="dang"],["g:an",SECT.an.nav,"an",cnt.an,g==="an"]]],
     ["Hệ thống",[["io","Nhập, xuất dữ liệu","io",null,route==="io"],["set","Cài đặt","set",null,route==="set"||route==="log"]]]];
   const L=LIC();
-  document.getElementById("side").innerHTML=`<div class="sbh"><div class="lg">${ICON.ho}</div><div style="min-width:0"><div class="t">Sổ nhân khẩu</div><div class="s">${S.thon?"Thôn "+esc(S.thon):"Chưa đặt tên thôn"} · ${esc(XA())}</div></div></div>
+  document.getElementById("side").innerHTML=`<div class="sbh"><div class="lg">${ICON.ho}</div><div style="min-width:0"><div class="t">Sổ tay cán bộ thôn</div><div class="s">${S.thon?"Thôn "+esc(S.thon):"Chưa đặt tên thôn"} · ${esc(XA())}</div></div></div>
   <nav class="sbn" aria-label="Menu chính">${SB.map(([l,its])=>`<div class="sbg">${l}</div>${its.map(([r,t,ic,c,on])=>`<button class="sbi" data-act="go" data-r="${r}" ${on?'aria-current="page"':""}>${ICON[ic]}<span class="x">${t}</span>${badgeOf(c,"sbc")}</button>`).join("")}`).join("")}</nav>
   <div class="sbf"><button class="sbl ${L.state}" data-act="go" data-r="set" title="${esc(L.text)}"><span class="dot"></span><span>${esc(L.text)}</span></button>
    ${XL.state==="on"?`<div class="ok">Excel tự cập nhật${XL.last?" "+XL.last.split(" ")[0]:""}</div>`:XL.state==="perm"?`<button class="xlbtn" data-act="xlresume">Bật lại tự cập nhật Excel</button>`:""}</div>`;

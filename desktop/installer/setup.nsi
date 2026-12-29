@@ -1,4 +1,4 @@
-; Bộ cài Sổ nhân khẩu thôn – bản ứng dụng (Electron), dữ liệu lưu ra tệp trên máy.
+; Bộ cài Sổ tay cán bộ thôn (tên cũ: Sổ nhân khẩu thôn) – bản ứng dụng (Electron), dữ liệu lưu ra tệp trên máy.
 ; Dựng: makensis -DVER=4.9.0 -DSRC=<win-unpacked> -DICON=<icon.ico> -DOUTDIR=<thư mục ra> [-DTRIAL] setup.nsi
 Unicode true
 SetCompressor /SOLID lzma
@@ -8,15 +8,16 @@ SetCompressor /SOLID lzma
 !ifndef VER
   !define VER "4.9.0"
 !endif
-!define APPNAME "Sổ nhân khẩu thôn"
+!define APPNAME "Sổ tay cán bộ thôn"
+!define TENCU "Sổ nhân khẩu thôn"   ; tên trước 4.9.0: chỉ để dọn lối tắt cũ. Thư mục cài, tệp chạy, khóa gỡ cài đặt, thư mục dữ liệu giữ tên cũ
 !define EXE "SoNhanKhauThon.exe"
 !define REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\SoNhanKhauThon"
 !ifdef TRIAL
   !define KIND " (dùng thử 30 ngày)"
-  !define OUTNAME "CaiDat_SoNhanKhauThon_DungThu30Ngay_${VER}.exe"
+  !define OUTNAME "CaiDat_SoTayCanBoThon_DungThu30Ngay_${VER}.exe"
 !else
   !define KIND ""
-  !define OUTNAME "CaiDat_SoNhanKhauThon_${VER}.exe"
+  !define OUTNAME "CaiDat_SoTayCanBoThon_${VER}.exe"
 !endif
 
 Name "${APPNAME}"
@@ -39,7 +40,7 @@ VIAddVersionKey /LANG=1066 "LegalCopyright" "© 2026 Giàng Văn Tịch"
 !define MUI_UNICON "${ICON}"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Cài đặt ${APPNAME} ${VER}${KIND}"
-!define MUI_WELCOMEPAGE_TEXT "Ứng dụng quản lý sổ nhân khẩu cấp thôn.$\r$\n$\r$\n• Phần mềm chạy riêng, không cần Chrome, Edge, không cần Internet.$\r$\n• Dữ liệu lưu thành tệp trên máy, tự sao lưu mỗi ngày.$\r$\n• Không cần quyền quản trị. Cài đè bản cũ không mất dữ liệu đã lưu trong ứng dụng.$\r$\n$\r$\nTrước khi cài: đóng ứng dụng nếu đang mở.$\r$\n$\r$\nBấm Tiếp để tiếp tục."
+!define MUI_WELCOMEPAGE_TEXT "Ứng dụng quản lý hộ, nhân khẩu, thu chi của thôn. Tên cũ: ${TENCU}.$\r$\n$\r$\n• Phần mềm chạy riêng, không cần Chrome, Edge, không cần Internet.$\r$\n• Dữ liệu lưu thành tệp trên máy, tự sao lưu mỗi ngày.$\r$\n• Không cần quyền quản trị. Cài đè bản cũ không mất dữ liệu đã lưu trong ứng dụng.$\r$\n$\r$\nTrước khi cài: đóng ứng dụng nếu đang mở.$\r$\n$\r$\nBấm Tiếp để tiếp tục."
 !define MUI_FINISHPAGE_TITLE "Cài đặt xong"
 !define MUI_FINISHPAGE_TEXT "Biểu tượng “${APPNAME}” đã có trên màn hình nền và trong menu Start.$\r$\n$\r$\nDữ liệu lưu tại: %APPDATA%\SoNhanKhauThon\DuLieu (menu Tệp → Mở thư mục dữ liệu).$\r$\n$\r$\nHỗ trợ: Giàng Văn Tịch – ĐT, Zalo: 0866047286."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
@@ -71,7 +72,9 @@ Section "Cài đặt"
   File "/oname=SoNhanKhau.ico" "${ICON}"
   WriteUninstaller "$INSTDIR\GoCaiDat.exe"
 
-  ; Lối tắt (thay lối tắt của bản HTML cũ cùng tên)
+  ; Lối tắt; bỏ lối tắt mang tên cũ
+  Delete "$DESKTOP\${TENCU}.lnk"
+  RMDir /r "$SMPROGRAMS\${TENCU}"
   CreateShortcut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\SoNhanKhau.ico" 0 SW_SHOWNORMAL "" "${APPNAME}"
   CreateDirectory "$SMPROGRAMS\${APPNAME}"
   CreateShortcut "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\SoNhanKhau.ico" 0 SW_SHOWNORMAL "" "${APPNAME}"

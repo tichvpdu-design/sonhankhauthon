@@ -143,7 +143,7 @@ function exportNK(pr){
   const lead=one?(/^(Thuộc|Có|Chưa|Đã|Đi|Hưởng|Là|Thẻ|Không)(?=\s)/.test(one)?"nhân khẩu "+one.toLowerCase():one):"nhân khẩu";
   const thon=`${S.thon?" THÔN "+S.thon.toUpperCase():""}, XÃ ${XA().toUpperCase()}`;
   const title=one?`DANH SÁCH ${lead.toUpperCase()}${thon}`:`DANH SÁCH NHÂN KHẨU${thon}${conds.length?" – "+conds.join("; ").toUpperCase():""}`;
-  const note=`Ghi chú: Danh sách được lọc theo các điều kiện: ${all.length?all.join("; "):"không lọc (toàn bộ nhân khẩu)"}. Tổng số: ${L.length} người. Xuất ngày ${todayStr} từ ứng dụng Sổ nhân khẩu thôn.`;
+  const note=`Ghi chú: Danh sách được lọc theo các điều kiện: ${all.length?all.join("; "):"không lọc (toàn bộ nhân khẩu)"}. Tổng số: ${L.length} người. Xuất ngày ${todayStr} từ ứng dụng Sổ tay cán bộ thôn.`;
   const fn=`DS_${(one?fslug(lead):"NhanKhau"+(conds.length?"_"+fslug(conds.join(" ")):"")).slice(0,70)}_${todayStr.replace(/\//g,"-")}.xlsx`;
   const heads=["TT","Họ và tên","Ngày sinh","Tuổi","Giới tính","Mã hộ","Quan hệ",...X.map(k=>colDef(k)[0])];
   exportRows(title,heads,L.map((p,i)=>[i+1,fullName(p),p.ngaySinh,ageOf(p)??"",p.gioiTinh||"",p.maHo,p.quanHe||"",...X.map(k=>{const v=colDef(k)[1](p);return String(v??"")})]),fn,L.map(p=>p.quanHe==="Chủ hộ"),{sub:`(${all.length?"Lọc: "+all.join("; ")+" – ":""}số liệu đến ngày ${todayStr})`,note,print:!!pr});
