@@ -24,15 +24,15 @@ function openPerson(p,presetHo,tab){
   p=p?{...p}:{id:uid(),maHo:presetHo||nextHo(),quanHe:presetHo?"Con":"Chủ hộ",tinhTrang:"Thường trú",danToc:presetHo?((P.find(x=>x.maHo===presetHo)||{}).danToc||cfg().mdDanToc||""):(cfg().mdDanToc||""),tonGiao:cfg().mdTonGiao||"",hoTen:"",ngaySinh:"",gioiTinh:""};
   const hoList=[...new Set(P.map(x=>x.maHo).filter(Boolean))], gi=gradeInfo(p);
   document.getElementById("layer").innerHTML=`<div class="overlay" data-act="bg"><div class="drawer pfull" role="dialog" aria-modal="true" aria-labelledby="dtitle">
-  <div class="drawer-top"><div class="drawer-h"><button type="button" class="btn" data-act="pback" id="pback">Quay lại</button>${isNew?"":avHtml(p)}<h3 id="dtitle"><span id="dname">${isNew?"Thêm nhân khẩu":esc(p.hoTen)}</span><span class="dsub" id="dsub"></span></h3><span class="pacts" id="pacts"></span></div>
+  <div class="drawer-top"><div class="drawer-h"><button type="button" class="btn" data-act="pback" id="pback">Quay lại</button><span id="pavn"></span><h3 id="dtitle"><span id="dname">${isNew?"Thêm nhân khẩu":esc(p.hoTen)}</span><span class="dsub" id="dsub"></span></h3><span class="pacts" id="pacts"></span></div>
   <div class="dtabs" role="tablist">${PTABS.map(([k,l],i)=>`<button type="button" role="tab" data-act="ptab" data-k="${k}" aria-selected="${i===0}">${l}</button>`).join("")}</div></div>
   <form class="drawer-b" id="pf" autocomplete="off" onsubmit="return false">
    <div class="live" id="live"></div>
-   <fieldset data-tab="co"><legend>Thông tin cơ bản</legend><div class="fg">
+   <div class="cobox" data-tab="co"><div class="pav" id="pav"></div><fieldset data-tab="co"><legend>Thông tin cơ bản</legend><div class="fg">
     ${fld("Họ và tên *",inp("hoTen",p.hoTen))}${fld("Tên gọi khác (biệt danh)",inp("tenKhac",p.tenKhac,"VD: Páo Lớn, Páo Đầu Bản – không bắt buộc"))}
     ${fld("Ngày sinh *",inp("ngaySinh",p.ngaySinh,"dd/mm/yyyy hoặc năm sinh"))}
     <div class="f"><span>Giới tính *</span><div class="seg">${["Nam","Nữ"].map(g=>`<label><input type="radio" name="gioiTinh" value="${g}" ${p.gioiTinh===g?"checked":""}><span>${g}</span></label>`).join("")}</div></div>
-    ${fld("Dân tộc *",selX("danToc",DANTOC,p.danToc,"— Chọn —"))}${fld("Tôn giáo *",selX("tonGiao",TONGIAO,p.tonGiao,"— Chọn —"))}<div class="f"><span>Số định danh cá nhân</span><div class="ddrow">${inp("soDinhDanh",p.soDinhDanh,"12 chữ số")}<label class="ck"><input type="checkbox" name="dinhDanh2" ${p.dinhDanh2?"checked":""}> Đã kích hoạt định danh mức độ 2</label></div></div><div class="f"><span>Số điện thoại</span><div class="ddrow"><input type="text" name="dienThoai" value="${esc(p.dienThoai||"")}" inputmode="tel" placeholder="VD: 0866047286"><label class="ck"><input type="checkbox" name="sdtChinhChu" ${p.sdtChinhChu?"checked":""}> Chính chủ</label></div></div></div></fieldset>
+    ${fld("Dân tộc *",selX("danToc",DANTOC,p.danToc,"— Chọn —"))}${fld("Tôn giáo *",selX("tonGiao",TONGIAO,p.tonGiao,"— Chọn —"))}<div class="f"><span>Số định danh cá nhân</span><div class="ddrow">${inp("soDinhDanh",p.soDinhDanh,"12 chữ số")}<label class="ck"><input type="checkbox" name="dinhDanh2" ${p.dinhDanh2?"checked":""}> Đã kích hoạt định danh mức độ 2</label></div></div><div class="f"><span>Số điện thoại</span><div class="ddrow"><input type="text" name="dienThoai" value="${esc(p.dienThoai||"")}" inputmode="tel" placeholder="VD: 0866047286"><label class="ck"><input type="checkbox" name="sdtChinhChu" ${p.sdtChinhChu?"checked":""}> Chính chủ</label></div></div></div></fieldset></div>
    <fieldset data-tab="anh"><legend>Ảnh đại diện, ảnh căn cước</legend>${IMG.ok?`<div class="anrow"><div><div class="ant">Ảnh đại diện</div><div data-anhbox="av"></div></div><div class="cc" data-anhbox="t"></div><div class="cc" data-anhbox="s"></div></div>
     <div class="hint">Căn cước: chụp thẳng, đủ sáng, thấy rõ 4 góc thẻ. Ảnh được ghi khi bấm Lưu. Ảnh căn cước là dữ liệu cá nhân, chỉ chụp khi người đó đồng ý và cần cho công việc; không gửi cho người không có trách nhiệm.</div>`:`<div class="hint" style="clear:both">Trình duyệt này không cho lưu ảnh. Hãy dùng bản cài trên máy hoặc mở bằng Chrome, Edge (không ở chế độ ẩn danh).</div>`}</fieldset>
    <fieldset data-tab="co"><legend>Hộ gia đình, cư trú</legend><div class="fg">
@@ -94,7 +94,7 @@ function openPerson(p,presetHo,tab){
    ${isNew||!isActive(p)?"":`<div data-tab="co" class="mvbox"><b>Tách hộ, chuyển khẩu</b><p class="hint">Tách hộ: người này làm chủ hộ của hộ mới, chọn thêm thành viên đi cùng. Chuyển khẩu: chuyển sang một hộ khác đã có trong thôn. Các thay đổi chưa lưu ở biểu mẫu không được tính.</p><button type="button" class="btn" data-act="tachho">Tách hộ</button> <button type="button" class="btn" data-act="chuyenkhau">Chuyển sang hộ khác</button></div>`}
    ${isNew?"":`<div data-tab="co" class="mvbox"><b>Chuyển đi, lưu trữ hồ sơ</b><p class="hint">Sổ không xóa nhân khẩu để giữ lịch sử. Người chuyển đi, đã mất: đổi “Tình trạng cư trú” (bấm “Ghi chuyển đi” rồi nhập ngày đi, nơi đến). Hồ sơ nhập nhầm, trùng: bấm “Lưu trữ hồ sơ” – hồ sơ được giữ lại, không tính vào số liệu; muốn khôi phục, đổi lại tình trạng cư trú.</p>${isArch(p)?`<p class="small"><b>Hồ sơ đang lưu trữ.</b> Đổi “Tình trạng cư trú” rồi bấm Lưu để khôi phục.</p>`:`<button type="button" class="btn" data-act="setdi">Ghi chuyển đi</button> <button type="button" class="btn" data-act="archive">Lưu trữ hồ sơ (nhập nhầm, trùng)</button>`}</div>`}
   </form></div></div>`;
-  const f=document.getElementById("pf"); f._p=p; f._new=isNew; f._img={}; if(IMG.ok)imgForm(f);
+  const f=document.getElementById("pf"); f._p=p; f._new=isNew; f._img={}; f._imgOld={av:IMG.av.get(p.id)}; if(IMG.ok)imgForm(f);else avTo(f);
   document.getElementById("lnBox").innerHTML=lnRows(p.lopNghe||[]);
   const curLop=gi&&gi.manual&&gi.g>=1&&gi.g<=12?String(gi.g):"";
   f._update=()=>{
@@ -152,7 +152,7 @@ const pfTab=f=>{const b=f.closest(".drawer").querySelector('.dtabs [aria-selecte
 // Hỏi trước khi bỏ thay đổi chưa lưu; trả về true nếu được rời đi
 async function pfLeave(f){if(f._imgP)await f._imgP;if(!pfDirty(f))return true;return !!(await ask("Bỏ các thay đổi chưa lưu?",f._new?"Thông tin vừa nhập cho người mới sẽ không được lưu.":"Các thông tin vừa sửa sẽ không được lưu.",[{t:"Tiếp tục sửa",v:0},{t:"Bỏ thay đổi",v:1,cls:"primary"}]))}
 async function pfBack(){const f=document.getElementById("pf");if(!f){closeLayer();return}if(await pfLeave(f)&&f.isConnected)closeLayer()}
-function setTab(f,k){f.closest(".drawer").querySelectorAll(".dtabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.k===k));f.querySelectorAll("[data-tab]").forEach(el=>el.classList.toggle("offtab",el.dataset.tab!==k))}
+function setTab(f,k){f.closest(".drawer").classList.toggle("tabco",k==="co");f.closest(".drawer").querySelectorAll(".dtabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.k===k));f.querySelectorAll("[data-tab]").forEach(el=>el.classList.toggle("offtab",el.dataset.tab!==k))}
 const v_=(f,n)=>String(f[n]&&f[n].value||"").trim();
 function readForm(){
   const f=document.getElementById("pf"),p=f._p,v=n=>(f[n]&&f[n].value!=null?String(f[n].value).trim():"");

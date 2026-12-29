@@ -31,7 +31,7 @@ const imgCur=(f,k)=>k in f._img?f._img[k]:f._imgOld[k];
 function imgBox(f,k){const v=imgCur(f,k),wait=!v&&!(k in f._img)&&imgHas(f._p.id,k),l=ANHK[k][0];
   return `${k==="av"?"":`<div class="ant">Căn cước – ${l.toLowerCase()}</div>`}<div class="anh ${k==="av"?"anav":"ancc"}">${v?`<button type="button" class="anv" data-act="anhxem" data-k="${k}" title="Xem ảnh lớn"><img src="${v}" alt="${l}"></button>`:`<span class="muted small">${wait?"Đang mở ảnh…":"Chưa có ảnh"}</span>`}</div>
    <div class="anb"><label class="btn sm">${v?"Đổi ảnh":"Chọn ảnh"}<input type="file" accept="image/*" data-anh="${k}" aria-label="${l}: chọn ảnh"></label>${v?`<button type="button" class="btn sm" data-act="anhxoay" data-k="${k}">Xoay</button><button type="button" class="btn sm danger" data-act="anhxoa" data-k="${k}">Bỏ ảnh</button>`:""}</div>`}
-function imgShow(f,k){const b=f.querySelector(`[data-anhbox="${k}"]`);if(b)b.innerHTML=imgBox(f,k)}
+function imgShow(f,k){const b=f.querySelector(`[data-anhbox="${k}"]`);if(b)b.innerHTML=imgBox(f,k);if(k==="av")avTo(f)}
 async function imgForm(f){f._img={};f._imgOld={av:IMG.av.get(f._p.id)};for(const k in ANHK)imgShow(f,k);
   for(const k of ["t","s"])if(imgHas(f._p.id,k)){let v=null;try{v=await IMGS.get(f._p.id+"."+k)}catch(e){console.error(e)}if(ANH_RE.test(v||""))f._imgOld[k]=v;else toast("Không mở được ảnh căn cước "+ANHK[k][0].toLowerCase());if(!(k in f._img))imgShow(f,k)}}
 async function imgPick(inp){const f=document.getElementById("pf"),k=inp.dataset.anh,file=inp.files[0];inp.value="";if(!f||!file||f._lock)return;
@@ -42,6 +42,27 @@ async function imgAct(a,k){const f=document.getElementById("pf");if(!f||(f._lock
   else{const i=await imgLoad(v);f._img[k]=imgDraw(i,i.naturalWidth,i.naturalHeight,ANHK[k][1],90);imgShow(f,k)}}
 function imgView(t,v){const L=document.createElement("div");L.className="dlgwrap";L.innerHTML=`<div class="dlg anlon" role="dialog" aria-modal="true"><h3>${esc(t)}</h3><img src="${v}" alt="${esc(t)}"><div class="acts"><button class="btn" data-i="0">Đóng</button></div></div>`;
   L.addEventListener("click",e=>{e.stopPropagation();if(e.target===L||e.target.closest("[data-i]"))L.remove()});document.body.appendChild(L);L.querySelector(".btn").focus()}
+/* ----- Ảnh to ở trang cá nhân, trang hộ; đổi ảnh ngay bên ngoài, không phải mở thẻ “Ảnh, căn cước” ----- */
+const avNut=(id,t)=>`<label class="btn sm avdoi">${t}<input type="file" accept="image/*" data-avdoi="${esc(id)}" aria-label="${t}"></label>`;
+function avTo(f){const b=document.getElementById("pav"),n=document.getElementById("pavn");if(!b)return;const v=imgCur(f,"av");
+  b.innerHTML=`<div class="pavo">${v?`<button type="button" class="anv" data-act="anhxem" data-k="av" title="Xem ảnh lớn"><img src="${v}" alt="Ảnh đại diện"></button>`:ICB.user}</div>${avNut(f._p.id,v?"Đổi ảnh":"Thêm ảnh")}`;
+  if(n)n.innerHTML=v?`<img class="avs" src="${v}" alt="">`:""}
+// Xem trước ảnh vừa chọn, xoay nếu cần; trả về ảnh hoặc null nếu hủy
+function avXem(ten,v,cho){return new Promise(res=>{const L=document.createElement("div");L.className="dlgwrap";
+  L.innerHTML=`<div class="dlg avxem" role="dialog" aria-modal="true"><h3>Ảnh đại diện – ${esc(ten)}</h3><div class="pavo"><img src="${v}" alt="Ảnh vừa chọn"></div><div class="acts"><button type="button" class="btn" data-i="0">Hủy</button><button type="button" class="btn" data-i="2">Xoay</button><button type="button" class="btn primary" data-i="1">${cho?"Dùng ảnh này":"Lưu ảnh"}</button></div></div>`;
+  L.addEventListener("click",async e=>{e.stopPropagation();const b=e.target.closest("[data-i]");if(!b)return;
+    if(b.dataset.i==="2"){const i=await imgLoad(v);v=imgDraw(i,i.naturalWidth,i.naturalHeight,ANHK.av[1],90);L.querySelector("img").src=v;return}
+    L.remove();res(b.dataset.i==="1"?v:null)});
+  document.body.appendChild(L);L.querySelector(".primary").focus()})}
+// Đang xem: ghi ảnh ngay. Đang sửa hoặc thêm người: ảnh chờ bấm Lưu cùng biểu mẫu
+async function avDoi(inp){const id=inp.dataset.avdoi,file=inp.files[0],f=document.getElementById("pf"),cho=!!f&&!f._lock;inp.value="";if(!file||!guardEdit())return;
+  if(!IMG.ok){toast("Máy này không cho lưu ảnh. Hãy dùng bản cài trên máy.");return}
+  const p=cho?f._p:P.find(x=>x.id===id);if(!p)return;let v;
+  try{v=await imgFromFile(file,"av")}catch(e){toast("Không đọc được ảnh này. Hãy dùng ảnh JPG hoặc PNG.");return}
+  v=await avXem((cho?f.hoTen.value.trim():p.hoTen)||"(chưa có tên)",v,cho);if(!v||(f&&!f.isConnected))return;
+  if(cho){f._img.av=v;imgShow(f,"av");toast("Đã chọn ảnh – bấm Lưu để ghi nhận");return}
+  if(!await imgSave({av:v},p)){ask("Ảnh chưa lưu được","<p>Ổ đĩa hoặc bộ nhớ đã đầy. Giải phóng bớt dung lượng rồi chọn lại ảnh.</p>",[{t:"Đóng",v:0}]);return}
+  if(f){f._imgOld.av=v;imgShow(f,"av")}render();toast("Đã lưu ảnh của "+p.hoTen)}
 // Ghi các ảnh đã đổi trong biểu mẫu; trả về false nếu có ảnh không ghi được
 async function imgSave(img,p){const done=[];let ok=true;for(const k in img){if(!img[k]&&!imgHas(p.id,k))continue;try{await imgPut(p.id,k,img[k]);done.push(`${img[k]?"ghi":"bỏ"} ${k==="av"?"ảnh đại diện":"ảnh căn cước "+ANHK[k][0].toLowerCase()}`)}catch(e){console.error(e);ok=false}}
   if(done.length){logAct("Cập nhật ảnh",p.maHo,p.hoTen,done.join(", "));saveLocal()}return ok}
