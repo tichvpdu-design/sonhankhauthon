@@ -1,4 +1,4 @@
-# Mã nguồn ứng dụng Sổ nhân khẩu thôn – phiên bản 4.8.1
+# Mã nguồn ứng dụng Sổ nhân khẩu thôn – phiên bản 4.8.2
 
 Bộ mã nguồn dạng thư mục: sửa các tệp trong `src/`, `assets/` rồi chạy `python3 build.py` để dựng lại ứng dụng (thư mục `dist/`); tạo tệp cài đặt `.exe` theo `installer/HUONGDAN.md`.
 
@@ -97,6 +97,7 @@ Khóa bí mật cấp mã kích hoạt **không** có trong bộ mã nguồn; t�
 
 | Phiên bản | Ngày | Nội dung |
 | --- | --- | --- |
+| 4.8.2 | 12/2026 | Sửa lỗi lưu hồ sơ hộ làm mất các mục do phần mềm Sổ tay trưởng thôn số ghi (diện tích nhà, xử lý rác, 12 chỉ số thiếu hụt, đất ruộng, đất nương, đất rừng, vật nuôi, gia đình văn hóa). Sửa số hộ “thoát từ hộ nghèo”, “thoát từ hộ cận nghèo” đếm thiếu sau khi lưu hồ sơ hộ. Không đổi khóa dữ liệu, cột Excel, phần mã kích hoạt. |
 | 4.8.1 | 12/2026 | Trang thông tin cá nhân hiện toàn màn hình, có nút **Quay lại**; mặc định khóa (chỉ xem), bấm **Sửa thông tin** mới sửa được; hỏi lại khi rời đi mà chưa lưu. Bố cục riêng cho màn hình Full HD (1920×1080). Trang hộ hiện đủ các nút trên một hàng, hết chỗ mới gom vào “Thao tác khác”. |
 | 4.8.0 | 12/2026 | **Chỉ phát hành ứng dụng cài trên Windows**, ngừng bản HTML. Gom giao diện: menu còn 11 mục; mỗi trang chuyên đề hiện một danh sách, chọn ở cột bên trái; trang Tổng quan đưa việc cần xử lý lên đầu, thống kê thu gọn; trang hộ gom thao tác ít dùng vào “Thao tác khác”; thông tin thôn, bản quyền, nhật ký chuyển vào Cài đặt; màu đỏ chỉ dùng cho cảnh báo. Thêm ảnh đại diện và ảnh 2 mặt căn cước ở thẻ “Ảnh, căn cước” của biểu mẫu nhân khẩu; sao lưu, khôi phục ảnh; lọc nâng cao theo người có ảnh. Sửa lỗi khôi phục từ bản sao lưu không có tác dụng (bản cài trên máy); sửa lỗi thẻ BHYT báo hết hạn ngay trong ngày cuối cùng của hạn thẻ. |
 | 4.7.1 | 11/10/2026 | Sửa lỗi bản 4.7: trên máy tính bảng, điện thoại nội dung bị ép vào cột hẹp 272px (chữ xuống dòng từng từ, bị cắt). Giảm cỡ chữ chung một bậc (nội dung 14px, tiêu đề trang 20px, số liệu 23px; điện thoại 13,5px); ô thông tin hộ không cắt chữ; dòng bản quyền cuối menu xuống dòng thay vì ẩn bớt. |

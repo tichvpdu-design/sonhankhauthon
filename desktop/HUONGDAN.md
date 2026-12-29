@@ -15,7 +15,7 @@ SoNhanKhauThon_src/
 
 ## 2. Tạo tệp cài đặt
 
-**Cách 1 – GitHub tự dựng (khuyên dùng):** đẩy mã lên kho GitHub, quy trình `.github/workflows/build-exe.yml` tự tạo 2 bộ cài; tải ở thẻ **Actions** (mục Artifacts) hoặc **Releases** nếu đẩy thẻ `v4.8.1`.
+**Cách 1 – GitHub tự dựng (khuyên dùng):** đẩy mã lên kho GitHub, quy trình `.github/workflows/build-exe.yml` tự tạo 2 bộ cài; tải ở thẻ **Actions** (mục Artifacts) hoặc **Releases** nếu đẩy thẻ `v4.8.2`.
 
 **Cách 2 – trên máy Linux:** cần Python 3, Node.js 22, NSIS (`apt install nsis`):
 
@@ -27,8 +27,8 @@ cd desktop && npm ci && npm run setup
 **Cách 3 – trên Windows:** cài Python 3, Node.js LTS, NSIS 3, Git for Windows rồi bấm đúp `desktop\TaoBoCai.bat`.
 
 Kết quả trong `desktop/release/`:
-- `CaiDat_SoNhanKhauThon_4.8.1.exe` – bản thường;
-- `CaiDat_SoNhanKhauThon_DungThu30Ngay_4.8.1.exe` – bản dùng thử 30 ngày.
+- `CaiDat_SoNhanKhauThon_4.8.2.exe` – bản thường;
+- `CaiDat_SoNhanKhauThon_DungThu30Ngay_4.8.2.exe` – bản dùng thử 30 ngày.
 
 Mở thử không đóng gói: `npm start`. Đổi số phiên bản: sửa `"version"` trong `desktop/package.json`.
 
