@@ -21,13 +21,14 @@ Chưa ghi mã thì phần mềm chạy như bản 4.9.1, không hiện gì về 
 
 Dùng dữ liệu giả định, hai thiết bị, một tài khoản Google thử:
 
-1. Máy tính bật online → mở Google Drive xem có thư mục `Sổ tay cán bộ thôn - <thôn>`.
+1. Máy tính bật online, bấm **Đẩy dữ liệu lên** → mở Google Drive xem có thư mục `Sổ tay cán bộ thôn - <thôn>`.
 2. Máy tính bảng đăng nhập cùng tài khoản. **Nếu báo "Google Drive chưa có sổ nào"** nghĩa là Google không cho hai mã thấy tệp của nhau: cho bản máy tính dùng chung mã **Web application** (thêm `http://localhost:53682/` vào Authorized redirect URIs, ghi mã đó vào `mayTinh.id`, đặt `"cong": 53682`, đổi khóa `GOOGLE_MAYTINH_KHOA` theo mã Web).
 3. Sửa trên máy tính bảng → máy tính hiện nút **Cập nhật**.
 4. Tắt mạng máy tính bảng, sửa, bật mạng lại → tự gửi lên.
 
 ## Cách đồng bộ
 
+- Lần đầu đăng nhập, Drive chưa có sổ: phần mềm nêu số hộ, số người, số ảnh và chỉ gửi khi bấm **Đẩy dữ liệu lên**. Chọn *Để sau* thì nút này nằm sẵn ở thanh trên cùng. Drive đã có sổ thì không đẩy đè, chỉ lấy về.
 - Bản trên Google Drive là bản gốc. Mỗi lần gửi có mã riêng và danh sách mã các bản trước; máy nào không ở đúng bản mới nhất thì không được gửi, phải cập nhật trước.
 - Khi cập nhật, phần mềm lấy bản trên Drive làm nền rồi đặt lại những chỗ máy này vừa sửa mà chưa gửi. Cùng một người, một hộ mà hai nơi sửa khác ô thì giữ cả hai. Sửa trùng dù chỉ một ô (hoặc cùng sửa một phiếu thu chi) thì giữ theo Drive; phần bị bỏ được báo ra và ghi vào Nhật ký chỉnh sửa.
 - Hai máy cùng lập hộ mới trùng mã, lập phiếu trùng số: bên cập nhật sau được đổi mã, đổi số và có báo.
