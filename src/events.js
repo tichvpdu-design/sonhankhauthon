@@ -322,6 +322,7 @@ document.addEventListener("click",async e=>{
   else if(a==="licnewcancel"){LICEDIT=false;render()}
   else if(a==="licdel"){const r=await ask("Gỡ mã kích hoạt?","Ứng dụng sẽ quay về chế độ dùng thử (nếu còn) hoặc chỉ xem.",[{t:"Hủy",v:0},{t:"Gỡ mã",v:1,cls:"primary"}]);if(r){logAct("Gỡ mã kích hoạt","","","");S.lic={};persistSettings();render()}}
   else if(a==="xlpick")xlPick();
+  else if(DR_ACT[a])DR_ACT[a]();
   else if(a==="xlresume")xlResume();
   else if(a==="xlstop")xlStop();
   else if(a==="xlnow")xlWrite();
@@ -356,7 +357,7 @@ document.addEventListener("mousedown",e=>{if(!e.target.closest(".ms"))document.q
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.querySelector(".dlgwrap"))return;if(document.getElementById("layer").innerHTML)pfBack();document.body.classList.remove("nav-open")}});
 document.addEventListener("click",e=>{if(document.body.classList.contains("nav-open")&&!e.target.closest("aside.side")&&!e.target.closest(".menu-btn")&&!e.target.closest("[data-act=menu]"))document.body.classList.remove("nav-open")});
 
-loadLocal(); if(!S.firstUse){S.firstUse=todayStr;saveLocal()} render(); decoWatch(); initStore(); xlInit(); imgInit();
+drMotThe(); loadLocal(); if(!S.firstUse){S.firstUse=todayStr;saveLocal()} render(); decoWatch(); initStore(); xlInit(); imgInit().then(drInit);
 if(LOADFAIL)setTimeout(()=>ask("Không đọc được dữ liệu đã lưu",`<p>Dữ liệu sổ đã lưu trên máy này không đọc được (${esc(LOADFAIL)}). Để <b>không ghi đè mất dữ liệu cũ</b>, ứng dụng tạm dừng lưu thay đổi.</p><p>Đóng ứng dụng, mở lại; nếu vẫn báo, không nhập thêm dữ liệu, nhập lại từ file Excel sao lưu gần nhất hoặc liên hệ tác giả để được hỗ trợ.</p>${LIC_CONTACT}`,[{t:"Đóng",v:0}]),400);
 })();
 </script>

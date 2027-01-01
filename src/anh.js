@@ -10,7 +10,7 @@ async function imgTx(mode,fn){const d=await imgDb();try{return await new Promise
 const imgDesk=()=>window.snkDesktop&&window.snkDesktop.img;
 const IMGS={
   keys:()=>imgDesk()?imgDesk().keys():imgTx("readonly",s=>s.getAllKeys()),
-  get:key=>imgDesk()?imgDesk().get(key):imgTx("readonly",s=>s.get(key)),
+  get:async key=>(await(imgDesk()?imgDesk().get(key):imgTx("readonly",s=>s.get(key))))||drAnhMo(key),   // chưa có trên máy thì lấy từ Google Drive
   set:(key,v)=>imgDesk()?imgDesk().set(key,v,imgTen([key.slice(0,key.lastIndexOf("."))])[key.slice(0,key.lastIndexOf("."))]):imgTx("readwrite",s=>s.put(v,key)),
   del:key=>imgDesk()?imgDesk().del(key):imgTx("readwrite",s=>s.delete(key))};
 // Bản cài trên máy: tên tệp ảnh gồm mã hộ, chủ hộ, họ tên, loại ảnh; đổi theo khi sổ thay đổi (saveLocal gọi imgTenHen)
@@ -21,7 +21,7 @@ function imgTenHen(){if(!imgDesk()||!imgDesk().names||!IMG.ok||!IMG.keys.size)re
 async function imgInit(){try{IMG.keys=new Set(await IMGS.keys());for(const key of IMG.keys)if(key.endsWith(".av")){const v=await IMGS.get(key);if(ANH_RE.test(v||""))IMG.av.set(key.slice(0,-3),v)}IMG.ok=true;imgTenHen()}catch(e){console.error(e);IMG.ok=false}
   if(IMG.keys.size&&!document.getElementById("layer").innerHTML)render()}
 async function imgPut(id,k,v){const key=id+"."+k;if(v){await IMGS.set(key,v);IMG.keys.add(key);if(k==="av")IMG.av.set(id,v);try{if(!imgDesk()&&navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(_){}}
-  else{await IMGS.del(key);IMG.keys.delete(key);if(k==="av")IMG.av.delete(id)}}
+  else{await IMGS.del(key);IMG.keys.delete(key);if(k==="av")IMG.av.delete(id)}drAnhDoi(key)}
 async function imgDelPeople(ids){const D=new Set(ids);for(const key of [...IMG.keys]){const i=key.lastIndexOf(".");if(D.has(key.slice(0,i)))try{await imgPut(key.slice(0,i),key.slice(i+1),null)}catch(e){console.error(e)}}}
 // Ảnh nhỏ cạnh họ tên trong danh sách
 const avHtml=p=>IMG.av.has(p.id)?`<img class="avs" src="${IMG.av.get(p.id)}" alt="">`:"";

@@ -37,7 +37,7 @@ const LIC_CONTACT=`<p>Liên hệ tác giả Giàng Văn Tịch – ĐT, Zalo: 08
 // Kiểm tra khi thêm hộ mới (bản dùng thử)
 function guardNewHo(add){const Lc=LIC();if(Lc.state==="active")return true;if(TRIAL_TIME)return guardEdit();const n=hoCount();if(n+(add||1)<=TRIAL_HO)return true;
   ask("Bản dùng thử đã đủ số hộ",`<p>Chưa kích hoạt, ứng dụng chỉ quản lý tối đa <b>${TRIAL_HO} hộ</b> (đang có ${n} hộ).</p><p>Để quản lý toàn bộ thôn, vào <b>Cài đặt → Kích hoạt bản quyền</b> nhập mã kích hoạt.</p>${LIC_CONTACT}`,[{t:"Đóng",v:0}]);return false}
-function guardEdit(){const L=LIC();if(L.edit)return true;
+function guardEdit(){const L=LIC();if(L.edit)return drChoSua();
   ask("Ứng dụng đang ở chế độ chỉ xem",`<p>${esc(L.text)}.</p><p>Anh vẫn xem, tra cứu và xuất Excel được. Để thêm, sửa dữ liệu, vào <b>Cài đặt → Kích hoạt bản quyền</b> nhập mã kích hoạt.</p>${LIC_CONTACT}`,[{t:"Đóng",v:0}]);return false}
 let LICEDIT=false;
 const licMask=c=>{const f=fmtCode(c);return f.length>24?f.slice(0,14)+"•••••••"+f.slice(-4):f};

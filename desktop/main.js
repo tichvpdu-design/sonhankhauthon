@@ -1,7 +1,7 @@
 // Sổ tay cán bộ thôn (tên cũ: Sổ nhân khẩu thôn) – ứng dụng cài trên máy (Electron).
 // Dữ liệu lưu trong tệp DuLieu\data.json tại thư mục dữ liệu của ứng dụng,
 // tự sao lưu mỗi ngày vào DuLieu\SaoLuu (giữ 60 bản gần nhất).
-const { app, BrowserWindow, Menu, ipcMain, dialog, shell, screen } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, shell, screen, net, safeStorage } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -106,6 +106,12 @@ ipcMain.on('snk:sync', (e, g, obj) => {
   if (g !== gen || !obj || typeof obj !== 'object') return;
   const a = JSON.stringify(store), b = JSON.stringify(obj);
   if (a !== b) { store = obj; schedule(); }
+});
+
+// Lưu một bản trước khi sổ trên máy được thay bằng bản trên Google Drive
+ipcMain.handle('snk:saoLuu', () => {
+  flush();
+  if (fs.existsSync(DATA_FILE)) fs.copyFileSync(DATA_FILE, path.join(BACKUP_DIR, 'truoc-cap-nhat_' + stamp(true) + '.json'));
 });
 
 // ---------- Ảnh ----------
@@ -289,7 +295,10 @@ function createWindow() {
   win.on('close', (e) => {
     if (closing) return;
     e.preventDefault(); closing = true;
-    win.webContents.executeJavaScript('window.__snkSnap && window.__snkSnap(); true', true)
+    // Chế độ online: còn phần chưa gửi lên Google Drive thì gửi nốt, chờ tối đa 8 giây; không kịp thì lần mở sau gửi tiếp
+    const gui = win.webContents.executeJavaScript('window.__snkDongBo ? window.__snkDongBo().then(() => true) : true', true).catch(() => {});
+    Promise.race([gui, new Promise((r) => setTimeout(r, 8000))])
+      .then(() => win.webContents.executeJavaScript('window.__snkSnap && window.__snkSnap(); true', true))
       .catch(() => {})
       .finally(() => setTimeout(() => { flush(); win.destroy(); }, 150));
   });
@@ -302,6 +311,7 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
   app.whenReady().then(() => {
+    require('./google')({ app, ipcMain, net, safeStorage, shell, getWin: () => win });
     loadStore();
     buildMenu();
     createWindow();

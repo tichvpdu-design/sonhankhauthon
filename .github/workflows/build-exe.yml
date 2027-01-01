@@ -36,6 +36,8 @@ jobs:
 
       - name: Tao 2 bo cai (ban thuong, ban dung thu 30 ngay)
         working-directory: desktop
+        env:
+          GOOGLE_MAYTINH_KHOA: ${{ secrets.GOOGLE_MAYTINH_KHOA }}   # khoa dang nhap Google cua ban may tinh, khong de trong kho
         run: bash scripts/make-setup.sh
 
       - name: Luu tep cai dat

@@ -27,8 +27,8 @@ cd desktop && npm ci && npm run setup
 **Cách 3 – trên Windows:** cài Python 3, Node.js LTS, NSIS 3, Git for Windows rồi bấm đúp `desktop\TaoBoCai.bat`.
 
 Kết quả trong `desktop/release/`:
-- `CaiDat_SoTayCanBoThon_4.9.1.exe` – bản thường;
-- `CaiDat_SoTayCanBoThon_DungThu30Ngay_4.9.1.exe` – bản dùng thử 30 ngày.
+- `CaiDat_SoTayCanBoThon_5.0.0.exe` – bản thường;
+- `CaiDat_SoTayCanBoThon_DungThu30Ngay_5.0.0.exe` – bản dùng thử 30 ngày.
 
 Mở thử không đóng gói: `npm start`. Đổi số phiên bản: sửa `"version"` trong `desktop/package.json`.
 
@@ -65,3 +65,7 @@ Mở thử không đóng gói: `npm start`. Đổi số phiên bản: sửa `"ve
 - Electron 45 chạy trên **Windows 10, 11** 64 bit. Máy Windows 7, 8 không chạy được.
 - Tệp `.exe` chưa ký số nên lần đầu Windows SmartScreen có thể cảnh báo: chọn “More info” → “Run anyway”.
 - Dữ liệu của bản HTML cũ (đang nằm trong Chrome, Edge) **không tự chuyển** sang ứng dụng. Chuyển bằng cách xuất Excel ở bản cũ rồi nhập Excel ở ứng dụng.
+
+## Chế độ online (Google Drive)
+
+Muốn bộ cài có nút **Chuyển sang online** thì phải lấy mã ứng dụng Google trước, xem `desktop/GOOGLE.md`. Chưa có mã thì bộ cài vẫn dựng được, chỉ không hiện phần online.

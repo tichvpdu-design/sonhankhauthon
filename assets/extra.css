@@ -518,3 +518,13 @@ button.hhic{border:0;padding:0;overflow:hidden;cursor:zoom-in;background:var(--s
 .tgqr{flex:none;display:flex;gap:18px;align-items:center;padding-left:32px;border-left:1px solid var(--line)}.tgqr svg{flex:none;width:180px;height:180px;border-radius:10px;border:1px solid var(--line)}.tgqr h3{margin:0 0 6px}.tgqr p{margin:0;line-height:1.6;user-select:text}.tgqr p+p{margin-top:6px;max-width:170px}
 @media (max-width:900px){.tgf{grid-template-columns:1fr}.tgqr{padding-left:0;border-left:0;flex-wrap:wrap}}
 .pavn{display:flex;gap:8px}.pavn>*{flex:1;justify-content:center;white-space:nowrap}
+/* ----- Chế độ online ----- */
+.drnut{flex:none;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 13px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:var(--shadow)}
+.drnut[hidden],.drdai[hidden]{display:none}.drnut svg{width:18px;height:18px;flex:none}.drnut:hover{border-color:var(--brand)}
+.drnut.ok{color:var(--brand)}.drnut.moi{background:var(--brand);border-color:var(--brand);color:#fff}.drnut.canh,.drnut.cho{background:var(--amber-soft);color:var(--amber);border-color:color-mix(in srgb,var(--amber) 30%,transparent)}
+.drnut.chay svg{animation:drnhay 1.1s ease-in-out infinite alternate}@keyframes drnhay{to{opacity:.35}}@media(prefers-reduced-motion:reduce){.drnut.chay svg{animation:none}}
+.drdai{display:flex;align-items:center;gap:14px;justify-content:space-between;margin:14px 28px 0;padding:11px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--brand) 35%,transparent);background:color-mix(in srgb,var(--brand) 10%,var(--surface));font-size:14px}.drdai .btn{flex:none}
+#drThe .kvs p{margin:3px 0}.dlg ul{margin:4px 0 12px;padding-left:20px}.dlg li{margin:3px 0}
+@media(max-width:1180px){.drnut.ok span,.drnut.tat span{display:none}.drnut.ok,.drnut.tat{padding:0 10px}}
+@media(max-width:640px){.drnut span{display:none}.drnut{padding:0 10px}.drdai{margin:10px 12px 0;gap:10px}}
+@media print{.drnut,.drdai{display:none!important}}
