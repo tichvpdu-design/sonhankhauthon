@@ -1,4 +1,4 @@
-# Mã nguồn ứng dụng Sổ tay cán bộ thôn – phiên bản 4.9.2
+# Mã nguồn ứng dụng Sổ tay cán bộ thôn – phiên bản 4.9.3
 
 Tên cũ trước bản 4.9.0: Sổ nhân khẩu thôn. Tên thư mục dữ liệu, tệp chạy, khóa dữ liệu giữ nguyên.
 
@@ -25,7 +25,7 @@ Bộ mã nguồn dạng thư mục: sửa các tệp trong `src/`, `assets/` r�
 | `lic.js` | Bản quyền: kiểm tra mã kích hoạt bằng chữ ký số Ed25519 (khóa công khai LIC_PUB), dùng thử 100 hộ (TRIAL_HO) hoặc TRIAL_TIME ngày, chống chỉnh lùi đồng hồ, khung Kích hoạt |
 | `ui1.js` | Khung giao diện: biểu tượng (ICON), biểu tượng nút gắn tự động theo data-act (ICB, ACT_IC, decoBtn), thanh menu 5 nhóm (renderSide; mục gộp GNG, RSG và thẻ trang con subBar), thanh điều hướng dưới đáy trên điện thoại, trang Nhật ký (vLog), chủ đề sáng / tối, định nghĩa trang chuyên đề (SECT), điều hướng, render(), chỉ số tổng hợp |
 | `ui2.js` | Trang Tổng quan, Hộ gia đình (sổ hộ); danh sách hộ tách hộ đã chuyển đi, hộ không còn người (hoItems); đầu trang hộ và thanh chức năng (hoHead), chuyển đi khỏi thôn (hoDiDlg), chọn thành viên tách hộ, chuyển khẩu (pickMem), in phiếu hộ, phiếu hộ Excel (hoSheet, printHo, exportHo) |
-| `ui3.js` | Trang chuyên đề, rà soát, nhắc việc (vGroup, sectRows), Cài đặt, xuất danh sách ra Excel hoặc in (exportRows; printHtml, printTable dùng chung cho mọi bản in), Internet |
+| `ui3.js` | Trang chuyên đề, rà soát, nhắc việc (vGroup, sectRows), Cài đặt, xuất danh sách ra Excel hoặc in (exportRows; printHtml, printTable dùng chung cho mọi bản in), Internet; trang Liên hệ hỗ trợ (vLH; mã QR vẽ bằng nét: QRZL nhóm Zalo, QRUH chuyển khoản) |
 | `ui4.js` | Biểu mẫu nhân khẩu 07 thẻ (openPerson, readForm), hồ sơ hộ (openHousehold), hộp thoại (ask, askText) |
 | `ui5.js` | Trang Nhân khẩu: bộ lọc 04 nhóm (FDEF), lọc nhanh, lưu bộ lọc, chọn cột, xuất danh sách lọc; nhắc việc theo tháng; biến động; nhập nhanh cả hộ; tách hộ, chuyển khẩu |
 | `ui6.js` | Lọc nâng cao (80 trường, VÀ/HOẶC); cập nhật danh sách hộ nghèo, cận nghèo theo năm cho cả thôn (ngWarn, ngYearSave); gia hạn thẻ BHYT hàng loạt (openBhytBulk) |
@@ -101,6 +101,7 @@ Khóa bí mật cấp mã kích hoạt **không** có trong bộ mã nguồn; t�
 
 | Phiên bản | Ngày | Nội dung |
 | --- | --- | --- |
+| 4.9.3 | 01/2027 | Thêm mục **Liên hệ hỗ trợ** ở menu trái: mã QR nhóm Zalo hỗ trợ, số điện thoại tác giả, mã QR ủng hộ tác giả (chuyển từ trang Cài đặt sang). Ô tìm người, tìm hộ, lọc tuổi hiện kết quả ngay theo từng phím khi máy đủ nhanh. Menu trái tự thu gọn ở màn hình thấp. Không đổi khóa dữ liệu, tên trường, tên cột Excel. |
 | 4.9.2 | 01/2027 | **Xuất, in danh sách**: luôn hiện bảng tích chọn thông tin, có sẵn gợi ý theo từng danh sách (học sinh: bố, mẹ, điện thoại phụ huynh; hộ nghèo: nguyên nhân, thiếu hụt, lao động…), xem trước 3 dòng, nhớ lựa chọn lần trước; danh sách nào cũng có cột Chủ hộ. Tệp Excel cả sổ thêm cột Chủ hộ và cột chọn thêm ở **cuối** từng trang, không đổi tên, thứ tự cột cũ. **Chạy nhẹ hơn**: lưu dữ liệu, tạo tệp Excel ở nền; danh sách dài vẽ dần khi cuộn; nhớ tạm kết quả tính theo hộ, chuyên đề; bỏ hiệu ứng mờ nền; tự cập nhật tệp Excel sau khi ngừng sửa 15 giây. Không đổi khóa dữ liệu, tên trường. |
 | 4.9.1 | 12/2026 | Mã hộ do phần mềm tự cấp, không gõ sửa được ở biểu mẫu nhân khẩu (trước đây gõ nhầm là người đó sang hộ khác). Đổi hộ bằng nút Tách hộ, Chuyển sang hộ khác. Không đổi khóa dữ liệu, tên cột Excel. |
 | 4.9.0 | 12/2026 | Đổi tên phần mềm thành **Sổ tay cán bộ thôn** (tên cũ: Sổ nhân khẩu thôn); dữ liệu, mã kích hoạt dùng tiếp. Thêm mục **Thu, chi của thôn**: sổ quỹ nhiều quỹ, phiếu thu, phiếu chi; khoản đóng góp tính theo hộ, nhân khẩu hoặc lao động, miễn cho hộ nghèo, cận nghèo hoặc từng hộ, nộp nhiều lần; bảng công khai theo kỳ, danh sách nộp, xuất Excel, khóa sổ năm; trang hộ hiện khoản còn thiếu, trang Tổng quan nhắc khoản sắp đến hạn. Tệp ảnh đại diện, căn cước trong thư mục dữ liệu mang tên gồm mã hộ, chủ hộ, họ tên, loại ảnh; thẻ “Ảnh căn cước” chỉ còn ảnh hai mặt căn cước. Hồ sơ hộ thêm mục **Gia đình văn hóa** (tích theo năm, chung trường `gdvh` với Sổ tay trưởng thôn số), có ở trang hộ, phiếu hộ và cột “Năm đạt gia đình văn hóa” của sheet “Hồ sơ hộ”. Thông tin tác giả chuyển từ cuối menu vào trang Cài đặt, kèm mã QR “Ủng hộ tác giả”. Ảnh đại diện hiện to ở trang thông tin cá nhân, ảnh chủ hộ ở trang hộ, đổi ảnh ngay bên ngoài. Khôi phục từ tệp không có thu, chi thì giữ thu, chi đang có. Không đổi khóa dữ liệu nhân khẩu, tên các cột Excel đã có, phần mã kích hoạt. |

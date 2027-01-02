@@ -5,6 +5,7 @@ let NK0=null;
 const HO={q:"",sel:null};
 const PAGE=50;
 const ICON={
+ lh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.6-2 2.5-5 2.5"/></svg>',
  tien:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7.5V18a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 18V9a1.5 1.5 0 0 0-1.5-1.5H4zm0 0A2 2 0 0 1 6 4.5h11v3"/><path d="M20 11.5h-4a2 2 0 0 0 0 4h4"/></svg>',
  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
  ho:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
@@ -75,7 +76,7 @@ function renderSide(){
   const mg=mgOf(g),M=(k,t,ic)=>["g:"+(MSUB[k]||MG[k][0]),t,ic,sum(MG[k]),mg===k];
   const SB=[["Quản lý",[["home","Tổng quan","home",null,route==="home"],["ho","Hộ gia đình","ho",null,route==="ho"],["nk","Nhân khẩu","nk",null,route==="nk"],["g:cutru","Biến động cư trú","cutru",cnt.cutru,g==="cutru"],["tc","Thu, chi của thôn","tien",{red:0,amber:tcCanNhac().length,blue:0},route==="tc"]]],
     ["Theo dõi",[M("viec","Việc cần làm","nhac"),M("cs","Nghèo, chính sách","ngheo"),M("ld","Lao động, đời sống","ld"),["g:dang",SECT.dang.nav,"dang",cnt.dang,g==="dang"],["g:an",SECT.an.nav,"an",cnt.an,g==="an"]]],
-    ["Hệ thống",[["io","Nhập, xuất dữ liệu","io",null,route==="io"],["set","Cài đặt","set",null,route==="set"||route==="log"]]]];
+    ["Hệ thống",[["io","Nhập, xuất dữ liệu","io",null,route==="io"],["set","Cài đặt","set",null,route==="set"||route==="log"],["lh","Liên hệ hỗ trợ","lh",null,route==="lh"]]]];
   const L=LIC();
   document.getElementById("side").innerHTML=`<div class="sbh"><div class="lg">${ICON.ho}</div><div style="min-width:0"><div class="t">Sổ tay cán bộ thôn</div><div class="s">${S.thon?"Thôn "+esc(S.thon):"Chưa đặt tên thôn"} · ${esc(XA())}</div></div></div>
   <nav class="sbn" aria-label="Menu chính">${SB.map(([l,its])=>`<div class="sbg">${l}</div>${its.map(([r,t,ic,c,on])=>`<button class="sbi" data-act="go" data-r="${r}" ${on?'aria-current="page"':""}>${ICON[ic]}<span class="x">${t}</span>${badgeOf(c,"sbc")}</button>`).join("")}`).join("")}</nav>
@@ -149,6 +150,7 @@ function veTrang(){
   else if(route==="tc"){title="Thu, chi của thôn";html=vTC();acts=tcActs()}
   else if(route==="io"){title="Nhập, xuất dữ liệu";html=vData()}
   else if(route==="set"){title="Cài đặt";html=vSet()}
+  else if(route==="lh"){title="Liên hệ hỗ trợ";html=vLH()}
   else if(route==="log"){title="Nhật ký chỉnh sửa";html=vLog()}
   else if(route.startsWith("g:")){const g=route.slice(2);title=SECT[g].title;html=vGroup(g)}
   document.getElementById("ptitle").textContent=title;document.getElementById("psub").textContent=sub;
@@ -157,9 +159,9 @@ function veTrang(){
   if(route==="ho")fitActs();
   bindInputs();daiNhin();
 }
-// Gõ tìm kiếm: chờ ngừng gõ một chút rồi mới lọc lại, tránh lọc theo từng phím
-const GO1={};
-function go1(k,fn){clearTimeout(GO1[k]);GO1[k]=setTimeout(fn,120)}
+// Gõ tìm kiếm: máy lọc nhanh thì hiện ngay theo từng phím; lần trước lọc lâu quá 30 phần nghìn giây thì chờ ngừng gõ một chút rồi mới lọc
+const GO1={},GOT={};
+function go1(k,fn){clearTimeout(GO1[k]);const f=()=>{const t=performance.now();fn();GOT[k]=performance.now()-t};if((GOT[k]||0)<30)f();else GO1[k]=setTimeout(f,120)}
 function bindInputs(){
   const q=document.getElementById("nkq");if(q)q.addEventListener("input",e=>{NK.q=e.target.value;NK.page=0;go1("nk",nkRefresh)});
   for(const [id,k] of [["nkTu","tu"],["nkDen","den"]]){const el=document.getElementById(id);if(el)el.addEventListener("input",e=>{NK[k]=e.target.value.trim();NK.page=0;go1("nk",nkRefresh)})}
