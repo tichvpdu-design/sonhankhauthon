@@ -220,6 +220,8 @@ document.addEventListener("click",async e=>{
   if(a==="bg"){if(e.target===b)pfBack();return}
   if(a==="menu"){document.body.classList.toggle("nav-open");return}
   if(a==="go")go(b.dataset.r);
+  else if(a==="hd")hdMo(b.dataset.k);
+  else if(a==="hdanh"){const i=b.querySelector("img");imgView(i.alt.replace("Ảnh minh họa: ",""),i.src)}
   else if(a==="selho"){HO.sel=b.dataset.ho;render()}
   else if(a==="gotoho"){HO.sel=b.dataset.ho;go("ho")}
   else if(a==="sort"){const k=b.dataset.k;if(NK.sort===k)NK.dir*=-1;else{NK.sort=k;NK.dir=1}nkRefresh()}
@@ -350,7 +352,7 @@ document.addEventListener("change",e=>{
   if(t.dataset&&t.dataset.adv){if(t.tagName==="INPUT"&&(t.dataset.adv==="v"||t.dataset.adv==="v2"))return;advChange(t);return}
   if(t.dataset&&t.dataset.colk){const C=new Set(S.nkCols||COL_DEF);t.checked?C.add(t.dataset.colk):C.delete(t.dataset.colk);S.nkCols=Object.keys(COLX).filter(k=>C.has(k));persistSettings();nkRefresh();return}
 });
-document.addEventListener("input",e=>{if(e.target.id==="ngQ"){const q=norm(e.target.value);document.querySelectorAll("#ngf tr[data-ngh]").forEach(r=>r.hidden=q&&!norm(r.textContent).includes(q))}if(e.target.name&&/^ng_(nam|dien)_/.test(e.target.name)){const f=document.getElementById("hf");if(f)document.getElementById("plNow").innerHTML=ngNowText(readNg(f))}if(e.target.id==="netQ")netFilter();if(e.target.id==="mvQ")mvFilter();const t=e.target;if(t.dataset&&(t.dataset.adv==="v"||t.dataset.adv==="v2")&&t.tagName==="INPUT"){clearTimeout(window.__advT);window.__advT=setTimeout(()=>advChange(t),250)}});
+document.addEventListener("input",e=>{if(e.target.id==="hdq"){HDS.q=e.target.value;document.getElementById("hdl").innerHTML=hdMenu();return}if(e.target.id==="ngQ"){const q=norm(e.target.value);document.querySelectorAll("#ngf tr[data-ngh]").forEach(r=>r.hidden=q&&!norm(r.textContent).includes(q))}if(e.target.name&&/^ng_(nam|dien)_/.test(e.target.name)){const f=document.getElementById("hf");if(f)document.getElementById("plNow").innerHTML=ngNowText(readNg(f))}if(e.target.id==="netQ")netFilter();if(e.target.id==="mvQ")mvFilter();const t=e.target;if(t.dataset&&(t.dataset.adv==="v"||t.dataset.adv==="v2")&&t.tagName==="INPUT"){clearTimeout(window.__advT);window.__advT=setTimeout(()=>advChange(t),250)}});
 document.addEventListener("toggle",e=>{const d=e.target;if(d.classList&&d.classList.contains("fgr")){d.open?NKG.add(d.dataset.g):NKG.delete(d.dataset.g)}},true);
 document.addEventListener("mousedown",e=>{if(!e.target.closest(".ms"))document.querySelectorAll(".msp:not([hidden])").forEach(x=>x.hidden=true)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.querySelector(".dlgwrap"))return;if(document.getElementById("layer").innerHTML)pfBack();document.body.classList.remove("nav-open")}});

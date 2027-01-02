@@ -5,10 +5,10 @@ Chạy: python3 build.py   →  tạo tệp trung gian trong dist/ (không phát
   SoNhanKhau_Thon_DungThu30Ngay.html giao diện bản dùng thử 30 ngày
 Tạo bộ cài .exe: xem desktop/HUONGDAN.md
 """
-import os
+import os,shutil
 B=os.path.dirname(os.path.abspath(__file__))
 rd=lambda p:open(os.path.join(B,p),encoding="utf-8").read()
-MODS=["core","lic","ui1","ui2","ui3","ui4","ui5","ui6","anh","excel","thuchi","xuat","log","events"]   # thứ tự ghép bắt buộc
+MODS=["core","lic","ui1","ui2","ui3","ui4","ui5","ui6","anh","excel","thuchi","xuat","log","huongdan","events"]   # thứ tự ghép bắt buộc
 XLSX_TAG='<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>'
 NACL_TAG='<script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl.min.js"></script>'
 def build():
@@ -24,3 +24,5 @@ def build():
 os.makedirs(os.path.join(B,"dist"),exist_ok=True)
 name="SoNhanKhau_Thon.html"   # chỉ một bản: chưa kích hoạt thì dùng thử tối đa 100 hộ
 open(os.path.join(B,"dist",name),"w",encoding="utf-8").write(build()); print("đã tạo dist/"+name)
+# Ảnh của trang Hướng dẫn sử dụng để rời, chỉ đọc khi mở mục có ảnh
+shutil.copytree(os.path.join(B,"assets/huongdan"),os.path.join(B,"dist/huongdan"),dirs_exist_ok=True)

@@ -51,7 +51,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          V="v$(node -p "require('./desktop/package.json').version")"
+          V="v$(node desktop/phienban.js)"
           echo "the=$V" >> "$GITHUB_OUTPUT"
           DS=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[].tag_name')
           if [ "$GITHUB_REF_TYPE" = branch ] && grep -qxF "$V" <<< "$DS"; then

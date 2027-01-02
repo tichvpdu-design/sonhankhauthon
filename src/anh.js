@@ -50,7 +50,7 @@ async function imgAct(a,k){const f=document.getElementById("pf");if(!f||(f._lock
   else if(a==="anhxoa"){f._img[k]=null;imgShow(f,k);toast("Đã bỏ ảnh – bấm Lưu để ghi nhận")}
   else{const i=await imgLoad(v);f._img[k]=imgDraw(i,i.naturalWidth,i.naturalHeight,ANHK[k][1],90);imgShow(f,k)}}
 function imgView(t,v){const L=document.createElement("div");L.className="dlgwrap";L.innerHTML=`<div class="dlg anlon" role="dialog" aria-modal="true"><h3>${esc(t)}</h3><img src="${v}" alt="${esc(t)}"><div class="acts"><button class="btn" data-i="0">Đóng</button></div></div>`;
-  L.addEventListener("click",e=>{e.stopPropagation();if(e.target===L||e.target.closest("[data-i]"))L.remove()});document.body.appendChild(L);L.querySelector(".btn").focus()}
+  L.addEventListener("click",e=>{e.stopPropagation();if(e.target===L||e.target.closest("[data-i]"))L.remove()});L.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();L.remove()}});document.body.appendChild(L);L.querySelector(".btn").focus()}
 /* ----- Ảnh to ở trang cá nhân, trang hộ; đổi ảnh ngay bên ngoài, thẻ “Ảnh căn cước” chỉ có ảnh hai mặt căn cước ----- */
 const avNut=(id,t)=>`<label class="btn sm avdoi">${t}<input type="file" accept="image/*" data-avdoi="${esc(id)}" aria-label="${t}"></label>`;
 function avTo(f){const b=document.getElementById("pav"),n=document.getElementById("pavn");if(!b)return;const v=imgCur(f,"av");

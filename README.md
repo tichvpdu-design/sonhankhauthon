@@ -1,4 +1,4 @@
-# Mã nguồn ứng dụng Sổ tay cán bộ thôn – phiên bản 4.9.3
+# Mã nguồn ứng dụng Sổ tay cán bộ thôn – phiên bản 2027.01
 
 Tên cũ trước bản 4.9.0: Sổ nhân khẩu thôn. Tên thư mục dữ liệu, tệp chạy, khóa dữ liệu giữ nguyên.
 
@@ -11,7 +11,7 @@ Bộ mã nguồn dạng thư mục: sửa các tệp trong `src/`, `assets/` r�
 ## 1. Tổng quan kỹ thuật
 
 - Ứng dụng là **một tệp HTML duy nhất**, chạy trong Chrome hoặc Edge, không cần máy chủ, không cần Internet. Dữ liệu lưu trong `localStorage` của trình duyệt (khóa `nhankhau-thon-v1`; thu, chi của thôn ở khóa `thu-chi-v1`), sao lưu, trao đổi bằng file Excel.
-- Mã JavaScript chia thành 13 mô-đun, ghép tuần tự vào một hàm tự chạy `(function(){ "use strict"; … })()` – các mô-đun dùng chung phạm vi, nên **thứ tự ghép quan trọng**.
+- Mã JavaScript chia thành 14 mô-đun, ghép tuần tự vào một hàm tự chạy `(function(){ "use strict"; … })()` – các mô-đun dùng chung phạm vi, nên **thứ tự ghép quan trọng**.
 - Giao diện: HTML sinh bằng chuỗi mẫu (template string); mọi nút có thuộc tính `data-act`, xử lý tập trung ở `events.js`.
 - Dữ liệu chính: `P` (mảng nhân khẩu), `HH` (đối tượng hồ sơ hộ theo mã hộ), `S` (cài đặt: tên thôn, xã, tỉnh, mốc tuổi, mã kích hoạt, bộ lọc đã lưu), `LOG` (nhật ký).
 
@@ -33,6 +33,7 @@ Bộ mã nguồn dạng thư mục: sửa các tệp trong `src/`, `assets/` r�
 | `excel.js` | Xuất, nhập Excel (6 sheet + Nhật ký), định dạng ô, tự cập nhật file Excel khi lưu (File System Access API). Dữ liệu từng trang ở soTrang, tạo tệp ở luồng nền (tepExcel, Web Worker); cột thêm khi xuất luôn nối vào cuối trang, không trùng tên cột dùng để nhận trang (findTable) |
 | `thuchi.js` | Thu, chi của thôn: sổ quỹ, khoản đóng góp của hộ (theo hộ, nhân khẩu, lao động), bảng công khai, in phiếu, khóa sổ năm; lưu ở khóa riêng `thu-chi-v1` (đối tượng TC); nút bấm dùng thuộc tính `data-tc`, xử lý ở TCA |
 | `xuat.js` | Bảng tích chọn thông tin khi xuất, in (chonXuat): danh mục cột của người (XUP), của hộ (XUH), gợi ý theo chuyên đề (GYN, GYH, goiYNguoi); xuất danh sách người, hộ (xuatNguoi, xuatHo). Lựa chọn nhớ ở khóa riêng `snk-xuat`, không ghi vào sổ |
+| `huongdan.js` | Trang Hướng dẫn sử dụng: nội dung từng mục (HDN), ô tìm không cần gõ dấu (hdTim), mở mục từ trang khác (hdMo). Bước bắt đầu bằng `*` có đánh số trên ảnh. Ảnh ở `assets/huongdan/`, chụp lại bằng `tools/chup-huong-dan.js` mỗi khi đổi giao diện (chỉ chụp từ hộ thử) |
 | `log.js` | Nhật ký chỉnh sửa (logAct, diffPerson, diffHo) |
 | `events.js` | Tạo 90 hộ thử (DEMO_HO, demoBuild, makeDemo – dữ liệu giả định); toàn bộ xử lý sự kiện (bấm nút data-act, thay đổi ô), khởi động ứng dụng |
 | `build.py` | Ghép các phần thành tệp HTML hoàn chỉnh (mục 7) |
@@ -56,15 +57,17 @@ Bộ mã nguồn dạng thư mục: sửa các tệp trong `src/`, `assets/` r�
 SoNhanKhauThon_src/
 ├── README.md              tệp này
 ├── build.py               dựng ứng dụng → dist/
-├── src/                   13 mô-đun JavaScript (ghép theo thứ tự trong build.py)
+├── src/                   14 mô-đun JavaScript (ghép theo thứ tự trong build.py)
 ├── assets/
 │   ├── head.html          phần đầu trang + CSS gốc (có chỗ chèn /*EXTRA-CSS*/)
 │   ├── extra.css          CSS bổ sung (giao diện 3.7 – 4.7)
 │   ├── fonts.css          phông Be Vietnam Pro nhúng base64 (SIL OFL 1.1)
 │   ├── SoNhanKhau.ico     biểu tượng ứng dụng
+│   ├── huongdan/          ảnh minh họa của trang Hướng dẫn sử dụng (.webp, chụp từ hộ thử)
 │   └── vendor/            xlsx.bundle.js (xlsx-js-style 1.2.0, Apache-2.0), nacl.min.js (tweetnacl 1.0.3)
 ├── installer/             setup.nsi, setup_trial.nsi, HUONGDAN.md (bộ cài bản HTML cũ, ngừng phát hành từ 4.8)
 ├── desktop/               bản ứng dụng cài trên máy (Electron) – desktop/HUONGDAN.md
+├── tools/                 chup-huong-dan.js: chụp lại ảnh minh họa của trang Hướng dẫn sử dụng
 ├── .github/workflows/     GitHub tự dựng bộ cài .exe
 └── dist/                  tệp trung gian do build.py tạo (không đưa lên GitHub)
 ```
@@ -101,6 +104,7 @@ Khóa bí mật cấp mã kích hoạt **không** có trong bộ mã nguồn; t�
 
 | Phiên bản | Ngày | Nội dung |
 | --- | --- | --- |
+| 2027.01 | 01/2027 | Thêm mục **Hướng dẫn sử dụng** ở menu trái: chia theo từng mục nhỏ, có ô tìm, ảnh minh họa đánh số từng bước, phần hỏi đáp. Từ bản này chỉ dựng **một bộ cài** (chưa kích hoạt thì dùng thử tối đa 100 hộ), không dựng bản dùng thử 30 ngày nữa. Số phiên bản đổi sang dạng `năm.số` (`package.json` ghi 2027.1.0). Không đổi khóa dữ liệu, tên trường, tên cột Excel. |
 | 4.9.3 | 01/2027 | Thêm mục **Liên hệ hỗ trợ** ở menu trái: mã QR nhóm Zalo hỗ trợ, số điện thoại tác giả, mã QR ủng hộ tác giả (chuyển từ trang Cài đặt sang). Ô tìm người, tìm hộ, lọc tuổi hiện kết quả ngay theo từng phím khi máy đủ nhanh. Menu trái tự thu gọn ở màn hình thấp. Không đổi khóa dữ liệu, tên trường, tên cột Excel. |
 | 4.9.2 | 01/2027 | **Xuất, in danh sách**: luôn hiện bảng tích chọn thông tin, có sẵn gợi ý theo từng danh sách (học sinh: bố, mẹ, điện thoại phụ huynh; hộ nghèo: nguyên nhân, thiếu hụt, lao động…), xem trước 3 dòng, nhớ lựa chọn lần trước; danh sách nào cũng có cột Chủ hộ. Tệp Excel cả sổ thêm cột Chủ hộ và cột chọn thêm ở **cuối** từng trang, không đổi tên, thứ tự cột cũ. **Chạy nhẹ hơn**: lưu dữ liệu, tạo tệp Excel ở nền; danh sách dài vẽ dần khi cuộn; nhớ tạm kết quả tính theo hộ, chuyên đề; bỏ hiệu ứng mờ nền; tự cập nhật tệp Excel sau khi ngừng sửa 15 giây. Không đổi khóa dữ liệu, tên trường. |
 | 4.9.1 | 12/2026 | Mã hộ do phần mềm tự cấp, không gõ sửa được ở biểu mẫu nhân khẩu (trước đây gõ nhầm là người đó sang hộ khác). Đổi hộ bằng nút Tách hộ, Chuyển sang hộ khác. Không đổi khóa dữ liệu, tên cột Excel. |

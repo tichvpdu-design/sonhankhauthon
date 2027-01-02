@@ -1,7 +1,7 @@
 {
   "name": "so-nhan-khau-thon",
   "productName": "Sổ tay cán bộ thôn",
-  "version": "4.9.3",
+  "version": "2027.1.0",
   "description": "Ứng dụng Sổ tay cán bộ thôn – bản cài trên máy tính",
   "author": "Giàng Văn Tịch",
   "license": "UNLICENSED",
@@ -26,6 +26,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "phienban.js",
       "app/**/*",
       "package.json"
     ],

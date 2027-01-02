@@ -4,6 +4,7 @@
 const { app, BrowserWindow, Menu, ipcMain, dialog, shell, screen, session } = require('electron');
 const fs = require('fs');
 const path = require('path');
+const { hien } = require('./phienban');
 
 const APP_NAME = 'Sổ tay cán bộ thôn';
 app.setName(APP_NAME);
@@ -133,7 +134,7 @@ function dailyBackup() {
 }
 
 ipcMain.on('snk:loadAll', (e) => { e.returnValue = { gen, data: store }; });
-ipcMain.on('snk:info', (e) => { e.returnValue = { dataDir: DATA_DIR, version: app.getVersion() }; });
+ipcMain.on('snk:info', (e) => { e.returnValue = { dataDir: DATA_DIR, version: hien(app.getVersion()) }; });
 ipcMain.on('snk:set', (e, g, k, v) => { if (g === gen && store[k] !== v) { store[k] = v; schedule(); } });
 ipcMain.on('snk:remove', (e, g, k) => { if (g === gen && k in store) { delete store[k]; schedule(); } });
 ipcMain.on('snk:clear', (e, g) => { if (g === gen && Object.keys(store).length) { store = {}; schedule(); } });
@@ -281,7 +282,7 @@ function buildMenu() {
     ] },
     { label: 'Trợ giúp', submenu: [
       { label: 'Giới thiệu', click: () => dialog.showMessageBox(win, {
-        type: 'info', title: APP_NAME, message: APP_NAME + ' – phiên bản ' + app.getVersion(),
+        type: 'info', title: APP_NAME, message: APP_NAME + ' – phiên bản ' + hien(app.getVersion()),
         detail: 'Tác giả: Giàng Văn Tịch.\n' +
                 'ĐT, Zalo: 0866 047 286\n© 2026 Giàng Văn Tịch.\n\nThư mục dữ liệu:\n' + DATA_DIR }) }
     ] }

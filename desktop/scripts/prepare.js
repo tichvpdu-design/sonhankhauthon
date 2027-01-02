@@ -28,6 +28,9 @@ if (meta && (!head || meta.index > head.index)) {
 fs.mkdirSync(path.join(ROOT, 'app'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'app', 'index.html'), html, 'utf8');
 console.log('Đã tạo app/index.html từ dist/' + name);
+// Ảnh của trang Hướng dẫn sử dụng
+fs.rmSync(path.join(ROOT, 'app', 'huongdan'), { recursive: true, force: true });
+fs.cpSync(path.join(SRC, 'dist', 'huongdan'), path.join(ROOT, 'app', 'huongdan'), { recursive: true });
 const ico = path.join(SRC, 'assets', 'SoNhanKhau.ico');
 fs.mkdirSync(path.join(ROOT, 'build'), { recursive: true });
 if (fs.existsSync(ico)) { fs.copyFileSync(ico, path.join(ROOT, 'build', 'icon.ico')); console.log('Đã chép biểu tượng SoNhanKhau.ico'); }
