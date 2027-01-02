@@ -29,7 +29,13 @@ cd desktop && npm ci && npm run setup
 Kết quả trong `desktop/release/`:
 - `CaiDat_SoTayCanBoThon_2027.1.0.exe` – chưa nhập mã kích hoạt thì dùng thử tối đa 100 hộ, không giới hạn số ngày. Từ sau bản 4.9.3 không dựng bản dùng thử 30 ngày nữa; máy đang dùng bản đó cài đè bộ cài này thì chuyển sang mức 100 hộ.
 
-Bản xem thử trên web (100 hộ giả định, không lưu gì): mỗi lần đẩy lên nhánh main, GitHub tự đưa `dist/xemthu/` lên https://tichvpdu-design.github.io/sonhankhauthon/. Bật một lần ở **Settings → Pages → Source → GitHub Actions**.
+**Hai kho GitHub.** Kho mã nguồn `sotay-manguon` để riêng tư. Kho `sonhankhauthon` công khai, chỉ có trang xem thử và bộ cài, không có mã nguồn. Ra bản mới:
+
+1. Đẩy lên nhánh main của kho mã nguồn, GitHub tự dựng bộ cài, để ở trang Releases của kho đó (chỉ chủ kho thấy).
+2. Kho công khai: **Releases → Draft a new release**, thẻ `v` + số phiên bản, kéo tệp `CaiDat_…exe` vào, tích **Set as the latest release**, bấm **Publish release**.
+3. Trang xem thử (100 hộ giả định, không lưu gì): chạy `tools/trang-cong-khai.js` để làm thư mục đã rút gọn mã, chép vào kho công khai rồi đẩy lên. Địa chỉ: https://tichvpdu-design.github.io/sonhankhauthon/
+
+Không đẩy nhánh của kho mã nguồn sang kho công khai.
 
 Mở thử không đóng gói: `npm start`. Đổi số phiên bản: sửa `"version"` trong `desktop/package.json`. Từ năm 2027 số phiên bản bắt đầu bằng năm: 2027.1.0, bản sửa tiếp theo là 2027.1.1.
 

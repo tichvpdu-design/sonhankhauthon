@@ -75,30 +75,3 @@ jobs:
             Máy đang dùng bản cũ: sao lưu ở menu Tệp trước khi cài đè.
           fail_on_unmatched_files: true
           files: desktop/release/CaiDat_*.exe
-
-  # Bản xem thử trên web có sẵn 100 hộ giả định: https://tichvpdu-design.github.io/sonhankhauthon/
-  # Cần bật một lần: Settings → Pages → Source → GitHub Actions. Chưa bật thì bước này báo lỗi, bộ cài vẫn phát hành bình thường.
-  xemthu:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.dang.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Dung trang xem thu
-        run: python3 build.py
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist/xemthu
-
-      - name: Dua len web
-        id: dang
-        uses: actions/deploy-pages@v4

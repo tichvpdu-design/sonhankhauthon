@@ -70,7 +70,7 @@ SoNhanKhauThon_src/
 ├── desktop/               bản ứng dụng cài trên máy (Electron) – desktop/HUONGDAN.md
 ├── tools/                 chup-huong-dan.js: chụp lại ảnh minh họa của trang Hướng dẫn sử dụng
 ├── .github/workflows/     GitHub tự dựng bộ cài .exe
-└── dist/                  tệp do build.py tạo (không đưa vào kho); dist/xemthu/ là bản xem thử trên web, GitHub tự đưa lên Pages
+└── dist/                  tệp do build.py tạo (không đưa vào kho); dist/xemthu/ là bản xem thử trên web, đưa sang kho công khai bằng tools/trang-cong-khai.js
 ```
 
 ## 5. Bắt đầu nhanh
