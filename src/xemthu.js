@@ -1,7 +1,7 @@
 /* ---------- Bản xem thử trên web (chỉ ghép vào dist/xemthu/index.html, không có trong bộ cài) ---------- */
 // 100 hộ giả định, chỉ nằm trong bộ nhớ của trang: không ghi gì vào trình duyệt, không gửi đi đâu, tải lại trang là về như đầu.
 // Che localStorage của trình duyệt bằng bộ nhớ tạm, nên các mô-đun khác giữ nguyên cách lưu.
-const XT_HO=100,XT_THEM=20,XT_TAI="https://github.com/tichvpdu-design/sonhankhauthon/releases/latest";
+const XT_HO=100,XT_THEM=20;
 const XTM=new Map(),localStorage={getItem:k=>XTM.has(k)?XTM.get(k):null,setItem:(k,v)=>{XTM.set(k,String(v))},removeItem:k=>{XTM.delete(k)}};
 const XTA=new Map(),XTIMG={keys:async()=>[...XTA.keys()],get:async k=>XTA.get(k),set:async(k,v)=>{XTA.set(k,v)},del:async k=>{XTA.delete(k)}};
 function xtNap(){
@@ -31,13 +31,13 @@ function xtThuChi(){const N=CY-1,dau=new Date(CY,0,1),hn=new Date(CY,TODAY.getMo
 // Thẻ giới thiệu ở đầu trang Tổng quan
 const xtThe=()=>`<section class="xt"><div><h2>Đang xem thử với ${XT_HO} hộ giả định</h2><p>Cứ bấm, sửa, thêm thoải mái. Thay đổi chỉ nằm trong trang này, tải lại trang là về như đầu. Đừng nhập thông tin thật của bà con.</p></div>
   <div class="xtn">${[["ho","Mở sổ một hộ"],["nk","Tìm, lọc người"],["g:hoc","Việc cần làm"],["tc","Thu, chi của thôn"],["hd","Xem hướng dẫn"]].map(([r,t])=>`<button type="button" class="btn" data-act="go" data-r="${r}">${t}</button>`).join("")}</div>
-  <p class="xtt">Dùng thật cho thôn thì cài trên máy tính Windows 10, 11, miễn phí đến 100 hộ. <a href="${XT_TAI}" target="_blank" rel="noopener">Tải bản cài</a></p></section>`;
-const xtTaiThe=()=>`<div class="card" id="licCard"><h3>Dùng thật cho thôn</h3><p class="small">Đây là bản xem thử, thay đổi không được lưu lại. Bản cài trên máy tính Windows lưu dữ liệu ngay trên máy của thôn, miễn phí đến 100 hộ.</p><div class="bar2"><a class="btn primary" href="${XT_TAI}" target="_blank" rel="noopener">Tải bản cài</a><button class="btn" data-act="go" data-r="lh">Liên hệ hỗ trợ</button></div></div>`;
-const xtData=()=>`<div class="card"><h3>Nhập từ Excel, sao lưu</h3><p class="small muted">Bản xem thử không nhận tệp, để không ai lỡ đưa danh sách thật của thôn lên đây. Bản cài trên máy tính có đủ: nhập từ Excel, tự cập nhật tệp Excel, sao lưu và khôi phục dữ liệu, ảnh.</p><div class="bar2"><a class="btn primary" href="${XT_TAI}" target="_blank" rel="noopener">Tải bản cài</a></div></div>
+  <p class="xtt">Dùng thật cho thôn thì cài trên máy tính Windows 10, 11, miễn phí đến 100 hộ. <a href="#" data-act="go" data-r="lh">Nhận bộ cài</a></p></section>`;
+const xtTaiThe=()=>`<div class="card" id="licCard"><h3>Dùng thật cho thôn</h3><p class="small">Đây là bản xem thử, thay đổi không được lưu lại. Bản cài trên máy tính Windows lưu dữ liệu ngay trên máy của thôn, miễn phí đến 100 hộ.</p><div class="bar2"><button class="btn primary" data-act="go" data-r="lh">Nhận bộ cài qua nhóm Zalo</button></div></div>`;
+const xtData=()=>`<div class="card"><h3>Nhập từ Excel, sao lưu</h3><p class="small muted">Bản xem thử không nhận tệp, để không ai lỡ đưa danh sách thật của thôn lên đây. Bản cài trên máy tính có đủ: nhập từ Excel, tự cập nhật tệp Excel, sao lưu và khôi phục dữ liệu, ảnh.</p><div class="bar2"><button class="btn primary" data-act="go" data-r="lh">Nhận bộ cài qua nhóm Zalo</button></div></div>
   <div class="card"><h3>Làm lại từ đầu</h3><p class="small muted">Bỏ mọi thay đổi vừa thử, về lại ${XT_HO} hộ ban đầu.</p><button class="btn" data-act="xtlai">Về như đầu</button></div>`;
 // Nút quay lại của điện thoại: đóng hộp đang mở, biểu mẫu, menu, rồi về trang Tổng quan; ở Tổng quan mới rời trang
 function xtLui(){let co=false;const dat=()=>{try{history.pushState({xt:1},"");co=true}catch(_){}};
-  addEventListener("click",()=>{if(!co)dat()},true);
+  addEventListener("click",e=>{const l=e.target.closest&&e.target.closest('a[href="#"]');if(l)e.preventDefault();if(!co)dat()},true);   // không để "#" vào địa chỉ: trình duyệt báo như vừa bấm quay lại
   addEventListener("popstate",()=>{co=false;const D=[...document.querySelectorAll(".dlgwrap")].pop();
     if(D){(D.querySelector(".acts")||D).dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));if(D.isConnected)D.click()}
     else if(document.getElementById("layer").innerHTML)pfBack();

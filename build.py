@@ -11,7 +11,7 @@ rd=lambda p:open(os.path.join(B,p),encoding="utf-8").read()
 MODS=["core","lic","ui1","ui2","ui3","ui4","ui5","ui6","anh","excel","thuchi","xuat","log","huongdan","events"]   # thứ tự ghép bắt buộc
 XLSX_TAG='<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>'
 NACL_TAG='<script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl.min.js"></script>'
-XT_URL="https://tichvpdu-design.github.io/sonhankhauthon/"
+XT_URL="https://tichvpdu-design.github.io/sotaycanbothon/"
 XT_MO="Xem thử phần mềm quản lý hộ, nhân khẩu, thu chi cho cán bộ thôn với 100 hộ giả định. Mở được trên điện thoại và máy tính."
 XT_HEAD=f"""<title>Sổ tay cán bộ thôn – xem thử</title>
 <meta name="description" content="{XT_MO}">
