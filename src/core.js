@@ -58,16 +58,20 @@ const cfg=()=>({...CFG_DEF,...(S.cfg||{})});
 
 /* ---------- Tiện ích ---------- */
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase().replace(/\s+/g," ").trim();
+// Nhớ lại kết quả theo chữ đầu vào: một lần vẽ trang phải bỏ dấu, đọc ngày hàng chục nghìn lần với cùng dữ liệu
+const nho=f=>{const m=new Map();return s=>{if(typeof s!=="string"||s.length>200)return f(s);let v=m.get(s);if(v===undefined){if(m.size>30000)m.clear();m.set(s,v=f(s))}return v}};
+// So sánh theo thứ tự tiếng Việt, số trong mã hộ xếp theo giá trị
+const ssVN=new Intl.Collator("vi",{numeric:true}).compare;
+const norm=nho(s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase().replace(/\s+/g," ").trim());
 const uid=()=>"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const shardOf=id=>{let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return h%SHARDS};
 const arr=v=>Array.isArray(v)?v:(v?String(v).split(/\s*;\s*/).filter(Boolean):[]);
-function parseNS(s){
+const parseNS=nho(s=>{
   s=String(s||"").trim(); let m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
   if(m){const d=+m[1],mo=+m[2],y=+m[3];const dt=new Date(y,mo-1,d);
-    if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;return{d,m:mo,y,full:true}}
-  m=s.match(/^(\d{4})$/); if(m)return{y:+m[1],full:false}; return null;
-}
+    if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;return Object.freeze({d,m:mo,y,full:true})}
+  m=s.match(/^(\d{4})$/); if(m)return Object.freeze({y:+m[1],full:false}); return null;
+});
 const fmtNS=o=>o.full?`${pad(o.d)}/${pad(o.m)}/${o.y}`:String(o.y);
 const fmtMoney=v=>{const n=+String(v||"").replace(/[^\d]/g,"");return n?n.toLocaleString("de-DE")+" đồng":String(v||"")};
 // Số điện thoại: lưu dạng 10–11 chữ số bắt đầu bằng 0; hiển thị dạng 0866.047.286
@@ -131,13 +135,24 @@ function badCodes(){if(!S.thon)return[];const re=hoRe();return [...new Set(P.map
 // Đổi các mã hộ chưa đúng mẫu sang <MãThôn>_NNN, giữ số cũ nếu còn trống
 function normalizeCodes(){const re=hoRe(),codes=[...new Set([...P.map(p=>p.maHo),...Object.keys(HH)])].filter(Boolean);
   const used=new Set(codes.map(c=>(String(c).match(re)||[])[1]).filter(Boolean).map(Number)),map={};
-  for(const c of codes.sort((a,b)=>String(a).localeCompare(String(b),"vi",{numeric:true}))){if(re.test(c))continue;const m=String(c).match(/(\d+)\s*$/);let n=m?+m[1]:0;if(!n||used.has(n)){n=1;while(used.has(n))n++}used.add(n);map[c]=fmtHo(n)}
+  for(const c of codes.sort((a,b)=>ssVN(String(a),String(b)))){if(re.test(c))continue;const m=String(c).match(/(\d+)\s*$/);let n=m?+m[1]:0;if(!n||used.has(n)){n=1;while(used.has(n))n++}used.add(n);map[c]=fmtHo(n)}
   P.forEach(p=>{if(map[p.maHo])p.maHo=map[p.maHo]});for(const k in map)if(HH[k]){HH[map[k]]=HH[k];delete HH[k]}tcDoiMa(map);return Object.keys(map).length}
-function households(){
+// Tra người theo mã; tự kiểm tra lại khi sổ thay đổi
+const PIX={a:null,m:null};
+function pById(id){if(!id)return undefined;if(PIX.a===P){const p=P[PIX.m.get(id)];if(p&&p.id===id)return p}
+  const k=P.findIndex(p=>p.id===id);if(k<0)return undefined;PIX.a=P;PIX.m=new Map(P.map((p,i)=>[p.id,i]));return P[k]}
+// Tra người cùng hộ. nhoHo(fn): trong lúc chạy fn (chỉ đọc, không sửa sổ) thì nhớ sẵn danh sách từng hộ, không phải dò lại cả sổ
+let HOX=null;
+function nhoHo(fn){if(HOX&&HOX.P===P)return fn();const cu=HOX,m=new Map();for(const p of P){const L=m.get(p.maHo);L?L.push(p):m.set(p.maHo,[p])}
+  HOX={P,m,ds:null};try{return fn()}finally{HOX=cu}}
+const cungHo=ho=>HOX&&HOX.P===P?HOX.m.get(ho)||[]:P.filter(p=>p.maHo===ho);
+const nguoiO=ho=>cungHo(ho).filter(isActive);
+function households(){if(!(HOX&&HOX.P===P))return dsHo();return HOX.ds||(HOX.ds=dsHo())}
+function dsHo(){
   const m=new Map();
   for(const p of P){const k=String(p.maHo||"").trim()||"(chưa có mã hộ)";if(!m.has(k))m.set(k,[]);m.get(k).push(p)}
   for(const a of m.values())a.sort((a,b)=>(REL_ORDER[a.quanHe]??99)-(REL_ORDER[b.quanHe]??99)||(yearAge(b)||0)-(yearAge(a)||0));
-  return [...m.entries()].sort((a,b)=>a[0].localeCompare(b[0],"vi",{numeric:true}));
+  return [...m.entries()].sort((a,b)=>ssVN(a[0],b[0]));
 }
 const hoInfo=ho=>HH[ho]||{};
 // Lịch sử hộ nghèo, cận nghèo theo năm → phân loại của năm hiện tại
@@ -164,13 +179,13 @@ const PAR_REL={"Cháu":{bo:["Con","Con rể"],me:["Con","Con dâu"]},"Con":{bo:[
 const needPar=p=>p.quanHe==="Con"||p.quanHe==="Cháu";
 const hasPar=(p,k)=>!!(p[k+"Id"]||p[k+"Ten"]||p[k+"Khong"]);
 // Bố, mẹ của con, cháu: theo trường đã ghi; con chưa ghi thì suy ra từ chủ hộ và vợ/chồng
-function inferCon(p){const M=P.filter(x=>x.maHo===p.maHo&&x.id!==p.id),hd=M.filter(x=>x.quanHe==="Chủ hộ"),vo=M.filter(x=>x.quanHe==="Vợ"),ch=M.filter(x=>x.quanHe==="Chồng");if(hd.length!==1)return{};const h=hd[0];
+function inferCon(p){const M=cungHo(p.maHo).filter(x=>x.id!==p.id),hd=M.filter(x=>x.quanHe==="Chủ hộ"),vo=M.filter(x=>x.quanHe==="Vợ"),ch=M.filter(x=>x.quanHe==="Chồng");if(hd.length!==1)return{};const h=hd[0];
   return{bo:h.gioiTinh==="Nam"?h:(ch.length===1?ch[0]:null),me:h.gioiTinh==="Nữ"?h:(vo.length===1?vo[0]:null)}}
-function parentsOf(p,ID){ID=ID||Object.fromEntries(P.map(x=>[x.id,x]));if(!needPar(p))return{};
-  const one=k=>p[k+"Khong"]?null:p[k+"Id"]&&ID[p[k+"Id"]]?{id:p[k+"Id"],ten:ID[p[k+"Id"]].hoTen,ns:ID[p[k+"Id"]].ngaySinh}:(p[k+"Ten"]?{ten:p[k+"Ten"],ns:p[k+"Ns"]}:null);
+function parentsOf(p){if(!needPar(p))return{};
+  const one=k=>{if(p[k+"Khong"])return null;const q=pById(p[k+"Id"]);return q?{id:q.id,ten:q.hoTen,ns:q.ngaySinh}:(p[k+"Ten"]?{ten:p[k+"Ten"],ns:p[k+"Ns"]}:null)};
   if(p.quanHe==="Con"&&!hasPar(p,"bo")&&!hasPar(p,"me")){const f=inferCon(p);return{bo:f.bo&&{id:f.bo.id,ten:f.bo.hoTen,ns:f.bo.ngaySinh},me:f.me&&{id:f.me.id,ten:f.me.hoTen,ns:f.me.ngaySinh},inferred:true}}
   return{bo:one("bo"),me:one("me")}}
-function nuoiOf(p,ID){ID=ID||Object.fromEntries(P.map(x=>[x.id,x]));return [1,2].map(i=>p["nuoi"+i+"Id"]&&ID[p["nuoi"+i+"Id"]]?ID[p["nuoi"+i+"Id"]].hoTen:p["nuoi"+i+"Ten"]).filter(Boolean)}
+function nuoiOf(p){return [1,2].map(i=>{const q=pById(p["nuoi"+i+"Id"]);return q?q.hoTen:p["nuoi"+i+"Ten"]}).filter(Boolean)}
 const KHONGRO=["khong ro","khong co","khong xac dinh"];
 // Nhập Excel, mở dữ liệu cũ: liên kết tên bố, mẹ, người nhận nuôi với thành viên trong hộ; con chưa ghi thì lấy chủ hộ và vợ/chồng
 function resolveParents(list){const keep=P;P=list;try{for(const p of list){
@@ -191,12 +206,16 @@ function missingReq(p){const m=[];if(!p.danToc)m.push("dân tộc");if(!p.tonGia
 /* ---------- Lưu trữ ---------- */
 // Số điện thoại liên hệ của hộ: dùng số của chủ hộ (bỏ ô riêng ở hồ sơ hộ)
 function migrateHoPhone(){for(const ho in HH){const h=HH[ho];if(!h||!h.sdt)continue;const cs=P.find(x=>x.maHo===ho&&x.quanHe==="Chủ hộ");const n=normPhone(h.sdt);if(cs&&!cs.dienThoai&&n)cs.dienThoai=n;delete h.sdt}}
-const hoPhone=ho=>{const cs=P.find(x=>x.maHo===ho&&x.quanHe==="Chủ hộ"&&isActive(x));return cs&&cs.dienThoai?cs.dienThoai:""};
+const hoPhone=ho=>{const cs=cungHo(ho).find(x=>x.quanHe==="Chủ hộ"&&isActive(x));return cs&&cs.dienThoai?cs.dienThoai:""};
 // Lưu gọn: bỏ các ô trống để tiết kiệm bộ nhớ trình duyệt (khoảng 5 triệu ký tự)
 const compact=o=>{const r={};for(const k in o){const v=o[k];if(v===""||v==null||v===false||(Array.isArray(v)&&!v.length))continue;r[k]=v}return r};
+// Chữ ghi ra ổ đĩa: {S,P,HH,LOG}. Nhật ký có hàng nghìn dòng không đổi nên giữ lại chữ của từng dòng đã ghi
+const LOGJ=new WeakMap();
+const logChu=x=>{if(!x||typeof x!=="object")return JSON.stringify(x)||"null";let s=LOGJ.get(x);if(s===undefined)LOGJ.set(x,s=JSON.stringify(x));return s};
+const chuLuu=()=>`{"S":${JSON.stringify(S)},"P":${JSON.stringify(P.map(compact))},"HH":${JSON.stringify(HH)},"LOG":[${LOG.map(logChu).join(",")}]}`;
 let QUOTA_WARNED=false,LOADFAIL="";
 // Không đọc được dữ liệu đã lưu thì không ghi gì vào trình duyệt, tránh ghi đè mất dữ liệu cũ
-function saveLocal(){if(LOADFAIL)return;try{localStorage.setItem(LKEY,JSON.stringify({S,P:P.map(compact),HH,LOG}));QUOTA_WARNED=false}catch(e){if(!QUOTA_WARNED){QUOTA_WARNED=true;setTimeout(()=>ask("Bộ nhớ trình duyệt đã đầy","<p>Thay đổi vừa rồi <b>chưa lưu được</b> vào trình duyệt. Hãy vào <b>Nhập, xuất dữ liệu → Tải toàn bộ sổ</b> để lưu ra Excel ngay, rồi liên hệ tác giả để được hỗ trợ.</p>",[{t:"Đóng",v:0}]),50)}}if(LOG_DIRTY&&store.mode==="db"){LOG_DIRTY=false;enqueue(()=>store.db.doc(`${store.base}/log`).set({v:1,items:LOG.slice(-1500)}))}xlAuto();imgTenHen()}
+function saveLocal(){if(LOADFAIL)return;try{localStorage.setItem(LKEY,chuLuu());QUOTA_WARNED=false}catch(e){if(!QUOTA_WARNED){QUOTA_WARNED=true;setTimeout(()=>ask("Bộ nhớ trình duyệt đã đầy","<p>Thay đổi vừa rồi <b>chưa lưu được</b> vào trình duyệt. Hãy vào <b>Nhập, xuất dữ liệu → Tải toàn bộ sổ</b> để lưu ra Excel ngay, rồi liên hệ tác giả để được hỗ trợ.</p>",[{t:"Đóng",v:0}]),50)}}if(LOG_DIRTY&&store.mode==="db"){LOG_DIRTY=false;enqueue(()=>store.db.doc(`${store.base}/log`).set({v:1,items:LOG.slice(-1500)}))}xlAuto();imgTenHen()}
 // Chuyển dữ liệu phiên bản cũ sang trường mới
 function migrate(p){if(p.ngheNghiep){const a=ageOf(p);if(a!=null&&a<15)p.ngheNghiep=""}if(p.ngheNghiep==="Trẻ em chưa đi học")p.ngheNghiep="";if(p.ngheNghiep==="Đi làm ăn xa"){p.ngheNghiep="Lao động tự do";if(!p.noiLam)p.noiLam="Ngoài tỉnh"}if(p.daChet&&p.tinhTrang!=="Đã mất")p.tinhTrang="Đã mất";delete p.daChet;if(p.viecLam==="Chưa có việc làm")p.ngheNghiep="Chưa có việc làm";if(p.tenNghe&&(!p.ngheNghiep||p.ngheNghiep==="Khác"))p.ngheNghiep=p.tenNghe;delete p.viecLam;delete p.coNghe;delete p.tenNghe;if(p.uyTin){p.chucSac=[...new Set([...arr(p.chucSac),"Người có uy tín"])]}delete p.uyTin;if(p.daoTao==="Sơ cấp, chứng chỉ nghề")p.daoTao="Sơ cấp";return p}
 function loadLocal(){try{const r=localStorage.getItem(LKEY);if(r){const o=JSON.parse(r);P=Array.isArray(o.P)?resolveParents(o.P.map(migrate)):[];S={...S,...(o.S||{})};HH=o.HH||{};LOG=Array.isArray(o.LOG)?o.LOG:[];for(const k in HH)migrateHH(HH[k]);migrateHoPhone();refreshPL()}}catch(e){console.error(e);try{if(localStorage.getItem(LKEY))LOADFAIL=String(e&&e.message||e)}catch(_){}}}
@@ -227,8 +246,9 @@ async function initStore(){
 }
 
 /* ---------- Cảnh báo ---------- */
-function computeAlerts(){
-  const A=[], C=cfg(); const add=(lv,grp,t,d,pid,ho,x)=>A.push({lv,grp,t,d,pid,ho,x}); const ID=Object.fromEntries(P.map(x=>[x.id,x]));
+function computeAlerts(){return nhoHo(tinhCB)}
+function tinhCB(){
+  const A=[], C=cfg(); const add=(lv,grp,t,d,pid,ho,x)=>A.push({lv,grp,t,d,pid,ho,x});
   const act=P.filter(isActive);
   const seen=new Map(), ids=new Map();
   for(const p of P){if(isArch(p))continue;
@@ -291,10 +311,10 @@ function computeAlerts(){
     if([14,25,40,60].includes(ya))add("blue","cccd",ya===14?"Năm nay đủ 14 tuổi – làm thẻ căn cước":`Năm nay đủ ${ya} tuổi – đến mốc đổi thẻ căn cước`,`${nm}, hộ ${p.maHo}`,p.id);
     if((p.quanHe==="Vợ"||p.quanHe==="Con dâu")&&a<18)add("red","hn","Nghi tảo hôn: người vợ chưa đủ 18 tuổi",`${nm} (${a} tuổi), hộ ${p.maHo}`,p.id);
     if((p.quanHe==="Chồng"||p.quanHe==="Con rể")&&a<20)add("red","hn","Nghi tảo hôn: người chồng chưa đủ 20 tuổi",`${nm} (${a} tuổi), hộ ${p.maHo}`,p.id);
-    if(p.quanHe==="Chủ hộ"&&a<20){const sp=P.find(q=>q.maHo===p.maHo&&isActive(q)&&(q.quanHe==="Vợ"||q.quanHe==="Chồng"));
+    if(p.quanHe==="Chủ hộ"&&a<20){const sp=nguoiO(p.maHo).find(q=>q.quanHe==="Vợ"||q.quanHe==="Chồng");
       if(sp&&((p.gioiTinh==="Nam"&&a<20)||(p.gioiTinh==="Nữ"&&a<18)))add("red","hn","Nghi tảo hôn: chủ hộ chưa đủ tuổi kết hôn",`${nm} (${a} tuổi), hộ ${p.maHo}`,p.id)}
     // Sinh con khi chưa đủ tuổi – nghi tảo hôn (xét trẻ dưới 18 tuổi)
-    if(a<18&&(p.quanHe==="Cháu"||p.quanHe==="Con")){const par=parentsOf(p,ID);
+    if(a<18&&(p.quanHe==="Cháu"||p.quanHe==="Con")){const par=parentsOf(p);
       for(const [k,lim,t] of [["me",18,"Mẹ sinh con khi chưa đủ 18 tuổi – nghi tảo hôn"],["bo",20,"Bố có con khi chưa đủ 20 tuổi – nghi tảo hôn"]]){const x=par[k];if(!x)continue;const ab=ageAt(x.ns,p.ngaySinh);
         if(ab!=null&&ab>=10&&ab<lim)add("red","hn",t,`${x.ten} sinh ${nm} (${p.ngaySinh}) khi ${ab} tuổi, hộ ${p.maHo}${par.inferred?" – suy ra theo quan hệ trong hộ":""}`,x.id||p.id)}}
     if(ya>=70&&ya<=110&&(ya%5===0||ya>=100))add("blue","tho",`Năm nay tròn ${ya} tuổi – mừng thọ`,`${nm}, hộ ${p.maHo}`,p.id);

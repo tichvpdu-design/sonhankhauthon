@@ -1,12 +1,15 @@
 // Sổ tay cán bộ thôn (tên cũ: Sổ nhân khẩu thôn) – ứng dụng cài trên máy (Electron).
 // Dữ liệu lưu trong tệp DuLieu\data.json tại thư mục dữ liệu của ứng dụng,
 // tự sao lưu mỗi ngày vào DuLieu\SaoLuu (giữ 60 bản gần nhất).
-const { app, BrowserWindow, Menu, ipcMain, dialog, shell, screen } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, shell, screen, session } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
 const APP_NAME = 'Sổ tay cán bộ thôn';
 app.setName(APP_NAME);
+// Ứng dụng chạy hoàn toàn trên máy: không để trình duyệt nhúng tự tải thành phần phụ ở nền (tốn mạng, chậm lúc mở)
+app.commandLine.appendSwitch('disable-component-update');
+app.commandLine.appendSwitch('disable-background-networking');
 // Thư mục dữ liệu, tệp chạy giữ tên cũ để máy đang dùng nâng cấp không mất dữ liệu
 app.setPath('userData', path.join(app.getPath('appData'), 'SoNhanKhauThon'));
 
@@ -63,14 +66,46 @@ function stamp(withTime) {
   return withTime ? s + '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) : s;
 }
 
-function writeNow() {
-  if (!dirty || loadFailed) return;
-  const json = JSON.stringify(store);
-  const tmp = DATA_FILE + '.tmp';
-  const fd = fs.openSync(tmp, 'w');
-  try { fs.writeSync(fd, json, null, 'utf8'); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+// Hai cách ghi, mỗi cách một tệp tạm riêng; chỉ thay data.json khi tệp tạm đã nằm chắc trên ổ đĩa:
+//  ghiNen – dùng khi đang làm việc: chờ ổ đĩa ở nền, cửa sổ không bị khựng;
+//  flush  – ghi ngay và chờ xong: khi đóng, tải lại, sao lưu, khôi phục.
+let luot = 0;            // lượt ghi: flush chen vào thì bản đang ghi nền (cũ hơn) bị bỏ
+let dangGhi = false;
+function thayTep(tmp) {
   if (fs.existsSync(DATA_FILE)) fs.copyFileSync(DATA_FILE, PREV_FILE);
   fs.renameSync(tmp, DATA_FILE);
+}
+
+async function ghiNen() {
+  if (dangGhi || !dirty || loadFailed) return;
+  const my = ++luot, tmp = DATA_FILE + '.tmp';
+  let fh = null;
+  dangGhi = true; dirty = false;
+  try {
+    fh = await fs.promises.open(tmp, 'w');
+    await fh.writeFile(JSON.stringify(store), 'utf8');
+    await fh.sync();
+    await fh.close(); fh = null;
+    if (my !== luot) { fs.rmSync(tmp, { force: true }); return; }
+    thayTep(tmp);
+    dailyBackup();
+  } catch (e) {
+    console.error(e);
+    if (fh) await fh.close().catch(() => {});
+    if (my === luot) { dirty = true; flush(); }      // ghi lại theo cách chờ xong; vẫn lỗi thì báo cho người dùng
+  } finally {
+    dangGhi = false;
+    if (dirty && !timer) schedule();                 // có thay đổi trong lúc đang ghi
+  }
+}
+
+function writeNow() {
+  if ((!dirty && !dangGhi) || loadFailed) return;
+  luot++;
+  const tmp = DATA_FILE + '.tmp2';
+  const fd = fs.openSync(tmp, 'w');
+  try { fs.writeSync(fd, JSON.stringify(store), null, 'utf8'); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+  thayTep(tmp);
   dirty = false;
   dailyBackup();
 }
@@ -85,7 +120,7 @@ function flush() {
 function schedule() {
   dirty = true;
   clearTimeout(timer);
-  timer = setTimeout(flush, 400);
+  timer = setTimeout(() => { timer = null; ghiNen(); }, 400);
 }
 
 function dailyBackup() {
@@ -104,8 +139,8 @@ ipcMain.on('snk:remove', (e, g, k) => { if (g === gen && k in store) { delete st
 ipcMain.on('snk:clear', (e, g) => { if (g === gen && Object.keys(store).length) { store = {}; schedule(); } });
 ipcMain.on('snk:sync', (e, g, obj) => {
   if (g !== gen || !obj || typeof obj !== 'object') return;
-  const a = JSON.stringify(store), b = JSON.stringify(obj);
-  if (a !== b) { store = obj; schedule(); }
+  const k = Object.keys(obj);
+  if (k.length !== Object.keys(store).length || k.some((x) => store[x] !== obj[x])) { store = obj; schedule(); }
 });
 
 // ---------- Ảnh ----------
@@ -143,9 +178,9 @@ function imgName(key, t) {
   return [imgChu(t.ho, 30), chu && 'Hộ ' + chu, imgChu(t.ten, 40), IMG_LOAI[key.slice(i + 1)]].filter(Boolean).join(' - ') + ' [' + key.slice(0, i) + '].jpg';
 }
 ipcMain.handle('snk:imgKeys', () => [...imgScan().keys()]);
-ipcMain.handle('snk:imgGet', (e, key) => {
+ipcMain.handle('snk:imgGet', async (e, key) => {
   const n = imgFind(key);
-  return n ? IMG_HEAD + fs.readFileSync(path.join(IMG_DIR, n)).toString('base64') : null;
+  return n ? IMG_HEAD + (await fs.promises.readFile(path.join(IMG_DIR, n))).toString('base64') : null;
 });
 ipcMain.handle('snk:imgSet', (e, key, v, t) => {
   const cu = imgFind(key);
@@ -273,7 +308,7 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:|^mailto:|^tel:/i.test(url)) { shell.openExternal(url); return { action: 'deny' }; }
     return { action: 'allow', overrideBrowserWindowOptions: {
-      autoHideMenuBar: true, webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false } } };
+      autoHideMenuBar: true, webPreferences: { contextIsolation: true, sandbox: true, spellcheck: false, nodeIntegration: false } } };
   });
   win.webContents.on('will-navigate', (e, url) => {
     if (!url.startsWith('file:')) { e.preventDefault(); if (/^https?:/i.test(url)) shell.openExternal(url); }
@@ -302,6 +337,8 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
   app.whenReady().then(() => {
+  // Sổ tiếng Việt không dùng kiểm tra chính tả: tắt hẳn để trình duyệt nhúng không tự tải từ điển lúc mở
+  session.defaultSession.setSpellCheckerEnabled(false); session.defaultSession.setSpellCheckerLanguages([]);
     loadStore();
     buildMenu();
     createWindow();

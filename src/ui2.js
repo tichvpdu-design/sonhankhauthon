@@ -52,7 +52,8 @@ const hoDiNgay=mem=>mem.filter(isDi).map(p=>p.ngayDi).filter(Boolean).sort((a,b)
 const anyHead=mem=>mem.find(p=>p.quanHe==="Chủ hộ"&&isActive(p))||mem.find(p=>p.quanHe==="Chủ hộ"&&isDi(p));
 function hoLi(ho,mem,lv){const di=hoDi(mem),het=hoHet(mem),am=mem.filter(isActive),h=di?anyHead(mem):het?hetNg(mem):am.find(p=>p.quanHe==="Chủ hộ"),tg=hoTags(ho),dn=di?hoDiNgay(mem):"";
   const mm=String(ho).match(hoRe());return`<li${di?' class="hodi"':het?' class="hohet"':""}><button data-act="selho" data-ho="${esc(ho)}" aria-current="${HO.sel===ho}" title="${esc(ho)}${di?" – đã chuyển đi khỏi thôn":het?" – không còn người":""}"><span class="no ${mm?"":"bad"}">${esc(mm?mm[1]:ho)}</span><span><span class="nm" style="display:block">${h?esc(h.hoTen):"<i>Chưa có chủ hộ</i>"}</span><span class="mt">${di?`Đã chuyển đi${dn?" ngày "+esc(dn):""}`:het?esc(hetText(mem)):`${am.length} người${h&&h.danToc?" · "+esc(h.danToc):""}${tg.length?" · "+esc(tg[0]):""}`}</span></span>${!di&&lv[ho]?`<span class="dot ${lv[ho]}" title="Có cảnh báo"></span>`:"<span></span>"}</button></li>`}
-function hoItems(){
+function hoItems(){return nhoHo(hoDs)}
+function hoDs(){
   const lv=hoAlertLevel(),q=norm(HO.q);
   const H=households().filter(([ho,mem])=>!q||norm(ho).includes(q)||mem.some(p=>norm(p.hoTen).includes(q)||norm(p.tenKhac).includes(q)));
   if(!H.length)return`<li class="empty small">Không tìm thấy hộ.</li>`;
@@ -140,7 +141,7 @@ function pickMem(ho,mode){return new Promise(res=>{const tach=mode==="tach";
   W.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("[data-i]");if(b){if(b.dataset.i==="1"){const r=W.querySelector("input[name=pm]:checked");done(r?P.find(p=>p.id===r.value)||null:null)}else done(null)}else if(e.target===W)done(null)});
   document.body.appendChild(W);W.querySelector(".btn.primary").focus()})}
 // Dữ liệu phiếu hộ: dùng chung cho in và xuất Excel (không gồm thông tin an ninh, trật tự)
-function hoSheet(ho){const hi=hoInfo(ho),M=P.filter(p=>p.maHo===ho&&isActive(p)).sort((a,b)=>(REL_ORDER[a.quanHe]??99)-(REL_ORDER[b.quanHe]??99)||(yearAge(b)||0)-(yearAge(a)||0));
+function hoSheet(ho){const hi=hoInfo(ho),M=nguoiO(ho).sort((a,b)=>(REL_ORDER[a.quanHe]??99)-(REL_ORDER[b.quanHe]??99)||(yearAge(b)||0)-(yearAge(a)||0));
   const heads=["TT","Họ và tên","Tên gọi khác","Ngày sinh","Giới tính","Quan hệ với chủ hộ","Dân tộc","Tôn giáo","Số định danh","Nghề nghiệp","Trình độ học vấn","Đảng viên","Thẻ BHYT","Cư trú"];
   const rows=M.map((p,k)=>[k+1,p.hoTen||"",p.tenKhac||"",p.ngaySinh||"",p.gioiTinh||"",p.quanHe||"",p.danToc||"",p.tonGiao||"",p.soDinhDanh||"",p.ngheNghiep||(p.diHoc==="Đang đi học"?"Học sinh":""),p.hocVan||"",p.dangVien?(p.ttDang||"Có"):"",p.bhytCo==="Có"?("Có"+(p.bhytHan?", hạn "+p.bhytHan:"")):(p.bhytCo||""),p.tinhTrang||"Thường trú"]);
   const sx=(hi.sxkd||[]).filter(x=>x.cap).map(x=>`${x.cap} (${x.giaiDoan||"?"})`).join("; ");
@@ -148,7 +149,9 @@ function hoSheet(ho){const hi=hoInfo(ho),M=P.filter(p=>p.maHo===ho&&isActive(p))
    ["Nguyên nhân nghèo",arr(hi.nguyenNhan).join(", ")],["Nhà ở",hi.loaiNha||"—"],["Nước hợp vệ sinh, nhà tiêu, điện",`${hi.nuocSach||"—"}, ${hi.nhaTieu||"—"}, ${hi.coDien||"—"}`],["Internet, di động",`${arr(hi.internet).join(", ")||"—"}; ${arr(hi.diDong).join(", ")||"—"}`],["Gia đình văn hóa",arr(hi.gdvh).map(String).sort().join(", ")],["Hộ SXKD giỏi",sx],
    ["Được hỗ trợ",(hi.hoTro||[]).map(x=>[x.nam,x.chuongTrinh,x.noiDung,x.giaTri?fmtMoney(x.giaTri):""].filter(Boolean).join(" – ")).join("; ")]].filter(x=>x[1]);
   return{heads,rows,info,M}}
-function exportHo(ho){const D=hoSheet(ho);exportRows(`PHIẾU THÔNG TIN HỘ GIA ĐÌNH – HỘ ${String(headOf(ho)||ho).toUpperCase()}`,D.heads,D.rows,`PhieuHo_${ho}_${todayStr.replace(/\//g,"-")}.xlsx`,D.M.map(p=>p.quanHe==="Chủ hộ"),{sub:`Thôn ${S.thon||"..."}, xã ${XA()}, tỉnh ${TINH()} · số liệu đến ngày ${todayStr}`,note:D.info.map(([k,v])=>`${k}: ${v}`).join(" · ")})}
+function exportHo(ho){const D=hoSheet(ho),c=CONG();
+  return xuatNguoi(D.M.map(p=>({p,a:{}})),{khoa:"phieuho",ten:`Phiếu hộ ${ho} – ${hoName(ho)}`,tieuDe:`PHIẾU THÔNG TIN HỘ GIA ĐÌNH – HỘ ${hoName(ho).toUpperCase()}`,tep:`PhieuHo_${ho}_${todayStr.replace(/\//g,"-")}.xlsx`,co:c,
+    goiY:["bo","me","dienThoai","danToc","tonGiao","soDinhDanh","tinhTrang","hocVan","ngheNghiep","bhytCo","bhytHan","dang"],opt:{sub:`Thôn ${S.thon||"..."}, xã ${XA()}, tỉnh ${TINH()} · số liệu đến ngày ${todayStr}`,note:D.info.map(([k,v])=>`${k}: ${v}`).join(" · ")}})}
 // Một phiếu hộ (dùng cho in từng hộ và in toàn bộ sổ)
 function hoPage(ho){const D=hoSheet(ho);return `${prHead()}<h1>Phiếu thông tin hộ gia đình</h1><p class="sub">Số liệu đến ngày ${todayStr}</p>
    <div class="info">${D.info.map(([k,v])=>`<div><b>${esc(k)}:</b> ${esc(v)}</div>`).join("")}</div>${prTable(D.heads,D.rows,D.M.map(p=>p.quanHe==="Chủ hộ"))}${prDate()}${prSign("CHỦ HỘ","TRƯỞNG THÔN",headOf(ho))}`}

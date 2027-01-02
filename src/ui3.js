@@ -8,7 +8,7 @@ function sectRows0(g){
   const act=P.filter(isActive);
   const extra=(t,list)=>{if(list.length)out.push({lv:"gray",t,items:list.map(p=>({a:{d:"",t},p}))})};
   const extraHo=(t,list)=>{if(list.length)out.push({lv:"gray",t,items:list.map(([ho,d])=>({a:{ho,d,t},p:null}))})};
-  const hosAct=[...new Set(act.map(p=>p.maHo))].sort((a,b)=>a.localeCompare(b,"vi",{numeric:true}));
+  const hosAct=[...new Set(act.map(p=>p.maHo))].sort((a,b)=>ssVN(a,b));
   if(g==="nvqs")extra("Danh sách nam trong diện theo dõi (17 – 27 tuổi)",act.filter(p=>p.gioiTinh==="Nam"&&yearAge(p)>=17&&yearAge(p)<=27).sort((a,b)=>yearAge(a)-yearAge(b)));
   if(g==="cutru"){const B=bienDong(CY);extra(`Sinh trong năm ${CY}`,B.sinh);extra(`Chết trong năm ${CY}`,B.chet);extra(`Chuyển đến trong năm ${CY}`,B.den);extra(`Chuyển đi trong năm ${CY}`,B.di);
     extra("Đang tạm trú",act.filter(p=>p.tinhTrang==="Tạm trú"));extra("Đã chuyển đi (tất cả)",P.filter(p=>p.tinhTrang==="Đã chuyển đi"));extra("Đã mất (tất cả)",P.filter(p=>p.tinhTrang==="Đã mất"));extra("Hồ sơ lưu trữ (nhập nhầm, trùng)",P.filter(isArch))}
@@ -16,14 +16,14 @@ function sectRows0(g){
   if(g==="dang"){extra("Danh sách đảng viên",act.filter(p=>p.dangVien).sort((a,b)=>((dangInfo(a)||{}).vao||0)-((dangInfo(b)||{}).vao||0)));
     extra(`Đảng viên từ ${C.tuoiMienSH} tuổi – xem xét miễn sinh hoạt nếu sức khỏe yếu`,act.filter(p=>p.dangVien&&ageOf(p)>=+C.tuoiMienSH&&p.ttDang!=="Miễn sinh hoạt"));}
   if(g==="sxkd"){const gds=[...new Set(Object.values(HH).flatMap(h=>(h.sxkd||[]).map(x=>normGD(x.giaiDoan)).filter(Boolean)))].sort((a,b)=>gdStart(b)-gdStart(a)).slice(0,3);
-    for(const gd of gds)for(const cap of [...CAPSX].reverse()){const L=[];for(const ho of Object.keys(HH).sort((a,b)=>a.localeCompare(b,"vi",{numeric:true})))for(const x of (HH[ho].sxkd||[]))if(x.giaiDoan===gd&&(cap==="Khác"?!["Cấp xã","Cấp tỉnh","Cấp Trung ương"].includes(x.cap):x.cap===cap))L.push([ho,`${x.cap}, giai đoạn ${gd}`]);extraHo(`Hộ SXKD giỏi ${cap==="Khác"?"cấp khác":cap.replace("Cấp","cấp")} – giai đoạn ${gd}`,L)}}
+    for(const gd of gds)for(const cap of [...CAPSX].reverse()){const L=[];for(const ho of Object.keys(HH).sort((a,b)=>ssVN(a,b)))for(const x of (HH[ho].sxkd||[]))if(x.giaiDoan===gd&&(cap==="Khác"?!["Cấp xã","Cấp tỉnh","Cấp Trung ương"].includes(x.cap):x.cap===cap))L.push([ho,`${x.cap}, giai đoạn ${gd}`]);extraHo(`Hộ SXKD giỏi ${cap==="Khác"?"cấp khác":cap.replace("Cấp","cấp")} – giai đoạn ${gd}`,L)}}
   if(g==="cs"){
     extraHo("Hộ chưa có nước sinh hoạt hợp vệ sinh",hosAct.filter(h=>hoInfo(h).nuocSach==="Không").map(h=>[h,""]));
     extraHo("Hộ chưa có nhà tiêu hợp vệ sinh",hosAct.filter(h=>hoInfo(h).nhaTieu==="Không").map(h=>[h,""]));
     extra("Người có công với cách mạng",act.filter(p=>p.ncc));extra("Người khuyết tật",act.filter(p=>arr(p.btxh).includes("Người khuyết tật")));
     extra("Trẻ mồ côi",act.filter(p=>arr(p.btxh).includes("Trẻ mồ côi")));extra("Người có chức sắc, uy tín",act.filter(p=>arr(p.chucSac).length));
     const ys=[...new Set(Object.values(HH).flatMap(h=>(h.hoTro||[]).map(x=>+x.nam).filter(Boolean)))].sort((a,b)=>b-a).slice(0,3);
-    for(const y of ys){const L=[];for(const ho of Object.keys(HH).sort((a,b)=>a.localeCompare(b,"vi",{numeric:true})))for(const x of (HH[ho].hoTro||[]))if(+x.nam===y)L.push([ho,[x.chuongTrinh,x.noiDung,x.giaTri?fmtMoney(x.giaTri):""].filter(Boolean).join(" · ")]);extraHo(`Hộ được hỗ trợ năm ${y}`,L)}}
+    for(const y of ys){const L=[];for(const ho of Object.keys(HH).sort((a,b)=>ssVN(a,b)))for(const x of (HH[ho].hoTro||[]))if(+x.nam===y)L.push([ho,[x.chuongTrinh,x.noiDung,x.giaTri?fmtMoney(x.giaTri):""].filter(Boolean).join(" · ")]);extraHo(`Hộ được hỗ trợ năm ${y}`,L)}}
   if(g==="ngheo"||g==="canngheo"){const NY_=NGY(),loai=g==="ngheo"?"Hộ nghèo":"Hộ cận nghèo",H=hosAct.filter(h=>hoInfo(h).phanLoai===loai),I=h=>hoInfo(h);
     extraHo(`Danh sách ${loai.toLowerCase()} năm ${NY_}`,H.map(h=>[h,["Lịch sử: "+ngHist(I(h)),arr(I(h).nguyenNhan).length?"Nguyên nhân: "+arr(I(h).nguyenNhan).join(", "):"",arr(I(h).thieuHut).length?"Thiếu hụt: "+arr(I(h).thieuHut).join(", "):""].filter(Boolean).join(" · ")]));
     const NN=[...new Set(H.flatMap(h=>arr(I(h).nguyenNhan)))];for(const n of NN)extraHo(`${loai} do ${n.toLowerCase()}`,H.filter(h=>arr(I(h).nguyenNhan).includes(n)).map(h=>[h,""]));
@@ -34,14 +34,14 @@ function sectRows0(g){
     extraHo(`${loai} từ 03 năm trở lên`,H.filter(h=>ngYears(I(h),loai)>=3).map(h=>[h,ngHist(I(h))]));
     extraHo(`${loai} mới (năm ${NY_-1} chưa thuộc diện này)`,H.filter(h=>!ngLS(I(h)).some(x=>+x.nam===NY_-1&&x.dien===loai)).map(h=>[h,ngHist(I(h))]));
     extraHo(`Tái ${g==="ngheo"?"nghèo":"cận nghèo"} (trước đây đã thoát, nay thuộc diện lại)`,H.filter(h=>{const L=ngLS(I(h));return !L.some(x=>+x.nam===NY_-1)&&L.some(x=>+x.nam<NY_-1)}).map(h=>[h,ngHist(I(h))]));
-    extra(`Nhân khẩu thuộc ${loai.toLowerCase()}`,act.filter(p=>I(p.maHo).phanLoai===loai).sort((a,b)=>String(a.maHo).localeCompare(String(b.maHo),"vi",{numeric:true})))}
+    extra(`Nhân khẩu thuộc ${loai.toLowerCase()}`,act.filter(p=>I(p.maHo).phanLoai===loai).sort((a,b)=>ssVN(String(a.maHo),String(b.maHo))))}
   if(g==="thoatngheo"){const NY_=NGY(),I=hoInfo,H=hosAct.filter(h=>I(h).phanLoai==="Hộ mới thoát nghèo");
     extraHo(`Hộ mới thoát nghèo năm ${NY_}`,H.map(h=>[h,`Năm ${NY_-1}: ${I(h).thoatTu||""} · Lịch sử: ${ngHist(I(h))}`]));
     extraHo("Thoát từ hộ nghèo",H.filter(h=>I(h).thoatTu==="Hộ nghèo").map(h=>[h,ngHist(I(h))]));
     extraHo("Thoát từ hộ cận nghèo",H.filter(h=>I(h).thoatTu==="Hộ cận nghèo").map(h=>[h,ngHist(I(h))]));
     extraHo("Hộ mới thoát nghèo đã được hỗ trợ",H.filter(h=>(I(h).hoTro||[]).length).map(h=>[h,(I(h).hoTro||[]).map(x=>[x.nam,x.chuongTrinh].filter(Boolean).join(" ")).join("; ")]));
     extraHo("Hộ đã thoát nghèo từ 02 năm trở lên (theo dõi, phòng tái nghèo)",hosAct.filter(h=>{const L=ngLS(I(h));return L.length&&!L.some(x=>+x.nam>=CY-1)}).map(h=>[h,ngHist(I(h))]));
-    extra("Nhân khẩu thuộc hộ mới thoát nghèo",act.filter(p=>I(p.maHo).phanLoai==="Hộ mới thoát nghèo").sort((a,b)=>String(a.maHo).localeCompare(String(b.maHo),"vi",{numeric:true})))}
+    extra("Nhân khẩu thuộc hộ mới thoát nghèo",act.filter(p=>I(p.maHo).phanLoai==="Hộ mới thoát nghèo").sort((a,b)=>ssVN(String(a.maHo),String(b.maHo))))}
   if(g==="bhyt")extra("Chưa nhập thông tin BHYT",act.filter(p=>!p.bhytCo));
   if(g==="an"){for(const t of ANNINH.filter(x=>x!=="Khác"))extra(t,act.filter(p=>p.anTT===t));extra("Khác",act.filter(p=>p.anTT&&!ANNINH.includes(p.anTT)||p.anTT==="Khác"))}
   if(g==="net"){const I=h=>hoInfo(h),hasNet=h=>arr(I(h).internet).some(x=>x!=="Không sử dụng");
@@ -90,8 +90,8 @@ function vGroup(g){
   return top+`<div class="sg${secs.length>1?"":" one"}">${secs.length>1?secNav(g,secs,cur):""}<div class="sgr">`+[secs[cur]].map(s=>{const si=cur;
     const persons=s.items.filter(i=>i.p), hoOnly=s.items.filter(i=>!i.p);
     let tbl;
-    if(persons.length){const col=cfgS.col||SECT.cs.col,noCT=g==="cutru"||persons.every(i=>(i.p.tinhTrang||"Thường trú")==="Thường trú");tbl=`<table><thead><tr><th class="num">TT</th><th>Họ và tên</th><th>Ngày sinh</th><th class="num">Tuổi</th><th>Giới tính</th><th class="c">Mã hộ</th><th>Quan hệ</th><th>${col[0]}</th>${noCT?"":"<th>Cư trú</th>"}</tr></thead><tbody>${persons.map((i,k)=>`<tr data-act="edit" data-id="${i.p.id}" class="${rowCls(i.p)}"><td class="num">${k+1}</td><td class="name">${nameHtml(i.p)}</td><td>${esc(i.p.ngaySinh)}</td><td class="num">${ageOf(i.p)??"?"}</td><td>${esc(i.p.gioiTinh||"?")}</td><td class="c">${esc(i.p.maHo)}</td><td>${esc(i.p.quanHe||"")}</td><td class="${col[2]||""}">${esc(col[1](i.a,i.p))}</td>${noCT?"":`<td>${esc(i.p.tinhTrang||"Thường trú")}</td>`}</tr>`).join("")}</tbody></table>`}
-    else tbl=`<table><thead><tr><th class="num">TT</th><th class="c">Mã hộ</th><th>Chủ hộ</th><th class="num">Số người</th><th>Phân loại hộ</th><th>Chi tiết</th></tr></thead><tbody>${hoOnly.map((i,k)=>`<tr data-act="gotoho" data-ho="${esc(i.a.ho)}"><td class="num">${k+1}</td><td class="c">${esc(i.a.ho)}</td><td class="name">${esc(hoName(i.a.ho))}</td><td class="num">${P.filter(p=>p.maHo===i.a.ho&&isActive(p)).length}</td><td>${esc(hoInfo(i.a.ho).phanLoai||"")}</td><td class="wrap">${esc(i.a.d)}</td></tr>`).join("")}</tbody></table>`;
+    if(persons.length){const col=cfgS.col||SECT.cs.col,noCT=g==="cutru"||persons.every(i=>(i.p.tinhTrang||"Thường trú")==="Thường trú");tbl=`<table><thead><tr><th class="num">TT</th><th>Họ và tên</th><th>Ngày sinh</th><th class="num">Tuổi</th><th>Giới tính</th><th class="c">Mã hộ</th><th>Quan hệ</th><th>${col[0]}</th>${noCT?"":"<th>Cư trú</th>"}</tr></thead><tbody>${dongDai("nhom",persons,(i,k)=>`<tr data-act="edit" data-id="${i.p.id}" class="${rowCls(i.p)}"><td class="num">${k+1}</td><td class="name">${nameHtml(i.p)}</td><td>${esc(i.p.ngaySinh)}</td><td class="num">${ageOf(i.p)??"?"}</td><td>${esc(i.p.gioiTinh||"?")}</td><td class="c">${esc(i.p.maHo)}</td><td>${esc(i.p.quanHe||"")}</td><td class="${col[2]||""}">${esc(col[1](i.a,i.p))}</td>${noCT?"":`<td>${esc(i.p.tinhTrang||"Thường trú")}</td>`}</tr>`)}</tbody></table>`}
+    else tbl=`<table><thead><tr><th class="num">TT</th><th class="c">Mã hộ</th><th>Chủ hộ</th><th class="num">Số người</th><th>Phân loại hộ</th><th>Chi tiết</th></tr></thead><tbody>${dongDai("nhom",hoOnly,(i,k)=>`<tr data-act="gotoho" data-ho="${esc(i.a.ho)}"><td class="num">${k+1}</td><td class="c">${esc(i.a.ho)}</td><td class="name">${esc(hoName(i.a.ho))}</td><td class="num">${nguoiO(i.a.ho).length}</td><td>${esc(hoInfo(i.a.ho).phanLoai||"")}</td><td class="wrap">${esc(i.a.d)}</td></tr>`)}</tbody></table>`;
     return `<div class="sect"><div class="sect-h ${s.lv}"><span class="bar-l"></span><h3>${esc(s.t)}</h3><span class="pill ${s.lv==="gray"?"gray":s.lv}">${s.items.length}</span><span class="tag ${s.lv==="gray"?"":s.lv}">${lvName[s.lv]}</span><span class="grow"></span><span class="sacts"><button class="btn sm" data-act="prsect" data-g="${g}" data-i="${si}" title="In danh sách này">In</button><button class="btn sm" data-act="exsect" data-g="${g}" data-i="${si}" title="Xuất danh sách này ra Excel">Excel</button></span></div><div class="tw">${tbl}</div></div>`}).join("")+"</div></div>"
   +(g==="an"?`<p class="note"><b>Thông tin nhạy cảm:</b> chỉ ghi theo thông báo, văn bản của cơ quan có thẩm quyền (Công an, Tòa án, cơ quan thi hành án); không công khai, không gửi cho người không có trách nhiệm; thời hạn xóa án tích, hết thời hạn tiền sự do cơ quan chức năng xác định.</p>`:"")
   +`<p class="note">Cảnh báo dựa trên dữ liệu đã nhập và ngày ${todayStr}; dùng để trưởng thôn rà soát, không thay cho kết luận của cơ quan chức năng. Các mốc tuổi, thời hạn chỉnh ở mục Cài đặt.</p>`;
@@ -159,12 +159,11 @@ async function exportRows(title,heads,rows,fname,marks,opt){
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Danh sách");await saveFile(fname,wb);
 }
 const slug=s=>norm(s).replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,40);
-function exportSect(g,i,pr){const O={print:!!pr};
-  const s=sectRows(g)[+i];const ps=s.items.filter(x=>x.p),col=SECT[g].col||SECT.cs.col;
-  const T=s.t.toUpperCase()+(S.thon?` – THÔN ${S.thon.toUpperCase()}`:""), fn=`${slug(s.t)}_${todayStr.replace(/\//g,"-")}.xlsx`;
-  if(ps.length){const heads=["TT","Họ và tên","Ngày sinh","Tuổi","Giới tính","Mã hộ","Quan hệ với chủ hộ","Chủ hộ",col[0]].filter((h,k,a)=>a.indexOf(h)===k);
-    exportRows(T,heads,ps.map((x,k)=>{const r=[k+1,fullName(x.p),x.p.ngaySinh,ageOf(x.p)??"",x.p.gioiTinh,x.p.maHo,x.p.quanHe,headOf(x.p.maHo)];if(col[0]!=="Chủ hộ")r.push(col[1](x.a,x.p));return r}),fn,ps.map(x=>x.p.quanHe==="Chủ hộ"),O)}
-  else exportRows(T,["TT","Mã hộ","Chủ hộ","Số người","Phân loại hộ","Chi tiết"],s.items.map((x,k)=>[k+1,x.a.ho,hoName(x.a.ho),P.filter(p=>p.maHo===x.a.ho&&isActive(p)).length,hoInfo(x.a.ho).phanLoai||"",x.a.d]),fn,null,O);
+function exportSect(g,i,pr){const s=sectRows(g)[+i];if(!s)return;const opt={print:!!pr},ps=s.items.filter(x=>x.p),col=SECT[g].col||SECT.cs.col,
+   o={khoa:khoaMuc(g,s.t),ten:s.t,tieuDe:s.t.toUpperCase()+(S.thon?` – THÔN ${S.thon.toUpperCase()}`:""),tep:`${slug(s.t)}_${todayStr.replace(/\//g,"-")}.xlsx`,opt};
+  if(ps.length){const ct=g==="hn"?(p,a)=>a.d:(p,a)=>col[1](a,p),them=["Chủ hộ","Thuộc hộ"].includes(col[0])||!ps.some(x=>ct(x.p,x.a))?[]:[[col[0],ct]];   // đã có cột Chủ hộ riêng
+    return xuatNguoi(ps,{...o,co:[...CONG(),...them],goiY:goiYNguoi(g,s.t,ps.map(x=>x.p))})}
+  return xuatHo(s.items.map(x=>({ho:x.a.ho,a:x.a})),{...o,goiY:GYH[g]||["sdtHo"],co:[["TT",(h,a,i)=>i+1],["Mã hộ",h=>h],["Chủ hộ",h=>hoName(h)],["Số người",h=>nguoiO(h).length],["Phân loại hộ",h=>hoInfo(h).phanLoai],...(s.items.some(x=>x.a.d)?[["Chi tiết",(h,a)=>a.d]]:[])]})
 }
 
 function sxQuick(){const H=households().filter(([,m])=>m.some(isActive));
@@ -176,15 +175,17 @@ function sxQuick(){const H=households().filter(([,m])=>m.some(isActive));
    <div class="hint">Mỗi hộ có thể có nhiều dòng (nhiều cấp, nhiều giai đoạn). Sửa, xóa: bấm vào hộ trong danh sách bên dưới → nút Hồ sơ hộ.</div></div>`}
 
 // Bảng nhập nhanh Internet, di động cho từng hộ
-function netGrid(){const H=households().filter(([,m])=>m.some(isActive));
+// Dòng của bảng nhập nhanh, theo ô tìm và ô “Chỉ hộ chưa nhập”
+function netRows(q,trong){
   const ck=(ho,f,v,on)=>`<label class="ck"><input type="checkbox" data-net="${esc(ho)}|${f}|${esc(v)}" ${on?"checked":""}> ${esc(v==="Không sử dụng"?"Không":v)}</label>`;
   const sl=(ho,f,cur)=>`<select data-net="${esc(ho)}|${f}"><option value="">—</option>${SONG.map(s=>`<option ${s===cur?"selected":""}>${s}</option>`).join("")}</select>`;
+  const H=households().filter(([ho,m])=>m.some(isActive)&&(!q||norm(ho+" "+headOf(ho)).includes(q))&&(!trong||(!arr(hoInfo(ho).internet).length&&!arr(hoInfo(ho).diDong).length)));
+  return dongDai("net",H,([ho])=>{const i=hoInfo(ho),a=arr(i.internet),d=arr(i.diDong);const mm=String(ho).match(hoRe());return `<tr data-netrow="${esc(ho)}"><td class="c" title="${esc(ho)}">${esc(mm?mm[1]:ho)}</td><td class="name">${esc(headOf(ho))}</td><td class="nw">${["VNPT","Viettel","FPT","Không sử dụng"].map(v=>ck(ho,"internet",v,a.includes(v))).join(" ")}${(k=>k.length?` <span class="tag" title="${esc(k.join(", "))}">+${k.length} khác</span>`:"")(a.filter(x=>!INTERNET.includes(x)))}</td><td>${sl(ho,"songNet",i.songNet)}</td><td class="nw">${["Viettel","Vinaphone","Mobifone","Không sử dụng"].map(v=>ck(ho,"diDong",v,d.includes(v))).join(" ")}${(k=>k.length?` <span class="tag" title="${esc(k.join(", "))}">+${k.length} khác</span>`:"")(d.filter(x=>!DIDONG.includes(x)))}</td><td>${sl(ho,"songDD",i.songDD)}</td></tr>`},40)||`<tr><td colspan="6" class="empty">Không có hộ nào khớp.</td></tr>`}
+function netGrid(){
   return `<div class="card quick"><h3><span class="grow">Nhập nhanh theo từng hộ</span><input type="search" id="netQ" placeholder="Tìm mã hộ, chủ hộ" style="padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);font-weight:400"><label class="ck" style="font-weight:400"><input type="checkbox" id="netEmpty"> Chỉ hộ chưa nhập</label></h3>
    <div class="hint" style="margin:-6px 0 8px">Tích, chọn trực tiếp trong bảng; ứng dụng tự lưu. “Không” là gia đình không sử dụng. Nhà mạng khác ghi ở Hồ sơ hộ (mục “Khác”).</div>
-   <div class="tw" style="max-height:440px"><table class="netg"><thead><tr><th class="c">Mã hộ</th><th>Chủ hộ</th><th>Internet đang dùng</th><th>Sóng Internet</th><th>Mạng di động</th><th>Sóng di động</th></tr></thead><tbody>
-   ${H.map(([ho])=>{const i=hoInfo(ho),a=arr(i.internet),d=arr(i.diDong);const mm=String(ho).match(hoRe());return `<tr data-netrow="${esc(norm(ho+" "+headOf(ho)))}" data-empty="${!a.length&&!d.length}"><td class="c" title="${esc(ho)}">${esc(mm?mm[1]:ho)}</td><td class="name">${esc(headOf(ho))}</td><td class="nw">${["VNPT","Viettel","FPT","Không sử dụng"].map(v=>ck(ho,"internet",v,a.includes(v))).join(" ")}${(k=>k.length?` <span class="tag" title="${esc(k.join(", "))}">+${k.length} khác</span>`:"")(a.filter(x=>!INTERNET.includes(x)))}</td><td>${sl(ho,"songNet",i.songNet)}</td><td class="nw">${["Viettel","Vinaphone","Mobifone","Không sử dụng"].map(v=>ck(ho,"diDong",v,d.includes(v))).join(" ")}${(k=>k.length?` <span class="tag" title="${esc(k.join(", "))}">+${k.length} khác</span>`:"")(d.filter(x=>!DIDONG.includes(x)))}</td><td>${sl(ho,"songDD",i.songDD)}</td></tr>`}).join("")}
-   </tbody></table></div></div>`}
-function netFilter(){const q=norm((document.getElementById("netQ")||{}).value||""),e=(document.getElementById("netEmpty")||{}).checked;document.querySelectorAll("[data-netrow]").forEach(r=>{r.hidden=(q&&!r.dataset.netrow.includes(q))||(e&&r.dataset.empty!=="true")})}
+   <div class="tw" style="max-height:440px"><table class="netg"><thead><tr><th class="c">Mã hộ</th><th>Chủ hộ</th><th>Internet đang dùng</th><th>Sóng Internet</th><th>Mạng di động</th><th>Sóng di động</th></tr></thead><tbody id="netRows">${netRows("",false)}</tbody></table></div></div>`}
+function netFilter(){go1("net",()=>{const b=document.getElementById("netRows");if(!b)return;const q=norm(document.getElementById("netQ").value),e=document.getElementById("netEmpty").checked;b.innerHTML=nhoHo(()=>netRows(q,e));daiNhin()})}
 function netChange(el){const [ho,f,v]=el.dataset.net.split("|");const h=HH[ho]||(HH[ho]={});
   if(f==="songNet"||f==="songDD")h[f]=el.value;
   else{let L=arr(h[f]);if(el.checked){if(v==="Không sử dụng")L=["Không sử dụng"];else L=[...L.filter(x=>x!=="Không sử dụng"),v]}else L=L.filter(x=>x!==v);h[f]=[...new Set(L)];

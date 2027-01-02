@@ -24,11 +24,11 @@ function tcRows(q,tu,den){const R=[],G={};for(const x of TC.quy){const d=tcD(x.n
   R.sort((a,b)=>tcD(a.ngay)-tcD(b.ngay)||(a.loai===b.loai?0:a.loai==="Thu"?-1:1));let c=tcTong(q,tu,den).dau;for(const r of R)r.con=c+=r.loai==="Chi"?-r.tien:r.tien;return R}
 const tcNguoi=r=>r.gop?`${r.ho.size} hộ nộp`:r.nguoi||"";
 // Số người tính tiền của một hộ
-function tcDem(ho,cach,tuoi){if(cach==="ho")return 1;const L=P.filter(p=>p.maHo===ho&&isActive(p));if(cach==="khau")return L.length;const [a,nam,nu]=tuoi;return L.filter(p=>{const t=ageOf(p);return t!=null&&t>=a&&t<=(p.gioiTinh==="Nữ"?nu:nam)}).length}
+function tcDem(ho,cach,tuoi){if(cach==="ho")return 1;const L=nguoiO(ho);if(cach==="khau")return L.length;const [a,nam,nu]=tuoi;return L.filter(p=>{const t=ageOf(p);return t!=null&&t>=a&&t<=(p.gioiTinh==="Nữ"?nu:nam)}).length}
 const tcHoSong=()=>households().filter(([,m])=>m.some(isActive)).map(([h])=>h);
 function tcTinh(g,mienLoai){const ds={},mien={};for(const h of tcHoSong()){const n=tcDem(h,g.cach,g.tuoi);ds[h]={n,t:n*g.muc};const pl=hoInfo(h).phanLoai;if(mienLoai.includes(pl))mien[h]=pl;else if(!n)mien[h]="Không có người phải nộp"}return{ds,mien}}
 function tcDong(g){const da={};for(const x of TC.quy)if(x.gop===g.id)da[x.ho]=(da[x.ho]||0)+(+x.tien||0);
-  const L=Object.keys(g.ds).sort((a,b)=>String(a).localeCompare(String(b),"vi",{numeric:true})).map(h=>{const m=g.mien[h],phai=m?0:g.ds[h].t,d=da[h]||0;return{h,n:g.ds[h].n,phai,da:d,con:Math.max(0,phai-d),mien:m||""}});
+  const L=Object.keys(g.ds).sort((a,b)=>ssVN(String(a),String(b))).map(h=>{const m=g.mien[h],phai=m?0:g.ds[h].t,d=da[h]||0;return{h,n:g.ds[h].n,phai,da:d,con:Math.max(0,phai-d),mien:m||""}});
   const s=k=>L.reduce((a,x)=>a+x[k],0);return{L,phai:s("phai"),da:s("da"),con:s("con"),soHo:L.filter(x=>!x.mien).length,du:L.filter(x=>!x.mien&&!x.con).length,mien:L.filter(x=>x.mien).length}}
 const tcHan=g=>{const d=toDate(g.han);return d?dayDiff(d,TODAY):null};
 const tcCanNhac=()=>TC.gop.filter(g=>{const h=tcHan(g);return h!=null&&h<=7&&tcDong(g).con>0});
@@ -129,12 +129,21 @@ function docSo(n){n=Math.round(+n||0);if(!n)return"không";const D=["không","m�
 const docTien=n=>{const s=docSo(n);return s[0].toUpperCase()+s.slice(1)+" đồng"};
 function tcInPhieu(x){const thu=x.loai==="Thu",r=(a,b)=>`<p style="margin:7px 0"><b>${a}:</b> ${esc(b||"................................................")}</p>`;
   printHtml(`${thu?"Phiếu thu":"Phiếu chi"} ${x.so||""}`,`${prHead()}<h1>${thu?"Phiếu thu":"Phiếu chi"}</h1><p class="sub">Số ${esc(x.so||"")} – ngày ${esc(x.ngay)}</p>${r(thu?"Người nộp tiền":"Người nhận tiền",x.nguoi)}${x.ho?r("Mã hộ",x.ho):""}${r(thu?"Lý do nộp":"Lý do chi",x.nd)}${r("Quỹ",x.quy)}${r("Số tiền",vndD(x.tien))}${r("Bằng chữ",docTien(x.tien))}<div class="sign">${[thu?"NGƯỜI NỘP TIỀN":"NGƯỜI NHẬN TIỀN","NGƯỜI GIỮ QUỸ","TRƯỞNG THÔN"].map(t=>`<div><b>${t}</b><i>(Ký, ghi rõ họ tên)</i></div>`).join("")}</div>`);logAct("In phiếu "+x.loai.toLowerCase(),x.ho||"",x.nguoi,`${x.so} ${vndD(x.tien)}`);saveLocal()}
-function tcBangSo(xl){const [tu,den]=TCS.tab==="bc"?tcKhoang():[TCS.nam*1e4,TCS.nam*1e4+1231],q=TCS.quy,T=tcTong(q,tu,den),so=xl?n=>n:vnd,H=["TT","Ngày","Số phiếu","Nội dung","Người nộp, nhận","Quỹ","Thu","Chi","Còn lại"];
-  const R=[["","","","Số dư đầu kỳ","","","","",so(T.dau)],...tcRows(q,tu,den).map((r,i)=>[i+1,r.ngay,r.so||"",r.nd,tcNguoi(r),r.quy,r.loai==="Thu"?so(r.tien):"",r.loai==="Chi"?so(r.tien):"",so(r.con)]),["","","","Cộng","","",so(T.thu),so(T.chi),so(T.con)]];
+// them: cột chọn thêm khi xuất [[tên cột, cách lấy]]
+function tcBangSo(xl,them){them=them||[];const [tu,den]=TCS.tab==="bc"?tcKhoang():[TCS.nam*1e4,TCS.nam*1e4+1231],q=TCS.quy,T=tcTong(q,tu,den),so=xl?n=>n:vnd,H=["TT","Ngày","Số phiếu","Nội dung","Người nộp, nhận","Quỹ","Thu","Chi","Còn lại",...them.map(c=>c[0])],rg=them.map(()=>"");
+  const R=[["","","","Số dư đầu kỳ","","","","",so(T.dau),...rg],...tcRows(q,tu,den).map((r,i)=>[i+1,r.ngay,r.so||"",r.nd,tcNguoi(r),r.quy,r.loai==="Thu"?so(r.tien):"",r.loai==="Chi"?so(r.tien):"",so(r.con),...them.map(c=>gt(c[1](r)))]),["","","","Cộng","","",so(T.thu),so(T.chi),so(T.con),...rg]];
   return[`SỔ QUỸ ${(q||"CÁC QUỸ CỦA THÔN").toUpperCase()}`,H,R,R.map((_,i)=>i===0||i===R.length-1),{sub:TCS.tab==="bc"?tcKyText():"Năm "+TCS.nam}]}
-function tcBangGop(g,xl){const D=tcDong(g),so=xl?n=>n:vnd,c=g.cach!=="ho",H=["TT","Mã hộ","Chủ hộ",...(c?["Số "+CACH[g.cach][1]]:[]),"Phải nộp","Đã nộp","Còn thiếu","Ghi chú",...(xl?[]:["Ký nộp"])];
-  const R=[...D.L.map((x,i)=>[i+1,x.h,hoName(x.h),...(c?[x.n]:[]),x.mien?"":so(x.phai),x.da?so(x.da):"",x.con?so(x.con):"",x.mien?"Miễn: "+x.mien:"",...(xl?[]:[""])]),["","","Cộng",...(c?[""]:[]),so(D.phai),so(D.da),so(D.con),"",...(xl?[]:[""])]];
+function tcBangGop(g,xl,them){them=them||[];const D=tcDong(g),so=xl?n=>n:vnd,c=g.cach!=="ho",H=["TT","Mã hộ","Chủ hộ",...them.map(c=>c[0]),...(c?["Số "+CACH[g.cach][1]]:[]),"Phải nộp","Đã nộp","Còn thiếu","Ghi chú",...(xl?[]:["Ký nộp"])];
+  const R=[...D.L.map((x,i)=>[i+1,x.h,hoName(x.h),...them.map(c=>gt(c[1](x.h))),...(c?[x.n]:[]),x.mien?"":so(x.phai),x.da?so(x.da):"",x.con?so(x.con):"",x.mien?"Miễn: "+x.mien:"",...(xl?[]:[""])]),["","","Cộng",...them.map(()=>""),...(c?[""]:[]),so(D.phai),so(D.da),so(D.con),"",...(xl?[]:[""])]];
   return[`DANH SÁCH ĐÓNG GÓP ${g.ten.toUpperCase()}`,H,R,R.map((_,i)=>i===R.length-1),{sub:`Mức ${vndD(g.muc)}/${CACH[g.cach][1]}${g.han?", hạn nộp "+g.han:""} (số liệu đến ngày ${todayStr})`}]}
+// Xuất, in khoản đóng góp: chọn thêm thông tin của hộ (điện thoại chủ hộ, số người…)
+async function tcGopXuat(pr){const g=tcGop(TCS.gop),N=XUH(),L=tcDong(g).L,co=tcBangGop(g,!pr)[1],cot=K=>nhoHo(()=>tcBangGop(g,!pr,cotCua(N,K).map(c=>[c[1],c[2]]))),M=new Map(N.flatMap(([,C])=>C).map(c=>[c[0],c[2]]));
+  const K=await chonXuat({khoa:"donggop",ten:"Đóng góp: "+g.ten,dem:L.length,in:pr,co,nhom:N,goiY:g.cach==="khau"?["sdtHo"]:["sdtHo","soNguoi"],coSo:k=>L.some(x=>{const v=M.get(k)(x.h);return v!=null&&v!==""}),mau:K=>{const B=cot(K);return{heads:B[1],rows:B[2].slice(0,3)}}});
+  if(!K)return;const B=cot(K);if(pr)printTable(B[0],B[1],B[2],B[3],B[4]);else await tcXuat(B,"DongGop");saveLocal()}
+// Xuất sổ quỹ: khoản thu, chi có ghi hộ thì kèm mã hộ, chủ hộ, điện thoại
+async function tcSoXuat(){const hR=r=>r.gop?(r.ho.size===1?[...r.ho][0]:""):r.ho||"",C=[["maHo","Mã hộ",hR],["chuHo","Chủ hộ",r=>hR(r)?hoName(hR(r)):""],["sdtHo","Điện thoại chủ hộ",r=>hR(r)?fmtPhone(hoPhone(hR(r))):""]],N=[["Hộ nộp, nhận",C]],cot=K=>tcBangSo(true,cotCua(N,K).map(c=>[c[1],c[2]]));
+  const B0=tcBangSo(true),K=await chonXuat({khoa:"soquy",ten:B0[0],dem:B0[2].length-2,co:B0[1],nhom:N,goiY:["maHo","chuHo","sdtHo"],coSo:k=>cot([k])[2].some(r=>r[r.length-1]!==""),mau:K=>{const B=cot(K);return{heads:B[1],rows:B[2].slice(0,3)}}});
+  if(K)await tcXuat(cot(K),"SoQuy")}
 const tcXuat=(B,ten)=>exportRows(B[0],B[1],B[2],`${ten}_${hoPrefix()||"Thon"}_${todayStr.replace(/\//g,"-")}.xlsx`,B[3],B[4]);
 
 /* ----- Thao tác ----- */
@@ -144,7 +153,7 @@ const TCA={
  chongop(b){TCS.gop=b.dataset.id;TCS.q="";TCS.loc="";render()},loc(b){TCS.loc=b.dataset.k;render()},lap:()=>tcKhoanDlg(),suagop:()=>tcKhoanDlg(tcGop(TCS.gop)),ho:b=>tcHoDlg(tcGop(TCS.gop),b.dataset.h),
  nopdu(b){if(!guardEdit()||tcLock(todayStr))return;const g=tcGop(TCS.gop),h=b.dataset.h,x=tcDong(g).L.find(y=>y.h===h),y=scrollY,t=document.querySelector(".sgr .tw"),s=t?t.scrollTop:0;if(!x||!x.con)return;const r=tcNop(g,h,x.con,todayStr);tcSave();render();const t2=document.querySelector(".sgr .tw");if(t2)t2.scrollTop=s;scrollTo(0,y);toast(`Đã ghi hộ ${hoName(h)} nộp ${vndD(r.tien)}`)},
  themho(){if(!guardEdit())return;const g=tcGop(TCS.gop),T=tcTinh({...g,muc:+g.muc},["Hộ nghèo","Hộ cận nghèo"].filter(t=>Object.values(g.mien).includes(t)));let n=0;for(const h in T.ds)if(!g.ds[h]){g.ds[h]=T.ds[h];if(T.mien[h])g.mien[h]=T.mien[h];n++}logAct("Thêm hộ vào khoản đóng góp","","",`${g.ten}: ${n} hộ`);tcSave();render();toast(`Đã thêm ${n} hộ`)},
- inso(){const B=tcBangSo();printTable(B[0],B[1],B[2],B[3],B[4]);saveLocal()},xlso:()=>tcXuat(tcBangSo(true),"SoQuy"),ingop(){const B=tcBangGop(tcGop(TCS.gop));printTable(B[0],B[1],B[2],B[3],B[4]);saveLocal()},xlgop:()=>tcXuat(tcBangGop(tcGop(TCS.gop),true),"DongGop"),
+ inso(){const B=tcBangSo();printTable(B[0],B[1],B[2],B[3],B[4]);saveLocal()},xlso:()=>tcSoXuat(),ingop:()=>tcGopXuat(true),xlgop:()=>tcGopXuat(false),
  inck(){printHtml("Công khai thu, chi",tcCongKhai());logAct("In bảng công khai thu, chi","","",tcKyText());saveLocal()},
  async khoa(){if(!guardEdit())return;const y=TCS.nam,k=TC.khoa.includes(y),r=await ask(k?`Mở khóa sổ năm ${y}?`:`Khóa sổ năm ${y}?`,k?"<p>Mở khóa để sửa khoản đã ghi. Sửa xong nên khóa lại và công khai lại với bà con.</p>":"<p>Sau khi khóa, không thêm, sửa, xóa được khoản thu, chi của năm này. Khi cần vẫn mở lại được.</p>",[{t:"Hủy",v:0},{t:k?"Mở khóa":"Khóa sổ",v:1,cls:"primary"}]);if(!r)return;TC.khoa=k?TC.khoa.filter(x=>x!==y):[...TC.khoa,y];logAct(k?"Mở khóa sổ thu, chi":"Khóa sổ thu, chi","","","Năm "+y);tcSave();render()}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tc]");if(!b||!TCA[b.dataset.tc])return;e.preventDefault();TCA[b.dataset.tc](b)});

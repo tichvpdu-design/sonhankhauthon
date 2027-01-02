@@ -6,7 +6,7 @@ const ADV=[
  {g:"Thông tin tính toán"},
  ["tuoi","Tuổi","n",p=>ageOf(p)],["namSinh","Năm sinh","n",p=>{const o=parseNS(p.ngaySinh);return o?o.y:null}],["thangSinh","Tháng sinh (1 – 12)","n",p=>{const o=parseNS(p.ngaySinh);return o&&o.full?o.m:null}],
  ["tuoiDang","Tuổi Đảng (năm)","n",p=>p.dangVien?yearsSince(p.ngayVaoDang):null],["lopHoc","Đang học lớp","n",p=>{const s=studying(p);return s?s.g:null}],
- ["dangHoc","Đang đi học (theo năm học)","b",p=>!!studying(p)],["soNguoiHo","Số người trong hộ (đang cư trú)","n",p=>P.filter(x=>x.maHo===p.maHo&&isActive(x)).length],
+ ["dangHoc","Đang đi học (theo năm học)","b",p=>!!studying(p)],["soNguoiHo","Số người trong hộ (đang cư trú)","n",p=>nguoiO(p.maHo).length],
  ["daNghe","Đã qua đào tạo nghề","b",p=>daNghe(p)],["soLopNghe","Số lớp nghề đã học","n",p=>(p.lopNghe||[]).length],
  ["bhytConNgay","Thẻ BHYT còn hạn (số ngày)","n",p=>{const d=toDate(p.bhytHan);return d?dayDiff(d,TODAY):null}],["ttBhyt","Tình trạng thẻ BHYT","e",p=>BHTEXT[bhytState(p)],()=>Object.values(BHTEXT)],
  ["ttDV","Tình trạng đảng viên","e",p=>DVTEXT[dvStatus(p)]||"",()=>Object.values(DVTEXT)],["thieuTT","Thiếu thông tin bắt buộc","b",p=>missingReq(p).length>0],
@@ -116,7 +116,7 @@ function advChange(t){const A=NK.adv,i=+t.dataset.i,k=t.dataset.adv;
 function ngWarn(){const y=NGY();return y<CY&&ngMaxY()?`<div class="warnbox"><b>Chưa cập nhật danh sách hộ nghèo, cận nghèo năm ${CY}.</b> Phân loại hộ đang tạm giữ theo kết quả năm ${y}. Khi có kết quả rà soát, vào trang Hộ nghèo, bấm “Cập nhật danh sách hộ nghèo, cận nghèo theo năm”, chọn năm ${CY}, nhập rồi Lưu (kể cả khi không có hộ nào thay đổi).</div>`:""}
 function ngBtn(){return ngWarn()+`<div class="ngbar"><button class="btn" data-act="ngyear">Cập nhật danh sách hộ nghèo, cận nghèo theo năm</button><span class="muted small">Nhập kết quả rà soát của cả thôn trên một bảng; phân loại năm ${NGY()} tự tính theo lịch sử.</span></div>`}
 // Không liệt kê hộ không còn ai cư trú; kết quả các năm đã ghi của hộ đó vẫn giữ (sửa ở hồ sơ hộ)
-function openNgYear(y){y=+y||CY;const co=new Set(P.filter(isActive).map(p=>p.maHo)),rong=new Set(P.map(p=>p.maHo).filter(h=>!co.has(h))),hos=[...new Set([...Object.keys(HH),...co])].filter(h=>h&&!rong.has(h)).sort((a,b)=>a.localeCompare(b,"vi",{numeric:true}));
+function openNgYear(y){y=+y||CY;const co=new Set(P.filter(isActive).map(p=>p.maHo)),rong=new Set(P.map(p=>p.maHo).filter(h=>!co.has(h))),hos=[...new Set([...Object.keys(HH),...co])].filter(h=>h&&!rong.has(h)).sort((a,b)=>ssVN(a,b));
   const at=(h,yy)=>(ngLS(hoInfo(h)).find(x=>+x.nam===yy)||{}).dien||"";
   document.getElementById("layer").innerHTML=`<div class="overlay" data-act="bg"><div class="drawer wide" role="dialog" aria-modal="true" aria-labelledby="ngt">
    <div class="drawer-h"><h3 id="ngt">Danh sách hộ nghèo, cận nghèo năm <input type="number" id="ngY" value="${y}" style="width:90px"><span class="dsub">Chọn diện của từng hộ trong năm ${y}; để trống là không thuộc diện. Cột năm ${y-1} để đối chiếu.</span></h3><button class="btn" data-act="ngcopy" title="Điền diện của năm ${y-1} vào các hộ chưa chọn, sau đó chỉ sửa những hộ thay đổi">Chép diện năm ${y-1}</button><button class="btn" data-act="close">Hủy</button><button class="btn primary" data-act="ngysave">Lưu</button></div>
@@ -134,7 +134,7 @@ function bhNote(p){const pl=hoInfo(p.maHo).phanLoai,a=ageOf(p);
   if(["Hộ nghèo","Hộ cận nghèo"].includes(p.bhytDT)&&pl!==p.bhytDT)return `Hộ hiện là “${pl||"chưa phân loại"}” – kiểm tra lại diện cấp thẻ`;
   if(p.bhytDT==="Trẻ em dưới 6 tuổi"&&a!=null&&a>=6)return "Đã đủ 6 tuổi – kiểm tra lại nhóm đối tượng";return ""}
 function openBhytBulk(){const C=cfg(),lim=new Date(CY,TODAY.getMonth(),TODAY.getDate()+(+C.bhytNgay||30));
-  const L=P.filter(p=>isActive(p)&&p.bhytCo==="Có"&&toDate(p.bhytHan)&&toDate(p.bhytHan)<=lim).sort((a,b)=>String(a.maHo).localeCompare(String(b.maHo),"vi",{numeric:true}));
+  const L=P.filter(p=>isActive(p)&&p.bhytCo==="Có"&&toDate(p.bhytHan)&&toDate(p.bhytHan)<=lim).sort((a,b)=>ssVN(String(a.maHo),String(b.maHo)));
   const M=new Map();for(const p of L){if(!M.has(p.bhytHan))M.set(p.bhytHan,[]);M.get(p.bhytHan).push(p)}
   const G=[...M.entries()].sort((a,b)=>toDate(a[0])-toDate(b[0])),nx=s=>{const d=toDate(s);return fmtD(new Date(d.getFullYear()+1,d.getMonth(),d.getDate()))};
   document.getElementById("layer").innerHTML=`<div class="overlay" data-act="bg"><div class="drawer wide" role="dialog" aria-modal="true" aria-labelledby="bht">

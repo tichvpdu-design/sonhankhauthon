@@ -70,7 +70,8 @@ function nkList(skip){
   const L=P.filter(p=>{if(!passQ(p)||!passAge(p))return false;for(const d of FDEF){if(d.k===skip)continue;const V=NK.F[d.k];if(V&&V.length&&!V.some(v=>d.test(p,v)))return false}return typeof advPass!=="function"||advPass(p)});
   if(skip)return L;
   const k=NK.sort,d=NK.dir;
-  L.sort((a,b)=>{const x=nkVal(a,k),y=nkVal(b,k);const r=typeof x==="number"?x-y:String(x).localeCompare(String(y),"vi",{numeric:true});return r*d||(REL_ORDER[a.quanHe]??99)-(REL_ORDER[b.quanHe]??99)});
+  const V=new Map(L.map(p=>[p,nkVal(p,k)]));   // tính trước giá trị dùng để xếp, mỗi người một lần
+  L.sort((a,b)=>{const x=V.get(a),y=V.get(b);const r=typeof x==="number"?x-y:ssVN(String(x),String(y));return r*d||(REL_ORDER[a.quanHe]??99)-(REL_ORDER[b.quanHe]??99)});
   return L;
 }
 // Cột hiển thị = cột cốt lõi + cột của điều kiện đang lọc + cột người dùng chọn thêm
@@ -79,7 +80,8 @@ const colDef=k=>COLX[k]||(k.startsWith("adv:")&&AF[k.slice(4)]?[AF[k.slice(4)].l
 function nkCols(){const out=[];const add=k=>{if(colDef(k)&&!out.includes(k))out.push(k)};for(const d of activeF())(d.cols||[]).forEach(add);
   if(typeof advActive==="function")for(const r of advActive()){const m={tuoi:null,hoTen:null,gioiTinh:null,maHo:null,quanHe:null,ngaySinh:null}[r.f];if(m===null)continue;add(COLX[r.f]?r.f:"adv:"+r.f)}
   (S.nkCols||COL_DEF).forEach(add);return out}
-function nkTable(){
+function nkTable(){return nhoHo(nkBang)}
+function nkBang(){
   const L=nkList(),pages=Math.max(1,Math.ceil(L.length/PAGE));if(NK.page>=pages)NK.page=pages-1;
   const rows=L.slice(NK.page*PAGE,(NK.page+1)*PAGE),X=nkCols(),fx=new Set([...activeF().flatMap(d=>d.cols||[]),...(typeof advActive==="function"?advActive().map(r=>COLX[r.f]?r.f:"adv:"+r.f):[])]);
   const th=(k,l,c)=>`<th class="s ${c||""}${fx.has(k)?" fcol":""}" data-act="sort" data-k="${k}">${l}${NK.sort===k?(NK.dir>0?" ▲":" ▼"):""}</th>`;
@@ -128,7 +130,7 @@ function vNK(){
   <div id="nkbody">${nkTable()}</div>`;
 }
 
-function nkRefresh(){document.getElementById("nkbody").innerHTML=nkTable();const ch=document.getElementById("nkChips");if(ch)ch.innerHTML=nkChips();
+function nkRefresh(){const nb=document.getElementById("nkbody");if(!nb)return;nb.innerHTML=nkTable();const ch=document.getElementById("nkChips");if(ch)ch.innerHTML=nkChips();
   document.querySelectorAll(".ms[data-ms]").forEach(m=>{const k=m.dataset.ms;if(!FD[k])return;const b=m.querySelector(".msb");b.querySelector(".mst").textContent=msSummary(k);b.title=msSummary(k);b.classList.toggle("on",NK.F[k].length>0);m.querySelectorAll("[data-msk]").forEach(c=>c.checked=NK.F[k].includes(c.value))});
   document.querySelectorAll("[data-gc]").forEach(s=>{const c=grpCount(s.dataset.gc);s.textContent=c||"";s.classList.toggle("on",c>0)});{const fb=document.getElementById("fBtn");if(fb)fb.outerHTML=fBtnHtml()}{const ch=document.getElementById("nkChips");if(ch)ch.hidden=!ch.innerHTML.trim()}
   const open=document.querySelector(".ms[data-ms] .msp:not([hidden])");if(open)fillCounts(open.closest(".ms").dataset.ms);
@@ -145,8 +147,11 @@ function exportNK(pr){
   const title=one?`DANH SÁCH ${lead.toUpperCase()}${thon}`:`DANH SÁCH NHÂN KHẨU${thon}${conds.length?" – "+conds.join("; ").toUpperCase():""}`;
   const note=`Ghi chú: Danh sách được lọc theo các điều kiện: ${all.length?all.join("; "):"không lọc (toàn bộ nhân khẩu)"}. Tổng số: ${L.length} người. Xuất ngày ${todayStr} từ ứng dụng Sổ tay cán bộ thôn.`;
   const fn=`DS_${(one?fslug(lead):"NhanKhau"+(conds.length?"_"+fslug(conds.join(" ")):"")).slice(0,70)}_${todayStr.replace(/\//g,"-")}.xlsx`;
-  const heads=["TT","Họ và tên","Ngày sinh","Tuổi","Giới tính","Mã hộ","Quan hệ",...X.map(k=>colDef(k)[0])];
-  exportRows(title,heads,L.map((p,i)=>[i+1,fullName(p),p.ngaySinh,ageOf(p)??"",p.gioiTinh||"",p.maHo,p.quanHe||"",...X.map(k=>{const v=colDef(k)[1](p);return String(v??"")})]),fn,L.map(p=>p.quanHe==="Chủ hộ"),{sub:`(${all.length?"Lọc: "+all.join("; ")+" – ":""}số liệu đến ngày ${todayStr})`,note,print:!!pr});
+  // Tích sẵn: các cột đang hiện trên bảng; phần lớn là trẻ em thì thêm bố, mẹ, điện thoại phụ huynh
+  const K0=new Set(XUP().flatMap(([,C])=>C).map(c=>c[0])),doi={"adv:boTen":"bo","adv:meTen":"me","adv:chuHo":""},X1=X.map(k=>k in doi?doi[k]:k).filter(Boolean),rieng=X1.filter(k=>!K0.has(k));
+  const tre=laTre(L),goiY=[...new Set([...(tre?["bo","me","sdtPH"]:["dienThoai","sdtHo"]),...X1])],loc=nkChipList().filter(c=>!(c[0]==="ct"&&c[1]==="active")).map(c=>c[0]+c[1]).join();
+  return xuatNguoi(L.map(p=>({p,a:{}})),{khoa:"nk|"+(loc||"tất cả"),ten:one?lead[0].toUpperCase()+lead.slice(1):"Danh sách nhân khẩu"+(conds.length?" – "+conds.join("; "):""),tieuDe:title,tep:fn,goiY,co:CONG("Quan hệ"),
+    nhom:rieng.length?[["Theo bộ lọc",rieng.map(k=>[k,colDef(k)[0],colDef(k)[1]])]]:[],opt:{sub:`(${all.length?"Lọc: "+all.join("; ")+" – ":""}số liệu đến ngày ${todayStr})`,note,print:!!pr}})
 }
 
 NK.F=emptyF();NK0=JSON.parse(JSON.stringify(NK));
@@ -208,7 +213,7 @@ function openMove(x,mode){
   const old=x.maHo,mem=P.filter(m=>m.maHo===old&&m.id!==x.id&&isActive(m)).sort((a,b)=>(REL_ORDER[a.quanHe]??99)-(REL_ORDER[b.quanHe]??99));
   const isHead=x.quanHe==="Chủ hộ",tach=mode==="tach";
   if(tach&&isHead){ask("Không tách được",`<p><b>${esc(x.hoTen)}</b> đang là chủ hộ ${esc(old)}. Tách hộ dùng cho thành viên ra ở riêng.</p><p>Muốn chủ hộ này sang hộ khác, dùng <b>Chuyển sang hộ khác</b> (ứng dụng sẽ hỏi chủ hộ mới của hộ cũ).</p>`,[{t:"Đóng",v:0}]);return}
-  const newHo=tach?nextHo():"",het=new Set(households().filter(([,m])=>hoHet(m)).map(x=>x[0])),others=Object.keys({...HH,...Object.fromEntries(P.map(p=>[p.maHo,1]))}).filter(h=>h&&h!==old&&!het.has(h)).sort((a,b)=>a.localeCompare(b,"vi",{numeric:true}));
+  const newHo=tach?nextHo():"",het=new Set(households().filter(([,m])=>hoHet(m)).map(x=>x[0])),others=Object.keys({...HH,...Object.fromEntries(P.map(p=>[p.maHo,1]))}).filter(h=>h&&h!==old&&!het.has(h)).sort((a,b)=>ssVN(a,b));
   const pick=mem.filter(m=>!(m.quanHe==="Chủ hộ"));
   const rows=pick.map(m=>`<tr><td class="c"><input type="checkbox" data-mv="${m.id}" aria-label="Chọn ${esc(m.hoTen)}"></td><td class="name">${nameHtml(m)}</td><td>${esc(m.ngaySinh)} (${ageOf(m)??"?"} tuổi)</td><td>${esc(m.quanHe)}</td><td>${relSel("rel_"+m.id,tach?relGuess(m,x):"",true)}</td></tr>`).join("");
   document.getElementById("layer").innerHTML=`<div class="overlay" data-act="bg"><div class="drawer" role="dialog" aria-modal="true" aria-labelledby="mvt">

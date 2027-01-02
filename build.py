@@ -8,14 +8,16 @@ Tạo bộ cài .exe: xem desktop/HUONGDAN.md
 import os
 B=os.path.dirname(os.path.abspath(__file__))
 rd=lambda p:open(os.path.join(B,p),encoding="utf-8").read()
-MODS=["core","lic","ui1","ui2","ui3","ui4","ui5","ui6","anh","excel","thuchi","log","events"]   # thứ tự ghép bắt buộc
+MODS=["core","lic","ui1","ui2","ui3","ui4","ui5","ui6","anh","excel","thuchi","xuat","log","events"]   # thứ tự ghép bắt buộc
 XLSX_TAG='<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>'
 NACL_TAG='<script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl.min.js"></script>'
 def build(trial_days=0):
     head=rd("assets/head.html")
     css=rd("assets/fonts.css")+"\n"+rd("assets/extra.css")
     head=head.replace("/*EXTRA-CSS*/\n/*END-EXTRA*/","/*EXTRA-CSS*/\n"+css+"\n/*END-EXTRA*/")
-    head=head.replace(XLSX_TAG,"<script>/* xlsx-js-style 1.2.0 – Apache-2.0 */\n"+rd("assets/vendor/xlsx.bundle.js")+"\n</script>")
+    # Thư viện Excel (425 KB) để dạng chữ, chỉ chạy khi lần đầu xuất hoặc nhập Excel, để mở ứng dụng nhanh và đỡ tốn bộ nhớ
+    head=head.replace(XLSX_TAG,'<script type="text/plain" id="xlsxjs">/* xlsx-js-style 1.2.0 – Apache-2.0 */\n'+rd("assets/vendor/xlsx.bundle.js")+"\n</script>\n"
+      +"""<script>Object.defineProperty(window,"XLSX",{configurable:true,get(){delete window.XLSX;const t=document.getElementById("xlsxjs"),s=document.createElement("script");s.textContent=t.textContent;document.head.appendChild(s);s.remove();return window.XLSX}});</script>""")
     head=head.replace(NACL_TAG,"<script>/* tweetnacl 1.0.3 – public domain */\n"+rd("assets/vendor/nacl.min.js")+"\n</script>")
     js="".join(rd(f"src/{m}.js") for m in MODS)
     if trial_days:

@@ -33,9 +33,9 @@ const ICON={
  set:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>'
 };
 // Tên gọi của hộ kể cả khi không còn ai cư trú: "Tên chủ hộ (đã mất)", "Tên chủ hộ (đã chuyển đi)"
-function hoName(ho){const h=headOf(ho),mem=P.filter(p=>p.maHo===ho);if(h!=="—"||!mem.length||mem.some(isActive))return h;
+function hoName(ho){const h=headOf(ho),mem=cungHo(ho);if(h!=="—"||!mem.length||mem.some(isActive))return h;
   if(hoDi(mem)){const p=anyHead(mem)||mem.find(isDi);return p.hoTen+" (đã chuyển đi)"}const p=hetNg(mem);return `${p.hoTen} (${isMat(p)?"đã mất":"lưu trữ"})`}
-function headOf(ho){const h=P.find(p=>p.maHo===ho&&p.quanHe==="Chủ hộ"&&isActive(p));return h?h.hoTen:"—"}
+function headOf(ho){const h=cungHo(ho).find(p=>p.quanHe==="Chủ hộ"&&isActive(p));return h?h.hoTen:"—"}
 const lastSx=ho=>{const L=(hoInfo(ho).sxkd||[]).filter(x=>x.cap).sort((a,b)=>gdStart(b.giaiDoan)-gdStart(a.giaiDoan)||CAPSX.indexOf(b.cap)-CAPSX.indexOf(a.cap));return L[0]};
 const SECT={
  data:{nav:"Rà soát dữ liệu",title:"Rà soát dữ liệu nhập sai, thiếu",icon:"data",col:["Chi tiết",a=>a.d,"wrap"]},
@@ -91,9 +91,16 @@ function renderSide(){
 function subBar(G,g,extra){return `<div class="nvbar"><div class="nvtabs" role="tablist">${G.map(k=>{const L=grpAlerts(k),r=L.filter(a=>a.lv==="red").length,am=L.filter(a=>a.lv==="amber").length,b=L.filter(a=>a.lv==="blue").length,n=r?r+am:am||b;return `<button type="button" data-act="go" data-r="g:${k}" role="tab" aria-selected="${k===g}">${esc(SECT[k].nav)}${n?`<span class="cnt ${r?"red":am?"amber":""}">${n}</span>`:""}</button>`}).join("")}</div>${extra||""}</div>`}
 const setBar=()=>`<div class="nvbar"><div class="nvtabs" role="tablist">${[["set","Cài đặt chung"],["log","Nhật ký chỉnh sửa"]].map(([k,l])=>`<button type="button" data-act="go" data-r="${k}" role="tab" aria-selected="${route===k}">${l}</button>`).join("")}</div></div>`;
 // Trang nhật ký chỉnh sửa (toàn bộ, mới nhất trước)
-function vLog(){const L=LOG.slice().reverse(),N=1000;
+// Bảng dài: dựng trước một số dòng, cuộn gần hết mới dựng tiếp, để máy yếu không phải vẽ hàng nghìn dòng một lúc
+const DAI={};
+function dongDai(k,L,f,n){n=n||80;DAI[k]={L,f,i:n};return L.slice(0,n).map(f).join("")+(L.length>n?`<tr class="them" data-dai="${k}"><td colspan="30">Đang mở thêm…</td></tr>`:"")}
+function daiThem(r){const D=DAI[r.dataset.dai];if(!D||!r.isConnected)return;const a=D.i;D.i+=150;r.insertAdjacentHTML("beforebegin",nhoHo(()=>D.L.slice(a,D.i).map((x,j)=>D.f(x,a+j)).join("")));
+  if(D.i>=D.L.length){r.remove();return}daiMat.unobserve(r);daiMat.observe(r)}
+const daiMat=new IntersectionObserver(E=>{for(const e of E)if(e.isIntersecting)daiThem(e.target)},{rootMargin:"500px 0px",scrollMargin:"500px 0px"});
+function daiNhin(){daiMat.disconnect();document.querySelectorAll("[data-dai]").forEach(r=>daiMat.observe(r))}
+function vLog(){const L=LOG.slice().reverse();
   return setBar()+`<div class="card"><h3>Nhật ký chỉnh sửa <span class="muted small" style="font-weight:400">(${LOG.length} lượt)</span></h3><p class="small muted">Mọi lần thêm, sửa, chuyển đi, tách hộ, nhập Excel, in… đều được ghi lại. Toàn bộ nhật ký nằm ở sheet “Nhật ký” khi tải toàn bộ sổ ra Excel.</p>
-   ${L.length?`<div class="tw" style="max-height:calc(100vh - 250px)"><table class="logt"><thead><tr><th>Thời gian</th><th>Thao tác</th><th>Hộ</th><th>Người</th><th>Nội dung</th></tr></thead><tbody>${L.slice(0,N).map(x=>`<tr><td class="nw">${esc(x.t)}</td><td>${esc(x.a)}</td><td>${esc(x.ho)}</td><td>${esc(x.ten)}</td><td class="small">${esc(x.ct)}</td></tr>`).join("")}</tbody></table></div>${L.length>N?`<p class="note">Đang hiện ${N} lượt gần nhất.</p>`:""}`:`<p class="small">Chưa có thay đổi nào.</p>`}</div>`}
+   ${L.length?`<div class="tw" style="max-height:calc(100vh - 250px)"><table class="logt"><thead><tr><th>Thời gian</th><th>Thao tác</th><th>Hộ</th><th>Người</th><th>Nội dung</th></tr></thead><tbody>${dongDai("log",L,x=>`<tr><td class="nw">${esc(x.t)}</td><td>${esc(x.a)}</td><td>${esc(x.ho)}</td><td>${esc(x.ten)}</td><td class="small">${esc(x.ct)}</td></tr>`)}</tbody></table></div>`:`<p class="small">Chưa có thay đổi nào.</p>`}</div>`}
 
 /* ---------- Biểu tượng cho nút: gắn tự động theo chức năng (data-act), một chỗ duy nhất ---------- */
 const IC=(d,f)=>`<svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -130,7 +137,9 @@ const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 function curTheme(){const t=document.documentElement.dataset.theme;if(t==="dark"||t==="light")return t;try{return matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(_){return "light"}}
 function themeBtn(){const b=document.getElementById("themeBtn");if(!b)return;const d=curTheme()==="dark";b.innerHTML=d?SUN:MOON;b.title=d?"Chuyển sang giao diện sáng":"Chuyển sang giao diện tối";b.setAttribute("aria-label",b.title)}
 function toggleTheme(){const n=curTheme()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem(THEME_K,n)}catch(_){}themeBtn()}
-function render(){
+// Vẽ trang chỉ đọc sổ nên dùng chung danh sách từng hộ đã nhớ sẵn
+function render(){nhoHo(veTrang)}
+function veTrang(){
   themeBtn(); noteSeen(); refreshPL(); ALERTS=computeAlerts(); renderSide();
   let title="Tổng quan",html="",acts=route==="home"||route==="ho"||route==="nk"?`<button class="btn primary" data-act="newho">Thêm hộ mới</button>`:"";
   const sub=`${S.thon?"Thôn "+S.thon+", x":"X"}ã ${XA()}, tỉnh ${TINH()} · số liệu đến ngày ${todayStr}`;
@@ -146,12 +155,15 @@ function render(){
   document.getElementById("tactions").innerHTML=acts;
   const Lc=LIC();document.getElementById("view").innerHTML=(Lc.edit?"":`<div class="robanner">${esc(Lc.text)}. Vẫn xem, tra cứu, xuất Excel được; muốn thêm, sửa dữ liệu vào <a href="#" data-act="go" data-r="set">Cài đặt → Kích hoạt bản quyền</a>.</div>`)+html;
   if(route==="ho")fitActs();
-  bindInputs();
+  bindInputs();daiNhin();
 }
+// Gõ tìm kiếm: chờ ngừng gõ một chút rồi mới lọc lại, tránh lọc theo từng phím
+const GO1={};
+function go1(k,fn){clearTimeout(GO1[k]);GO1[k]=setTimeout(fn,120)}
 function bindInputs(){
-  const q=document.getElementById("nkq");if(q)q.addEventListener("input",e=>{NK.q=e.target.value;NK.page=0;nkRefresh()});
-  for(const [id,k] of [["nkTu","tu"],["nkDen","den"]]){const el=document.getElementById(id);if(el)el.addEventListener("input",e=>{NK[k]=e.target.value.trim();NK.page=0;nkRefresh()})}
-  const h=document.getElementById("hoq");if(h)h.addEventListener("input",e=>{HO.q=e.target.value;document.getElementById("holistul").innerHTML=hoItems()});
+  const q=document.getElementById("nkq");if(q)q.addEventListener("input",e=>{NK.q=e.target.value;NK.page=0;go1("nk",nkRefresh)});
+  for(const [id,k] of [["nkTu","tu"],["nkDen","den"]]){const el=document.getElementById(id);if(el)el.addEventListener("input",e=>{NK[k]=e.target.value.trim();NK.page=0;go1("nk",nkRefresh)})}
+  const h=document.getElementById("hoq");if(h)h.addEventListener("input",e=>{HO.q=e.target.value;go1("ho",()=>{const u=document.getElementById("holistul");if(u)u.innerHTML=hoItems()})});
 }
 
 /* ---------- Chỉ số chuyên đề ---------- */

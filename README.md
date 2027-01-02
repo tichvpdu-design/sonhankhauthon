@@ -1,4 +1,4 @@
-# Mã nguồn ứng dụng Sổ tay cán bộ thôn – phiên bản 4.9.1
+# Mã nguồn ứng dụng Sổ tay cán bộ thôn – phiên bản 4.9.2
 
 Tên cũ trước bản 4.9.0: Sổ nhân khẩu thôn. Tên thư mục dữ liệu, tệp chạy, khóa dữ liệu giữ nguyên.
 
@@ -30,8 +30,9 @@ Bộ mã nguồn dạng thư mục: sửa các tệp trong `src/`, `assets/` r�
 | `ui5.js` | Trang Nhân khẩu: bộ lọc 04 nhóm (FDEF), lọc nhanh, lưu bộ lọc, chọn cột, xuất danh sách lọc; nhắc việc theo tháng; biến động; nhập nhanh cả hộ; tách hộ, chuyển khẩu |
 | `ui6.js` | Lọc nâng cao (80 trường, VÀ/HOẶC); cập nhật danh sách hộ nghèo, cận nghèo theo năm cho cả thôn (ngWarn, ngYearSave); gia hạn thẻ BHYT hàng loạt (openBhytBulk) |
 | `anh.js` | Ảnh đại diện, ảnh 2 mặt căn cước: thu nhỏ, xoay, xem; đổi ảnh ngay ở trang cá nhân, trang hộ (avNut, avDoi); lưu ở IndexedDB (bản HTML) hoặc `DuLieu\Anh` (bản cài trên máy); sao lưu, khôi phục ảnh; giữ ảnh khi nhập lại Excel (imgKeepIds) |
-| `excel.js` | Xuất, nhập Excel (6 sheet + Nhật ký), định dạng ô, tự cập nhật file Excel khi lưu (File System Access API) |
+| `excel.js` | Xuất, nhập Excel (6 sheet + Nhật ký), định dạng ô, tự cập nhật file Excel khi lưu (File System Access API). Dữ liệu từng trang ở soTrang, tạo tệp ở luồng nền (tepExcel, Web Worker); cột thêm khi xuất luôn nối vào cuối trang, không trùng tên cột dùng để nhận trang (findTable) |
 | `thuchi.js` | Thu, chi của thôn: sổ quỹ, khoản đóng góp của hộ (theo hộ, nhân khẩu, lao động), bảng công khai, in phiếu, khóa sổ năm; lưu ở khóa riêng `thu-chi-v1` (đối tượng TC); nút bấm dùng thuộc tính `data-tc`, xử lý ở TCA |
+| `xuat.js` | Bảng tích chọn thông tin khi xuất, in (chonXuat): danh mục cột của người (XUP), của hộ (XUH), gợi ý theo chuyên đề (GYN, GYH, goiYNguoi); xuất danh sách người, hộ (xuatNguoi, xuatHo). Lựa chọn nhớ ở khóa riêng `snk-xuat`, không ghi vào sổ |
 | `log.js` | Nhật ký chỉnh sửa (logAct, diffPerson, diffHo) |
 | `events.js` | Tạo 90 hộ thử (DEMO_HO, demoBuild, makeDemo – dữ liệu giả định); toàn bộ xử lý sự kiện (bấm nút data-act, thay đổi ô), khởi động ứng dụng |
 | `build.py` | Ghép các phần thành tệp HTML hoàn chỉnh (mục 7) |
@@ -100,6 +101,7 @@ Khóa bí mật cấp mã kích hoạt **không** có trong bộ mã nguồn; t�
 
 | Phiên bản | Ngày | Nội dung |
 | --- | --- | --- |
+| 4.9.2 | 01/2027 | **Xuất, in danh sách**: luôn hiện bảng tích chọn thông tin, có sẵn gợi ý theo từng danh sách (học sinh: bố, mẹ, điện thoại phụ huynh; hộ nghèo: nguyên nhân, thiếu hụt, lao động…), xem trước 3 dòng, nhớ lựa chọn lần trước; danh sách nào cũng có cột Chủ hộ. Tệp Excel cả sổ thêm cột Chủ hộ và cột chọn thêm ở **cuối** từng trang, không đổi tên, thứ tự cột cũ. **Chạy nhẹ hơn**: lưu dữ liệu, tạo tệp Excel ở nền; danh sách dài vẽ dần khi cuộn; nhớ tạm kết quả tính theo hộ, chuyên đề; bỏ hiệu ứng mờ nền; tự cập nhật tệp Excel sau khi ngừng sửa 15 giây. Không đổi khóa dữ liệu, tên trường. |
 | 4.9.1 | 12/2026 | Mã hộ do phần mềm tự cấp, không gõ sửa được ở biểu mẫu nhân khẩu (trước đây gõ nhầm là người đó sang hộ khác). Đổi hộ bằng nút Tách hộ, Chuyển sang hộ khác. Không đổi khóa dữ liệu, tên cột Excel. |
 | 4.9.0 | 12/2026 | Đổi tên phần mềm thành **Sổ tay cán bộ thôn** (tên cũ: Sổ nhân khẩu thôn); dữ liệu, mã kích hoạt dùng tiếp. Thêm mục **Thu, chi của thôn**: sổ quỹ nhiều quỹ, phiếu thu, phiếu chi; khoản đóng góp tính theo hộ, nhân khẩu hoặc lao động, miễn cho hộ nghèo, cận nghèo hoặc từng hộ, nộp nhiều lần; bảng công khai theo kỳ, danh sách nộp, xuất Excel, khóa sổ năm; trang hộ hiện khoản còn thiếu, trang Tổng quan nhắc khoản sắp đến hạn. Tệp ảnh đại diện, căn cước trong thư mục dữ liệu mang tên gồm mã hộ, chủ hộ, họ tên, loại ảnh; thẻ “Ảnh căn cước” chỉ còn ảnh hai mặt căn cước. Hồ sơ hộ thêm mục **Gia đình văn hóa** (tích theo năm, chung trường `gdvh` với Sổ tay trưởng thôn số), có ở trang hộ, phiếu hộ và cột “Năm đạt gia đình văn hóa” của sheet “Hồ sơ hộ”. Thông tin tác giả chuyển từ cuối menu vào trang Cài đặt, kèm mã QR “Ủng hộ tác giả”. Ảnh đại diện hiện to ở trang thông tin cá nhân, ảnh chủ hộ ở trang hộ, đổi ảnh ngay bên ngoài. Khôi phục từ tệp không có thu, chi thì giữ thu, chi đang có. Không đổi khóa dữ liệu nhân khẩu, tên các cột Excel đã có, phần mã kích hoạt. |
 | 4.8.3 | 12/2026 | Sửa lỗi nhập Excel kiểu “Thay toàn bộ” làm mất các mục do phần mềm Sổ tay trưởng thôn số ghi: tệp do Sổ tay xuất thì đọc đủ các cột đó, tệp không có thì giữ theo sổ đang có. Sửa lỗi lưu hồ sơ hộ làm mất phân loại “Không thuộc diện” và năm rà soát. Không đổi khóa dữ liệu, cột Excel xuất ra, phần mã kích hoạt. |

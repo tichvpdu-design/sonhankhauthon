@@ -24,7 +24,11 @@ async function imgPut(id,k,v){const key=id+"."+k;if(v){await IMGS.set(key,v);IMG
   else{await IMGS.del(key);IMG.keys.delete(key);if(k==="av")IMG.av.delete(id)}}
 async function imgDelPeople(ids){const D=new Set(ids);for(const key of [...IMG.keys]){const i=key.lastIndexOf(".");if(D.has(key.slice(0,i)))try{await imgPut(key.slice(0,i),key.slice(i+1),null)}catch(e){console.error(e)}}}
 // Ảnh nhỏ cạnh họ tên trong danh sách
-const avHtml=p=>IMG.av.has(p.id)?`<img class="avs" src="${IMG.av.get(p.id)}" alt="">`:"";
+// Dùng địa chỉ blob ngắn thay vì chép cả ảnh (hàng chục nghìn chữ) vào từng dòng; trình duyệt chỉ giải mã ảnh đang nhìn thấy
+const AVU=new Map();
+function avUrl(id){const v=IMG.av.get(id),c=AVU.get(id);if(c&&c.v===v)return c.u;if(c)URL.revokeObjectURL(c.u);
+  const b=atob(v.slice(v.indexOf(",")+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);const u=URL.createObjectURL(new Blob([a],{type:"image/jpeg"}));AVU.set(id,{v,u});return u}
+const avHtml=p=>IMG.av.has(p.id)?`<img class="avs" src="${avUrl(p.id)}" alt="" loading="lazy" decoding="async">`:"";
 // Thu nhỏ, chuyển JPEG; deg = góc xoay
 function imgDraw(src,w,h,max,deg){const r=Math.min(1,max/Math.max(w,h)),W=Math.round(w*r),H=Math.round(h*r),q=deg%180!==0,c=document.createElement("canvas");c.width=q?H:W;c.height=q?W:H;
   const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.translate(c.width/2,c.height/2);x.rotate(deg*Math.PI/180);x.drawImage(src,-W/2,-H/2,W,H);return c.toDataURL("image/jpeg",.85)}

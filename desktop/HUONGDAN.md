@@ -27,8 +27,8 @@ cd desktop && npm ci && npm run setup
 **Cách 3 – trên Windows:** cài Python 3, Node.js LTS, NSIS 3, Git for Windows rồi bấm đúp `desktop\TaoBoCai.bat`.
 
 Kết quả trong `desktop/release/`:
-- `CaiDat_SoTayCanBoThon_4.9.1.exe` – bản thường;
-- `CaiDat_SoTayCanBoThon_DungThu30Ngay_4.9.1.exe` – bản dùng thử 30 ngày.
+- `CaiDat_SoTayCanBoThon_4.9.2.exe` – bản thường;
+- `CaiDat_SoTayCanBoThon_DungThu30Ngay_4.9.2.exe` – bản dùng thử 30 ngày.
 
 Mở thử không đóng gói: `npm start`. Đổi số phiên bản: sửa `"version"` trong `desktop/package.json`.
 
@@ -43,7 +43,7 @@ Mở thử không đóng gói: `npm start`. Đổi số phiên bản: sửa `"ve
 
 - Dữ liệu ghi thẳng ra tệp trên ổ đĩa của máy, **không phụ thuộc trình duyệt**:
   `C:\Users\<tên máy>\AppData\Roaming\SoNhanKhauThon\DuLieu\data.json`
-- Mỗi lần thay đổi, ứng dụng tự ghi sau khoảng 0,4 giây. Cách ghi an toàn: ghi ra tệp tạm rồi mới thay tệp chính; giữ bản liền trước `data.prev.json`.
+- Mỗi lần thay đổi, ứng dụng tự ghi ở nền sau khoảng 0,4 giây, không làm đứng cửa sổ; khi đóng thì ghi xong mới thoát. Cách ghi an toàn: ghi ra tệp tạm rồi mới thay tệp chính; giữ bản liền trước `data.prev.json`.
 - Mỗi ngày tự sao lưu một bản vào `DuLieu\SaoLuu\data_YYYY-MM-DD.json`, giữ 60 bản gần nhất.
 - Ảnh đại diện, ảnh căn cước lưu ở `DuLieu\Anh\<mã hộ> - Hộ <chủ hộ> - <họ tên> - <loại ảnh> [<mã người>].jpg`; tên tệp tự đổi theo khi sửa họ tên, chủ hộ, chuyển hộ. Ứng dụng nhận ảnh nhờ loại ảnh và mã trong ngoặc vuông, không sửa hai phần này. Ảnh của bản trước 4.9.0 (`<mã người>.<av|t|s>.jpg`) tự đổi sang tên mới khi mở ứng dụng. Ảnh **không** nằm trong `data.json` và bản sao lưu hằng ngày; sao lưu bằng nút **Sao lưu ảnh** ở mục Nhập, xuất dữ liệu.
 - Sổ thu, chi của thôn nằm trong cùng tệp `data.json`, ở khóa riêng `thu-chi-v1`, nên có trong bản sao lưu hằng ngày và tệp sao lưu ở menu Tệp.
@@ -51,11 +51,12 @@ Mở thử không đóng gói: `npm start`. Đổi số phiên bản: sửa `"ve
 - Gỡ cài đặt hoặc cài bản mới **không xóa** dữ liệu.
 - Chỉ mở được một cửa sổ ứng dụng cùng lúc, để tránh hai nơi cùng ghi dữ liệu.
 - Sao lưu, trao đổi bằng file Excel trong ứng dụng vẫn dùng như cũ.
+- Bấm **Excel** hoặc **In** ở danh sách nào cũng hiện bảng tích chọn thông tin cần đưa vào, đã tích sẵn phần gợi ý. Cột Chủ hộ luôn có. Lần sau mở lại đúng lựa chọn lần trước; bấm **Theo gợi ý** để về như ban đầu.
 
 ## 5. Cách hoạt động (cho người sửa mã)
 
 - `scripts/prepare.js` chép `../dist/SoNhanKhau_Thon.html` vào `app/index.html` và chèn `scripts/shim.js` lên đầu trang. Biểu tượng lấy từ `../assets/SoNhanKhau.ico`.
-- `shim.js` chạy trước mã ứng dụng: thay `localStorage` bằng bộ nhớ trong + tệp `DuLieu\data.json` (mỗi lần `setItem/removeItem/clear` đều ghi ra tệp), nên **không còn giới hạn 5–10 MB** của trình duyệt; cứ 30 giây và khi đóng cửa sổ thì đối chiếu lại toàn bộ. **Không phải sửa gì trong `src/`.**
+- `shim.js` chạy trước mã ứng dụng: thay `localStorage` bằng bộ nhớ trong + tệp `DuLieu\data.json` (mỗi lần `setItem/removeItem/clear` đều ghi ra tệp), nên **không còn giới hạn 5–10 MB** của trình duyệt; cứ 30 giây tìm khóa ghi ngoài luồng, khi đóng cửa sổ thì đối chiếu lại toàn bộ. Bản soi trong `localStorage` gom lại, 15 giây ghi một lần, chỉ ghi khóa có thay đổi. **Không phải sửa gì trong `src/`.**
 - Lần chạy đầu, nếu `localStorage` đã có dữ liệu thì chuyển sang tệp.
 - `preload.js` chỉ mở các lệnh lưu dữ liệu cho trang; trang không truy cập được Node.js (`contextIsolation`, `sandbox`).
 - Liên kết Internet mở bằng trình duyệt mặc định; cửa sổ in mở trong ứng dụng; tải file Excel thì hỏi nơi lưu (mặc định thư mục Tài liệu).

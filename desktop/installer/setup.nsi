@@ -1,12 +1,12 @@
 ; Bộ cài Sổ tay cán bộ thôn (tên cũ: Sổ nhân khẩu thôn) – bản ứng dụng (Electron), dữ liệu lưu ra tệp trên máy.
-; Dựng: makensis -DVER=4.9.1 -DSRC=<win-unpacked> -DICON=<icon.ico> -DOUTDIR=<thư mục ra> [-DTRIAL] setup.nsi
+; Dựng: makensis -DVER=4.9.2 -DSRC=<win-unpacked> -DICON=<icon.ico> -DOUTDIR=<thư mục ra> [-DTRIAL] setup.nsi
 Unicode true
 SetCompressor /SOLID lzma
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
 
 !ifndef VER
-  !define VER "4.9.1"
+  !define VER "4.9.2"
 !endif
 !define APPNAME "Sổ tay cán bộ thôn"
 !define TENCU "Sổ nhân khẩu thôn"   ; tên trước 4.9.0: chỉ để dọn lối tắt cũ. Thư mục cài, tệp chạy, khóa gỡ cài đặt, thư mục dữ liệu giữ tên cũ
