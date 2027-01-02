@@ -18,7 +18,7 @@ function vHome(){
   const viec=grpCnt.filter(x=>x[1]+x[2]),nhac=grpCnt.filter(x=>x[3]);
   const cd=[["Đảng viên",T.dv.length,"g:dang"],["Hộ nghèo",T.pl("Hộ nghèo")+" ("+T.pct(T.pl("Hộ nghèo"),T.hos.length)+")","g:ngheo"],["Hộ cận nghèo",T.pl("Hộ cận nghèo")+" ("+T.pct(T.pl("Hộ cận nghèo"),T.hos.length)+")","g:canngheo"],["Hộ mới thoát nghèo",T.pl("Hộ mới thoát nghèo"),"g:thoatngheo"],
     ["Bao phủ BHYT",T.pct(T.bhOk,act.length),"g:bhyt"],["Hộ dùng Internet",T.pct(T.hos.filter(h=>arr(hoInfo(h).internet).some(x=>x!=="Không sử dụng")).length,T.hos.length),"g:net"],["Định danh mức 2",T.pct(act.filter(p=>p.dinhDanh2).length,act.length),"nk"],["Lao động qua đào tạo",T.pct(T.trained.length,T.lf.length),"g:ld"],[`Hộ SXKD giỏi ${CUR_GD}`,T.sx("Cấp xã")+T.sx("Cấp tỉnh")+T.sx("Cấp Trung ương"),"g:sxkd"]];
-  return warnNg+tcWarn()+`<div class="kpis">
+  return (XEMTHU?xtThe():"")+warnNg+tcWarn()+`<div class="kpis">
     <div class="kpi lead"><b>${T.hos.length}</b><span>hộ đang cư trú</span></div>
     <div class="kpi"><b>${act.length}</b><span>nhân khẩu</span></div>
     <div class="kpi"><b>${nam} / ${nu}</b><span>nam / nữ</span></div>

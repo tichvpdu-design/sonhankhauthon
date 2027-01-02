@@ -8,7 +8,7 @@ function demoBuild(codes){
   const ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pk=L=>L[Math.floor(R()*L.length)],ch=x=>R()<x;
   const T=new Date(CY,TODAY.getMonth(),TODAY.getDate()),doy=Math.round((T-new Date(CY,0,1))/864e5);
   const dO=(n,m)=>fmtD(new Date(CY,TODAY.getMonth()+(m||0),TODAY.getDate()+n));   // cách hôm nay n ngày, m tháng
-  const nsA=a=>fmtD(new Date(CY-a,0,1+ri(0,Math.max(0,doy-1))));                    // đủ đúng a tuổi
+  const nsA=a=>fmtD(a<1?new Date(CY-a,0,1+ri(0,Math.max(0,doy-1))):new Date(CY-a,TODAY.getMonth(),TODAY.getDate()-ri(0,364)));   // đúng a tuổi; trẻ dưới 1 tuổi sinh trong năm nay
   const nsY=y=>fmtD(new Date(y,0,1+ri(0,363)));                                      // ngày bất kỳ trong năm y
   const NM={"Mông":{ho:["Giàng","Thào","Sùng","Vàng","Lý","Hầu","Lù","Mua","Sần","Cháng"],nam:["A Páo","Seo Chứ","A Sử","Seo Lử","A Dình","Seo Pao","A Chảo","Văn Sử","A Lềnh","Seo Vần","A Phử","Mí Chư","A Tủa","Seo Dình","A Chứ","Văn Dế"],nu:["Thị Mỷ","Thị Dua","Thị Sung","Thị Pà","Thị Mai","Thị Chở","Thị Lan","Thị Sênh","Thị Dế","Thị Sủ","Thị Ninh","Thị Vư","Thị Súa","Thị Tráng"]},
     "Hà Nhì":{ho:["Chu","Phu","Lò","Ly","Pờ","Sừ","Tráng","Chà"],nam:["Xá Chừ","A Phìn","Chà Lự","Mý Xá","Gò Xá","Lỳ Chà","Văn Hừ","Lù Xá","Hừ Gơ","Chừ Lỳ","Phạ Sạ"],nu:["Thị Mừ","Thị Gơ","Thị Lý","Thị Chừ","Thị Pừ","Mý Sá","Thị Sợ","Thị Xá","Thị Gố","Thị Lù"]},
@@ -221,6 +221,7 @@ document.addEventListener("click",async e=>{
   if(a==="menu"){document.body.classList.toggle("nav-open");return}
   if(a==="go")go(b.dataset.r);
   else if(a==="hd")hdMo(b.dataset.k);
+  else if(a==="xtlai")location.reload();
   else if(a==="hdanh"){const i=b.querySelector("img");imgView(i.alt.replace("Ảnh minh họa: ",""),i.src)}
   else if(a==="selho"){HO.sel=b.dataset.ho;render()}
   else if(a==="gotoho"){HO.sel=b.dataset.ho;go("ho")}
@@ -358,7 +359,7 @@ document.addEventListener("mousedown",e=>{if(!e.target.closest(".ms"))document.q
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.querySelector(".dlgwrap"))return;if(document.getElementById("layer").innerHTML)pfBack();document.body.classList.remove("nav-open")}});
 document.addEventListener("click",e=>{if(document.body.classList.contains("nav-open")&&!e.target.closest("aside.side")&&!e.target.closest(".menu-btn")&&!e.target.closest("[data-act=menu]"))document.body.classList.remove("nav-open")});
 
-loadLocal(); if(!S.firstUse){S.firstUse=todayStr;saveLocal()} render(); decoWatch(); initStore(); xlInit(); imgInit();
+if(XEMTHU){xtNap();xtLui()}else loadLocal(); if(!S.firstUse){S.firstUse=todayStr;saveLocal()} render(); decoWatch(); initStore(); xlInit(); imgInit();
 if(LOADFAIL)setTimeout(()=>ask("Không đọc được dữ liệu đã lưu",`<p>Dữ liệu sổ đã lưu trên máy này không đọc được (${esc(LOADFAIL)}). Để <b>không ghi đè mất dữ liệu cũ</b>, ứng dụng tạm dừng lưu thay đổi.</p><p>Đóng ứng dụng, mở lại; nếu vẫn báo, không nhập thêm dữ liệu, nhập lại từ file Excel sao lưu gần nhất hoặc liên hệ tác giả để được hỗ trợ.</p>${LIC_CONTACT}`,[{t:"Đóng",v:0}]),400);
 })();
 </script>

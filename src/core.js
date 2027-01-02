@@ -228,7 +228,7 @@ function persist(ids,all){
 }
 function persistHH(){saveLocal();if(store.mode==="db")enqueue(()=>store.db.doc(`${store.base}/households`).set({v:1,hos:HH}))}
 function persistSettings(){saveLocal();if(store.mode==="db")enqueue(()=>store.db.doc(`${store.base}/settings`).set({...S}))}
-async function initStore(){
+async function initStore(){if(XEMTHU)return;
   try{
     if(!window.claude||!window.claude.use)throw 0;
     const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);

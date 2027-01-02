@@ -102,12 +102,12 @@ function vData(){
   return `<div class="io">
   <div class="card"><h3>Xuất Excel, in sổ</h3><p class="small muted">Tải toàn bộ sổ (nhân khẩu, hồ sơ hộ, hộ SXKD giỏi, lớp học nghề) để lưu dự phòng hoặc gửi xã tổng hợp; in toàn bộ sổ thành phiếu từng hộ (mỗi hộ một trang). File mẫu trống dùng để nhập liệu trực tiếp trên Excel.</p>
    <div class="bar2"><button class="btn primary" data-act="export" ${P.length?"":"disabled"}>Tải toàn bộ sổ (Excel)</button><button class="btn" data-act="prall" ${P.length?"":"disabled"}>In toàn bộ sổ</button><button class="btn" data-act="template">Tải file mẫu trống</button></div></div>
-  <div class="card"><h3>Nhập từ Excel</h3><p class="small muted">Dùng file theo mẫu (sheet nhân khẩu có cột “Họ và tên”, “Ngày sinh”; các sheet Hồ sơ hộ, Hộ SXKD giỏi, Lớp học nghề nếu có). Ngày ghi dd/mm/yyyy.</p>
+  ${XEMTHU?xtData()+"</div>":`<div class="card"><h3>Nhập từ Excel</h3><p class="small muted">Dùng file theo mẫu (sheet nhân khẩu có cột “Họ và tên”, “Ngày sinh”; các sheet Hồ sơ hộ, Hộ SXKD giỏi, Lớp học nghề nếu có). Ngày ghi dd/mm/yyyy.</p>
    <label class="btn" style="display:inline-flex;align-items:center">Chọn file Excel<input type="file" id="imp" accept=".xlsx,.xls" style="display:none"></label></div>
   ${IMG.ok?imgCard():""}
   ${xlCard()}
   <div class="card"><h3>Nơi lưu dữ liệu, hộ thử</h3><p class="small muted">${store.mode==="db"?"Dữ liệu lưu riêng trên tài khoản Claude của người đang dùng. Người khác mở đường link này sẽ có sổ riêng, không thấy dữ liệu của anh.":window.snkDesktop?"Dữ liệu lưu trên máy này, tự sao lưu mỗi ngày. Vào menu Tệp để sao lưu ra USB, khôi phục hoặc mở thư mục dữ liệu.":"Dữ liệu chỉ lưu trong trình duyệt của máy này. Nên tải toàn bộ sổ ra Excel định kỳ để dự phòng."}</p>
-   <button class="btn" data-act="demo">Tạo ${DEMO_HO} hộ thử</button> ${demoHos().length?`<button class="btn danger" data-act="demodel">Xóa ${demoHos().length} hộ thử</button>`:""}</div></div>`;
+   <button class="btn" data-act="demo">Tạo ${DEMO_HO} hộ thử</button> ${demoHos().length?`<button class="btn danger" data-act="demodel">Xóa ${demoHos().length} hộ thử</button>`:""}</div></div>`}`;
 }
 const CFGF=[["tuoiTroCap","Tuổi được hưởng trợ cấp xã hội người cao tuổi","Dùng cho cảnh báo “chưa ghi nhận hưởng trợ cấp”. Kiểm tra theo quy định hiện hành."],
  ["duBiThang","Thời gian dự bị (tháng)","Tính từ ngày vào Đảng."],["huyHieu","Các mốc năm tuổi Đảng xét tặng Huy hiệu","Cách nhau bằng dấu phẩy."],

@@ -7,7 +7,7 @@ const IMG={ok:false,keys:new Set(),av:new Map()};
 const imgHas=(id,k)=>IMG.keys.has(id+"."+k);
 function imgDb(){return new Promise((res,rej)=>{const r=indexedDB.open("nhankhau-anh",1);r.onupgradeneeded=()=>r.result.createObjectStore("a");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function imgTx(mode,fn){const d=await imgDb();try{return await new Promise((res,rej)=>{const t=d.transaction("a",mode),r=fn(t.objectStore("a"));t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error||new Error("Không ghi được ảnh"))})}finally{d.close()}}
-const imgDesk=()=>window.snkDesktop&&window.snkDesktop.img;
+const imgDesk=()=>XEMTHU?XTIMG:window.snkDesktop&&window.snkDesktop.img;
 const IMGS={
   keys:()=>imgDesk()?imgDesk().keys():imgTx("readonly",s=>s.getAllKeys()),
   get:key=>imgDesk()?imgDesk().get(key):imgTx("readonly",s=>s.get(key)),

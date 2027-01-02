@@ -135,5 +135,5 @@ function hdBai(){const i=HDL.findIndex(x=>x.k===HDS.k),x=HDL[i],tr=HDL[i-1],sa=H
 function vHD(){return `<div class="hd"><nav class="hdl" aria-label="Các mục hướng dẫn"><input type="search" id="hdq" value="${esc(HDS.q)}" placeholder="Tìm: tách hộ, in, sao lưu…" aria-label="Tìm trong hướng dẫn"><div id="hdl">${hdMenu()}</div></nav><article class="card hdx" id="hdx">${hdBai()}</article></div>`}
 // Mở một mục: từ trang khác thì chuyển sang trang Hướng dẫn, đang ở trang Hướng dẫn thì chỉ thay phần nội dung
 function hdMo(k){if(!HDL.some(x=>x.k===k))return;HDS.k=k;if(route!=="hd"){HDS.q="";go("hd");return}
-  document.getElementById("hdx").innerHTML=hdBai();document.getElementById("hdl").innerHTML=hdMenu();document.getElementById("main").scrollTo(0,0);
+  document.getElementById("hdx").innerHTML=hdBai();document.getElementById("hdl").innerHTML=hdMenu();if(innerWidth>780)document.getElementById("main").scrollTo(0,0);else document.getElementById("hdx").scrollIntoView();
   const c=document.querySelector('#hdl [aria-current="true"]');if(c)c.scrollIntoView({block:"nearest"})}

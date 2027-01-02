@@ -1,15 +1,12 @@
 ; Bộ cài Sổ tay cán bộ thôn (tên cũ: Sổ nhân khẩu thôn) – bản ứng dụng (Electron), dữ liệu lưu ra tệp trên máy.
-; Dựng: makensis -DVER=2027.01 -DSO=2027.1.0 -DSRC=<win-unpacked> -DICON=<icon.ico> -DOUTDIR=<thư mục ra> setup.nsi
+; Dựng: makensis -DVER=2027.1.0 -DSRC=<win-unpacked> -DICON=<icon.ico> -DOUTDIR=<thư mục ra> setup.nsi
 Unicode true
 SetCompressor /SOLID lzma
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
 
 !ifndef VER
-  !define VER "2027.01"
-!endif
-!ifndef SO
-  !define SO "2027.1.0"
+  !define VER "2027.1.0"
 !endif
 !define APPNAME "Sổ tay cán bộ thôn"
 !define TENCU "Sổ nhân khẩu thôn"   ; tên trước 4.9.0: chỉ để dọn lối tắt cũ. Thư mục cài, tệp chạy, khóa gỡ cài đặt, thư mục dữ liệu giữ tên cũ
@@ -25,7 +22,7 @@ InstallDir "$LOCALAPPDATA\Programs\SoNhanKhauThon"
 InstallDirRegKey HKCU "${REGKEY}" "InstallLocation"
 BrandingText "Giàng Văn Tịch – ĐT, Zalo: 0866047286"
 
-VIProductVersion "${SO}.0"
+VIProductVersion "${VER}.0"
 VIAddVersionKey /LANG=1066 "ProductName" "${APPNAME}"
 VIAddVersionKey /LANG=1066 "CompanyName" "Giàng Văn Tịch"
 VIAddVersionKey /LANG=1066 "FileDescription" "Cài đặt ${APPNAME}"

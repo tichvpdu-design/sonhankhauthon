@@ -161,7 +161,7 @@ const xlSupported=()=>typeof window.showSaveFilePicker==="function"&&window.self
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("nhankhau-fs",1);r.onupgradeneeded=()=>r.result.createObjectStore("h");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function idbSet(v){try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction("h","readwrite");v==null?t.objectStore("h").delete("xlsx"):t.objectStore("h").put(v,"xlsx");t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}}
 async function idbGet(){try{const d=await idb();return await new Promise(res=>{const r=d.transaction("h").objectStore("h").get("xlsx");r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)})}catch(e){return null}}
-async function xlInit(){if(!xlSupported())return;const h=await idbGet();if(!h)return;XL.handle=h;
+async function xlInit(){if(XEMTHU||!xlSupported())return;const h=await idbGet();if(!h)return;XL.handle=h;
   try{const p=h.queryPermission?await h.queryPermission({mode:"readwrite"}):"granted";XL.state=p==="granted"?"on":"perm"}catch(e){XL.state="perm"}renderSide();let no=null;try{no=localStorage.getItem(XL_NO)}catch(_){}if(no)xlAuto()}
 async function xlPick(){
   try{const h=await window.showSaveFilePicker({suggestedName:`SoNhanKhau_${hoPrefix()||"Thon"}.xlsx`,types:[{description:"Tệp Excel",accept:{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx"]}}]});

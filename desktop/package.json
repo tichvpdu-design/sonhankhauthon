@@ -26,7 +26,6 @@
     "files": [
       "main.js",
       "preload.js",
-      "phienban.js",
       "app/**/*",
       "package.json"
     ],
