@@ -1,5 +1,5 @@
 ; Bộ cài Sổ tay cán bộ thôn (tên cũ: Sổ nhân khẩu thôn) – bản ứng dụng (Electron), dữ liệu lưu ra tệp trên máy.
-; Dựng: makensis -DVER=4.9.3 -DSRC=<win-unpacked> -DICON=<icon.ico> -DOUTDIR=<thư mục ra> [-DTRIAL] setup.nsi
+; Dựng: makensis -DVER=4.9.3 -DSRC=<win-unpacked> -DICON=<icon.ico> -DOUTDIR=<thư mục ra> setup.nsi
 Unicode true
 SetCompressor /SOLID lzma
 !include "MUI2.nsh"
@@ -12,16 +12,10 @@ SetCompressor /SOLID lzma
 !define TENCU "Sổ nhân khẩu thôn"   ; tên trước 4.9.0: chỉ để dọn lối tắt cũ. Thư mục cài, tệp chạy, khóa gỡ cài đặt, thư mục dữ liệu giữ tên cũ
 !define EXE "SoNhanKhauThon.exe"
 !define REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\SoNhanKhauThon"
-!ifdef TRIAL
-  !define KIND " (dùng thử 30 ngày)"
-  !define OUTNAME "CaiDat_SoTayCanBoThon_DungThu30Ngay_${VER}.exe"
-!else
-  !define KIND ""
-  !define OUTNAME "CaiDat_SoTayCanBoThon_${VER}.exe"
-!endif
+!define OUTNAME "CaiDat_SoTayCanBoThon_${VER}.exe"
 
 Name "${APPNAME}"
-Caption "${APPNAME} ${VER}${KIND} – Cài đặt"
+Caption "${APPNAME} ${VER} – Cài đặt"
 OutFile "${OUTDIR}/${OUTNAME}"
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\Programs\SoNhanKhauThon"
@@ -31,7 +25,7 @@ BrandingText "Giàng Văn Tịch – ĐT, Zalo: 0866047286"
 VIProductVersion "${VER}.0"
 VIAddVersionKey /LANG=1066 "ProductName" "${APPNAME}"
 VIAddVersionKey /LANG=1066 "CompanyName" "Giàng Văn Tịch"
-VIAddVersionKey /LANG=1066 "FileDescription" "Cài đặt ${APPNAME}${KIND}"
+VIAddVersionKey /LANG=1066 "FileDescription" "Cài đặt ${APPNAME}"
 VIAddVersionKey /LANG=1066 "FileVersion" "${VER}"
 VIAddVersionKey /LANG=1066 "ProductVersion" "${VER}"
 VIAddVersionKey /LANG=1066 "LegalCopyright" "© 2026 Giàng Văn Tịch"
@@ -39,7 +33,7 @@ VIAddVersionKey /LANG=1066 "LegalCopyright" "© 2026 Giàng Văn Tịch"
 !define MUI_ICON "${ICON}"
 !define MUI_UNICON "${ICON}"
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEPAGE_TITLE "Cài đặt ${APPNAME} ${VER}${KIND}"
+!define MUI_WELCOMEPAGE_TITLE "Cài đặt ${APPNAME} ${VER}"
 !define MUI_WELCOMEPAGE_TEXT "Ứng dụng quản lý hộ, nhân khẩu, thu chi của thôn. Tên cũ: ${TENCU}.$\r$\n$\r$\n• Phần mềm chạy riêng, không cần Chrome, Edge, không cần Internet.$\r$\n• Dữ liệu lưu thành tệp trên máy, tự sao lưu mỗi ngày.$\r$\n• Không cần quyền quản trị. Cài đè bản cũ không mất dữ liệu đã lưu trong ứng dụng.$\r$\n$\r$\nTrước khi cài: đóng ứng dụng nếu đang mở.$\r$\n$\r$\nBấm Tiếp để tiếp tục."
 !define MUI_FINISHPAGE_TITLE "Cài đặt xong"
 !define MUI_FINISHPAGE_TEXT "Biểu tượng “${APPNAME}” đã có trên màn hình nền và trong menu Start.$\r$\n$\r$\nDữ liệu lưu tại: %APPDATA%\SoNhanKhauThon\DuLieu (menu Tệp → Mở thư mục dữ liệu).$\r$\n$\r$\nHỗ trợ: Giàng Văn Tịch – ĐT, Zalo: 0866047286."
@@ -80,7 +74,7 @@ Section "Cài đặt"
   CreateShortcut "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\SoNhanKhau.ico" 0 SW_SHOWNORMAL "" "${APPNAME}"
   CreateShortcut "$SMPROGRAMS\${APPNAME}\Gỡ cài đặt.lnk" "$INSTDIR\GoCaiDat.exe"
 
-  WriteRegStr HKCU "${REGKEY}" "DisplayName" "${APPNAME}${KIND}"
+  WriteRegStr HKCU "${REGKEY}" "DisplayName" "${APPNAME}"
   WriteRegStr HKCU "${REGKEY}" "DisplayVersion" "${VER}"
   WriteRegStr HKCU "${REGKEY}" "Publisher" "Giàng Văn Tịch"
   WriteRegStr HKCU "${REGKEY}" "DisplayIcon" "$INSTDIR\SoNhanKhau.ico"

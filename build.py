@@ -11,7 +11,7 @@ rd=lambda p:open(os.path.join(B,p),encoding="utf-8").read()
 MODS=["core","lic","ui1","ui2","ui3","ui4","ui5","ui6","anh","excel","thuchi","xuat","log","events"]   # thứ tự ghép bắt buộc
 XLSX_TAG='<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>'
 NACL_TAG='<script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl.min.js"></script>'
-def build(trial_days=0):
+def build():
     head=rd("assets/head.html")
     css=rd("assets/fonts.css")+"\n"+rd("assets/extra.css")
     head=head.replace("/*EXTRA-CSS*/\n/*END-EXTRA*/","/*EXTRA-CSS*/\n"+css+"\n/*END-EXTRA*/")
@@ -20,10 +20,7 @@ def build(trial_days=0):
       +"""<script>Object.defineProperty(window,"XLSX",{configurable:true,get(){delete window.XLSX;const t=document.getElementById("xlsxjs"),s=document.createElement("script");s.textContent=t.textContent;document.head.appendChild(s);s.remove();return window.XLSX}});</script>""")
     head=head.replace(NACL_TAG,"<script>/* tweetnacl 1.0.3 – public domain */\n"+rd("assets/vendor/nacl.min.js")+"\n</script>")
     js="".join(rd(f"src/{m}.js") for m in MODS)
-    if trial_days:
-        assert js.count("const TRIAL_TIME=0;")==1
-        js=js.replace("const TRIAL_TIME=0;",f"const TRIAL_TIME={trial_days};")
     return head+'<script>\n(function(){\n"use strict";\n'+js
 os.makedirs(os.path.join(B,"dist"),exist_ok=True)
-for name,kw in [("SoNhanKhau_Thon.html",{}),("SoNhanKhau_Thon_DungThu30Ngay.html",{"trial_days":30})]:
-    open(os.path.join(B,"dist",name),"w",encoding="utf-8").write(build(**kw)); print("đã tạo dist/"+name)
+name="SoNhanKhau_Thon.html"   # chỉ một bản: chưa kích hoạt thì dùng thử tối đa 100 hộ
+open(os.path.join(B,"dist",name),"w",encoding="utf-8").write(build()); print("đã tạo dist/"+name)

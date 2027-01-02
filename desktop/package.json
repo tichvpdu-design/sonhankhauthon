@@ -9,7 +9,6 @@
   "scripts": {
     "start": "node scripts/prepare.js && electron .",
     "pack": "node scripts/prepare.js && electron-builder --win dir --x64",
-    "pack-trial": "node scripts/prepare.js SoNhanKhau_Thon_DungThu30Ngay.html && electron-builder --win dir --x64",
     "setup": "bash scripts/make-setup.sh"
   },
   "devDependencies": {

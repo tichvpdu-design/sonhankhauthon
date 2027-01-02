@@ -1,4 +1,4 @@
-# Tự dựng 2 bộ cài Windows (.exe) mỗi khi đẩy mã lên nhánh main, hoặc bấm "Run workflow".
+# Tự dựng bộ cài Windows (.exe) mỗi khi đẩy mã lên nhánh main, hoặc bấm "Run workflow".
 # Nhánh main có số phiên bản mới (desktop/package.json) thì tự gắn thẻ và tạo trang Release kèm tệp cài.
 # Phiên bản đã phát hành thì chỉ dựng lại, không ghi đè.
 name: Tao bo cai Windows
@@ -34,7 +34,7 @@ jobs:
         working-directory: desktop
         run: npm ci
 
-      - name: Tao 2 bo cai (ban thuong, ban dung thu 30 ngay)
+      - name: Tao bo cai
         working-directory: desktop
         run: bash scripts/make-setup.sh
 
@@ -69,6 +69,7 @@ jobs:
           name: Sổ tay cán bộ thôn ${{ steps.pb.outputs.the }}
           body: |
             Phần mềm quản lý hộ, nhân khẩu, thu chi cho cán bộ thôn (tên cũ: Sổ nhân khẩu thôn), cài trên Windows 10, 11 (64 bit).
+            Dùng thử miễn phí tối đa 100 hộ; quá 100 hộ cần mã kích hoạt, liên hệ 0866 047 286.
             Thay đổi của từng bản: xem mục lịch sử phiên bản trong README.
 
             Máy đang dùng bản cũ: sao lưu ở menu Tệp trước khi cài đè.
