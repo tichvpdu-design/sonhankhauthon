@@ -66,6 +66,24 @@ Mở thử không đóng gói: `npm start`. Đổi số phiên bản: sửa `"ve
 - Tệp `.exe` chưa ký số nên lần đầu Windows SmartScreen có thể cảnh báo: chọn “More info” → “Run anyway”.
 - Dữ liệu của bản HTML cũ (đang nằm trong Chrome, Edge) **không tự chuyển** sang ứng dụng. Chuyển bằng cách xuất Excel ở bản cũ rồi nhập Excel ở ứng dụng.
 
-## Chế độ online (Google Drive)
+## 7. Chế độ online (Google Drive)
 
-Muốn bộ cài có nút **Chuyển sang online** thì phải lấy mã ứng dụng Google trước, xem `desktop/GOOGLE.md`. Chưa có mã thì bộ cài vẫn dựng được, chỉ không hiện phần online.
+Nhiều máy tính Windows dùng chung một sổ qua ứng dụng **Google Drive cho máy tính** của Google. Phần mềm chỉ đọc, ghi một thư mục trên máy; ứng dụng Google Drive lo phần gửi lên, tải về. Không cần mã ứng dụng Google. Không chạy trên Android, iPad.
+
+**Cách dùng**
+
+1. Trên mỗi máy: cài [Google Drive cho máy tính](https://www.google.com/drive/download/), đăng nhập cùng một tài khoản Google của thôn.
+2. Trên máy đang giữ sổ: bấm **Chuyển sang online**, đặt tên máy, bấm **Đẩy dữ liệu lên**. Chờ ứng dụng Google Drive báo đã đồng bộ xong.
+3. Trên máy khác: bấm **Chuyển sang online**, phần mềm thấy sổ trên Google Drive và lấy về. Sổ đang có trên máy đó (nếu có) được lưu lại trong `DuLieu\SaoLuu` trước khi thay.
+4. Từ đó sửa ở máy nào cũng tự gửi sau vài giây. Máy kia hiện nút **Cập nhật**, bấm xong mới sửa tiếp.
+
+**Cách đồng bộ (cho người sửa mã)**
+
+- Thư mục `Sổ tay cán bộ thôn - <thôn>` trong "Drive của tôi". Mỗi lần gửi là một tệp mới `so_<số bản>_<ngày giờ>_<tên máy>_<mã bản>.json.gz`, không sửa tệp cũ, nên Google Drive không có gì để ghi đè. Ảnh ở thư mục con `Ảnh`.
+- Bản số lớn nhất là bản gốc; cùng số thì máy nào cũng chọn cùng một mã bản. Trong tệp có `chuoi` (mã các bản trước) để biết máy này đang dựa vào bản nào.
+- Máy không dựa vào bản gốc thì không ghi được, phải bấm Cập nhật. Khi cập nhật, chỗ sửa trên máy được trộn vào theo từng ô; hai máy sửa cùng một ô thì giữ theo Drive, phần bị bỏ báo ra và ghi vào Nhật ký chỉnh sửa.
+- Bản cũ được dọn bớt: giữ 30 bản gần nhất, mọi bản trong 3 ngày, bản cuối mỗi ngày trong 60 ngày.
+- Đường dẫn thư mục đang dùng ghi ở `online.json` trong thư mục dữ liệu của ứng dụng. Google Drive đổi tên ổ (G: thành H:) thì phần mềm tự tìm lại.
+- Chạy thử không cần Google Drive: đặt biến môi trường `SNK_DRIVE_GIA=<thư mục bất kỳ>` rồi `npm start` (bản đã đóng gói bỏ qua biến này).
+
+**An toàn dữ liệu:** sổ có số định danh, ảnh căn cước của người dân. Dùng tài khoản Google riêng của thôn, bật xác minh 2 bước, không chia sẻ thư mục.

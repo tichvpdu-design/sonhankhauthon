@@ -15,12 +15,14 @@ const sach = (s, n) => String(s || '').normalize('NFC').replace(/[<>:"/\\|?*\u00
 const coTm = async (d) => { try { return (await fsp.stat(d)).isDirectory(); } catch (e) { return false; } };
 class Loi extends Error { constructor(k, m) { super(m || k); this.k = k; } }   // khong: không thấy Google Drive; mat: mất thư mục sổ; day: hết chỗ; khac
 
+const DRIVE = /^(My Drive|Drive của tôi)( ?\(.+\))?$/i;
+const driveTrong = async (d) => { for (const n of await fsp.readdir(d)) if (DRIVE.test(n.normalize('NFC')) && await coTm(path.join(d, n))) return path.join(d, n); return ''; };
 // Thư mục "Drive của tôi": ổ riêng (thường là G:) hoặc trong thư mục người dùng
 async function timGoc() {
-  const ten = /^(My Drive|Drive của tôi)( ?\(.+\))?$/i, R = [];
+  const R = [];
   const noi = process.platform === 'win32' ? [...'DEFGHIJKLMNOPQRSTUVWXYZ'].map((c) => c + ':\\') : [];
   await Promise.all([...noi, os.homedir()].map((d) => Promise.race([
-    fsp.readdir(d).then(async (L) => { for (const n of L) if (ten.test(n.normalize('NFC')) && await coTm(path.join(d, n))) R.push(path.join(d, n)); }).catch(() => {}),
+    driveTrong(d).then((x) => { if (x) R.push(x); }).catch(() => {}),
     new Promise((r) => setTimeout(r, 4000))                     // ổ mạng đã ngắt có thể treo lâu
   ])));
   return R.sort();
@@ -30,7 +32,8 @@ async function timGoc() {
 function taoKho(o) {
   let duong = ''; const duoc = new Set();                       // trang giao diện chỉ mở được thư mục đã tìm thấy hoặc người dùng đã chọn
   try { duong = JSON.parse(fs.readFileSync(o.cauHinh, 'utf8')).duong || ''; } catch (e) {}
-  const dat = (d) => { duong = d; if (d) fs.writeFileSync(o.cauHinh, JSON.stringify({ duong: d })); else fs.rmSync(o.cauHinh, { force: true }); };
+  if (duong) duoc.add(duong);
+  const dat = (d) => { duong = d; if (d) duoc.add(d); if (d) fs.writeFileSync(o.cauHinh, JSON.stringify({ duong: d })); else fs.rmSync(o.cauHinh, { force: true }); };
 
   async function ban(d) {
     const R = [];
@@ -56,12 +59,15 @@ function taoKho(o) {
   const tepAnh = (id) => { if (typeof id !== 'string' || id !== path.basename(id) || !/\.jpg$/.test(id)) throw new Loi('khac', 'Tên ảnh không hợp lệ'); return path.join(duong, 'Ảnh', id); };
   async function ghi(f, nd) {                                   // ghi ra tệp tạm rồi đổi tên, để không ai đọc phải tệp dở
     const t = f + '.tmp';
-    try { await fsp.writeFile(t, Buffer.from(nd)); await fsp.rename(t, f); } catch (e) { await fsp.rm(t, { force: true }).catch(() => {}); throw e; }
+    try {
+      await fsp.writeFile(t, Buffer.from(nd));
+      for (let i = 0; ; i++) try { await fsp.rename(t, f); break; } catch (e) { if (i > 4 || !/^(EPERM|EBUSY|EACCES)$/.test(e.code)) throw e; await new Promise((r) => setTimeout(r, 300)); }   // Google Drive, phần mềm diệt vi rút đang giữ tệp
+    } catch (e) { await fsp.rm(t, { force: true }).catch(() => {}); throw e; }
   }
 
   const K = {
     async tim() { const goc = await o.goc(), so = []; for (const g of goc) { duoc.add(g); so.push(...await xem(g)); } return { goc, so }; },
-    async chon() { const g = await o.chon(); if (!g) return null; duoc.add(g); return { goc: [g], so: await xem(g) }; },
+    async chon() { let g = await o.chon(); if (!g) return null; g = await driveTrong(g).catch(() => '') || g; duoc.add(g); return { goc: [g], so: await xem(g) }; },
     async mo(d) { if (!duoc.has(d)) throw new Loi('khac', 'Thư mục chưa được chọn'); dat(d); },
     async tao(g, thon) {
       if (!duoc.has(g)) throw new Loi('khac', 'Thư mục chưa được chọn');
