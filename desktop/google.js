@@ -9,9 +9,21 @@ const path = require('path');
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';   // chỉ thấy tệp do phần mềm này tạo
 
 module.exports = function ({ app, ipcMain, net, safeStorage, shell, getWin }) {
-  let CF = null;
+  let CF = null, nhap = false;
   try { CF = JSON.parse(fs.readFileSync(path.join(__dirname, 'app', 'google.json'), 'utf8')); } catch (e) {}
+  if (CF && CF.nhap) nhap = true;                                // bản thử (dựng với GOOGLE_NHAP=1): người thử tự nhập mã ứng dụng Google trong Cài đặt
   if (!CF || !CF.id) CF = null;                                  // bản dựng chưa gắn mã ứng dụng Google: không có chế độ online
+  const FMA = path.join(app.getPath('userData'), 'google-ma.bin');
+  if (!CF && nhap && fs.existsSync(FMA)) try { CF = JSON.parse(safeStorage.decryptString(fs.readFileSync(FMA))); } catch (e) { CF = null; }
+  function datMa(id, khoa) {
+    id = String(id || '').trim(); khoa = String(khoa || '').trim();
+    if (!nhap) return 'Bản này không nhập mã được.';
+    if (!/^[0-9a-z-]+\.apps\.googleusercontent\.com$/i.test(id)) return 'Client ID chưa đúng. Mã này kết thúc bằng .apps.googleusercontent.com';
+    if (!/^[\w-]{10,}$/.test(khoa)) return 'Client secret chưa đúng. Hãy chép lại cả dòng, không có dấu cách.';
+    boKhoa(); CF = { id, khoa, cong: 0 };
+    if (safeStorage.isEncryptionAvailable()) fs.writeFileSync(FMA, safeStorage.encryptString(JSON.stringify(CF)));
+    return '';
+  }
   // Chỉ dùng khi thử trên máy người viết mã: trỏ sang máy chủ giả lập
   const GIA = !app.isPackaged && process.env.SNK_GOOGLE_GIA || '';
   const AUTH = GIA ? GIA + '/auth' : 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -90,6 +102,8 @@ module.exports = function ({ app, ipcMain, net, safeStorage, shell, getWin }) {
   }
 
   ipcMain.on('snk:ggCo', (e) => { e.returnValue = !!CF; });
+  ipcMain.on('snk:ggNhap', (e) => { e.returnValue = nhap; });
+  ipcMain.handle('snk:ggMa', (e, id, khoa) => datMa(id, khoa));
   ipcMain.handle('snk:ggVao', (e, email) => CF ? vao(typeof email === 'string' ? email : '') : 'bản này chưa có chế độ online');
   ipcMain.handle('snk:ggHuy', () => { if (cho) cho('huy'); });
   ipcMain.handle('snk:ggThoat', () => boKhoa());

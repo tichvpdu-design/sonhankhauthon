@@ -17,6 +17,16 @@ Tên nút trên trang của Google có thể đổi theo thời gian; không th�
 
 Chưa ghi mã thì phần mềm chạy như bản 4.9.1, không hiện gì về chế độ online.
 
+## Thử nhanh trên máy tính bằng bản thử
+
+Bản thử cho nhập mã ngay trong phần mềm, không cần bước 7. Chỉ cần mã **Desktop app** ở bước 6:
+
+1. Cài bản thử, bấm **Chuyển sang online**, dán **Client ID** và **Client secret**, bấm **Lưu mã**. Mỗi máy nhập một lần.
+2. Đăng nhập Google, bấm **Đẩy dữ liệu lên**.
+3. Máy tính thứ hai cài bản thử, nhập cùng hai mã, đăng nhập cùng tài khoản Google, bấm **Lấy theo Google Drive**.
+
+Người dựng mã: bản thử dựng với biến môi trường `GOOGLE_NHAP=1`.
+
 ## Phải thử trước khi phát hành
 
 Dùng dữ liệu giả định, hai thiết bị, một tài khoản Google thử:

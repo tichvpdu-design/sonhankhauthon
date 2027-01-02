@@ -19,6 +19,8 @@ contextBridge.exposeInMainWorld('snkDesktop', {
   },
   gg: {                                                        // chế độ online: đăng nhập và gọi Google Drive qua tiến trình chính
     co: ipcRenderer.sendSync('snk:ggCo'),
+    nhap: ipcRenderer.sendSync('snk:ggNhap'),                  // bản thử: được nhập mã ứng dụng Google trong Cài đặt
+    ma: (id, khoa) => ipcRenderer.invoke('snk:ggMa', id, khoa),
     vao: (email) => ipcRenderer.invoke('snk:ggVao', email),
     huy: () => ipcRenderer.invoke('snk:ggHuy'),
     thoat: () => ipcRenderer.invoke('snk:ggThoat'),
