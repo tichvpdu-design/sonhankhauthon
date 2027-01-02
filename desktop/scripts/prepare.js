@@ -28,11 +28,6 @@ if (meta && (!head || meta.index > head.index)) {
 fs.mkdirSync(path.join(ROOT, 'app'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'app', 'index.html'), html, 'utf8');
 console.log('Đã tạo app/index.html từ dist/' + name);
-// Chế độ online: mã ứng dụng Google nằm ở ../google.json; khóa của bản máy tính lấy từ biến môi trường khi dựng, không để trong kho
-const gg = JSON.parse(fs.readFileSync(path.join(SRC, 'google.json'), 'utf8')).mayTinh || {};
-const id = process.env.GOOGLE_MAYTINH_ID || gg.id || '', khoa = process.env.GOOGLE_MAYTINH_KHOA || '';
-fs.writeFileSync(path.join(ROOT, 'app', 'google.json'), JSON.stringify(id ? { id, khoa, cong: gg.cong || 0 } : process.env.GOOGLE_NHAP ? { nhap: true } : {}), 'utf8');
-console.log(id ? 'Chế độ online: đã gắn mã ứng dụng Google' + (khoa ? '' : ' (THIẾU GOOGLE_MAYTINH_KHOA)') : process.env.GOOGLE_NHAP ? 'Chế độ online: BẢN THỬ, người dùng tự nhập mã ứng dụng Google' : 'Chế độ online: chưa có mã ứng dụng Google, bản này chạy như cũ');
 const ico = path.join(SRC, 'assets', 'SoNhanKhau.ico');
 fs.mkdirSync(path.join(ROOT, 'build'), { recursive: true });
 if (fs.existsSync(ico)) { fs.copyFileSync(ico, path.join(ROOT, 'build', 'icon.ico')); console.log('Đã chép biểu tượng SoNhanKhau.ico'); }

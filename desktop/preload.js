@@ -17,15 +17,7 @@ contextBridge.exposeInMainWorld('snkDesktop', {
     names: (T) => ipcRenderer.invoke('snk:imgNames', T),        // đặt lại tên tệp theo mã hộ, chủ hộ, họ tên
     del: (key) => ipcRenderer.invoke('snk:imgDel', key)
   },
-  gg: {                                                        // chế độ online: đăng nhập và gọi Google Drive qua tiến trình chính
-    co: ipcRenderer.sendSync('snk:ggCo'),
-    nhap: ipcRenderer.sendSync('snk:ggNhap'),                  // bản thử: được nhập mã ứng dụng Google trong Cài đặt
-    ma: (id, khoa) => ipcRenderer.invoke('snk:ggMa', id, khoa),
-    vao: (email) => ipcRenderer.invoke('snk:ggVao', email),
-    huy: () => ipcRenderer.invoke('snk:ggHuy'),
-    thoat: () => ipcRenderer.invoke('snk:ggThoat'),
-    goi: (rq) => ipcRenderer.invoke('snk:ggGoi', rq)
-  },
+  kho: (ten, ...a) => ipcRenderer.invoke('snk:kho', ten, a),     // chế độ online: đọc, ghi thư mục sổ trong Google Drive
   saoLuu: () => ipcRenderer.invoke('snk:saoLuu'),
   info: () => ipcRenderer.sendSync('snk:info')
 });

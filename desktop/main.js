@@ -1,7 +1,8 @@
 // Sổ tay cán bộ thôn (tên cũ: Sổ nhân khẩu thôn) – ứng dụng cài trên máy (Electron).
 // Dữ liệu lưu trong tệp DuLieu\data.json tại thư mục dữ liệu của ứng dụng,
 // tự sao lưu mỗi ngày vào DuLieu\SaoLuu (giữ 60 bản gần nhất).
-const { app, BrowserWindow, Menu, ipcMain, dialog, shell, screen, net, safeStorage } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, shell, screen } = require('electron');
+const { taoKho, timGoc } = require('./thumuc');
 const fs = require('fs');
 const path = require('path');
 
@@ -295,7 +296,7 @@ function createWindow() {
   win.on('close', (e) => {
     if (closing) return;
     e.preventDefault(); closing = true;
-    // Chế độ online: còn phần chưa gửi lên Google Drive thì gửi nốt, chờ tối đa 8 giây; không kịp thì lần mở sau gửi tiếp
+    // Chế độ online: còn phần chưa ghi vào thư mục Google Drive thì ghi nốt, chờ tối đa 8 giây; không kịp thì lần mở sau gửi tiếp
     const gui = win.webContents.executeJavaScript('window.__snkDongBo ? window.__snkDongBo().then(() => true) : true', true).catch(() => {});
     Promise.race([gui, new Promise((r) => setTimeout(r, 8000))])
       .then(() => win.webContents.executeJavaScript('window.__snkSnap && window.__snkSnap(); true', true))
@@ -311,7 +312,15 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
   app.whenReady().then(() => {
-    require('./google')({ app, ipcMain, net, safeStorage, shell, getWin: () => win });
+    // Chế độ online qua thư mục Google Drive. SNK_DRIVE_GIA chỉ dùng khi thử trên máy người viết mã: thư mục giả làm Google Drive
+    const gia = !app.isPackaged && process.env.SNK_DRIVE_GIA;
+    const kho = taoKho({
+      cauHinh: path.join(app.getPath('userData'), 'online.json'),
+      goc: async () => gia ? [gia].filter((d) => fs.existsSync(d)) : timGoc(),
+      chon: async () => { const r = await dialog.showOpenDialog(win, { title: 'Chọn thư mục Google Drive', properties: ['openDirectory'] }); return r.canceled ? '' : r.filePaths[0]; },
+      hien: (d) => shell.openPath(d)
+    });
+    ipcMain.handle('snk:kho', (e, ten, a) => kho(ten, a));
     loadStore();
     buildMenu();
     createWindow();

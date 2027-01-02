@@ -27,7 +27,7 @@
     "files": [
       "main.js",
       "preload.js",
-      "google.js",
+      "thumuc.js",
       "app/**/*",
       "package.json"
     ],
